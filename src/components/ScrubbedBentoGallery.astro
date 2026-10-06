@@ -12,26 +12,27 @@ const sortedPosts = [...posts].sort((a, b) => b.data.pubDate.getTime() - a.data.
 
 const leadPost = sortedPosts[0];
 const secondaryPosts = sortedPosts.slice(1);
+const remainingPosts = secondaryPosts.slice(4);
 ---
 
 <div id="bento-scrub-container" class="relative w-full py-6">
   <!-- GSAP Scrub Status & Telemetry Bar -->
-  <div class="mb-8 p-3 rounded-sm border border-[#262c3b] bg-[#0c0e14]/90 backdrop-blur-md flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
+  <div class="mb-8 p-3.5 rounded-sm border border-[var(--border-color)] bg-[var(--bg-card)]/90 backdrop-blur-md flex flex-wrap items-center justify-between gap-4 font-mono text-xs shadow-xs">
     <div class="flex items-center gap-3">
-      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-xs bg-[#181c25] border border-[#262c3b] text-[#e5a93c]">
+      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)] text-[var(--accent)] font-semibold">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
         GSAP SCROLLTRIGGER
       </span>
-      <span class="text-[#9da7be] hidden sm:inline">Scrubbed Bento Gallery // Inertia: 1.0s</span>
+      <span class="text-[var(--text-muted)] hidden sm:inline">Scrubbed Bento Gallery // Differential Parallax: 1.0s</span>
     </div>
 
     <!-- Live Scrub Progress Meter -->
     <div class="flex items-center gap-3">
-      <div class="text-[#64708a] text-[11px] uppercase tracking-wider">Scrub Progress:</div>
-      <div class="w-32 h-1.5 rounded-full bg-[#181c25] overflow-hidden border border-[#262c3b]">
-        <div id="bento-scrub-bar" class="h-full bg-gradient-to-r from-[#e5a93c] to-amber-300 w-0 transition-all duration-75"></div>
+      <div class="text-[var(--text-muted)] text-[11px] uppercase tracking-wider">Scrub Progress:</div>
+      <div class="w-32 h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden border border-[var(--border-color)]">
+        <div id="bento-scrub-bar" class="h-full bg-[var(--accent)] w-0 transition-all duration-75"></div>
       </div>
-      <span id="bento-scrub-percent" class="text-[#e5a93c] font-semibold w-9 text-right text-[11px]">0%</span>
+      <span id="bento-scrub-percent" class="text-[var(--accent)] font-bold w-9 text-right text-[11px]">0%</span>
     </div>
   </div>
 
@@ -39,22 +40,36 @@ const secondaryPosts = sortedPosts.slice(1);
   <div id="bento-grid" class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
     <!-- 01: Lead Flagship Bento (Span 7 cols) -->
     {leadPost && (
-      <div class="bento-card bento-col-a md:col-span-7 group relative p-8 rounded-lg border border-[#262c3b] bg-gradient-to-br from-[#131722] to-[#0a0c10] hover:border-[#e5a93c]/60 transition-colors flex flex-col justify-between overflow-hidden">
+      <div class="bento-card bento-col-a md:col-span-7 group relative p-8 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:border-[var(--accent)]/60 transition-colors flex flex-col justify-between overflow-hidden shadow-xs">
         <div class="space-y-4 relative z-10">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-mono text-xs font-bold text-[#e5a93c] px-2.5 py-1 rounded-xs bg-[#1f2533] border border-[#262c3b]">
-              [B.01 // LEAD ARTICLE]
-            </span>
-            <span class="font-mono text-xs text-[#64708a]">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-bold text-[var(--accent)] px-2.5 py-1 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">
+                [B.01 // LEAD ESSAY]
+              </span>
+              {leadPost.data.subCategory && (
+                <span class="font-mono text-[11px] text-[var(--text-secondary)] px-2 py-0.5 rounded-xs border border-[var(--border-color)]">
+                  {leadPost.data.subCategory}
+                </span>
+              )}
+            </div>
+            <span class="font-mono text-xs text-[var(--text-muted)]">
               {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(leadPost.data.pubDate)}
             </span>
           </div>
 
+          <!-- Cover Image Thumbnail if available -->
+          {leadPost.data.image && (
+            <div class="rounded-md overflow-hidden border border-[var(--border-color)] max-h-48 my-2">
+              <img src={leadPost.data.image} alt={leadPost.data.imageAlt || leadPost.data.title} class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" />
+            </div>
+          )}
+
           <div class="space-y-2">
-            <span class="font-mono text-xs text-[#9da7be] uppercase tracking-wider">
+            <span class="font-mono text-xs text-[var(--text-muted)] uppercase tracking-wider">
               Category: {leadPost.data.category}
             </span>
-            <h3 class="text-2xl sm:text-3xl font-bold text-white tracking-tight group-hover:text-[#e5a93c] transition-colors leading-snug">
+            <h3 class="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tracking-tight group-hover:text-[var(--accent)] transition-colors leading-snug">
               <a href={`/blogs/${leadPost.id}`} class="focus:outline-none">
                 <span class="absolute inset-0" aria-hidden="true" />
                 {leadPost.data.title}
@@ -62,25 +77,25 @@ const secondaryPosts = sortedPosts.slice(1);
             </h3>
           </div>
 
-          <p class="text-sm text-[#9da7be] leading-relaxed line-clamp-3">
+          <p class="text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-3">
             {leadPost.data.description}
           </p>
 
           <!-- Editorial Pull-Quote / Abstract Box -->
-          <div class="p-4 rounded-sm border-l-2 border-[#e5a93c] bg-[#181c25]/70 text-xs text-[#cad3e6] font-editorial-serif italic leading-relaxed">
+          <div class="p-3.5 rounded-sm border-l-2 border-[var(--accent)] bg-[var(--bg-subtle)]/70 text-xs text-[var(--text-secondary)] font-editorial-serif italic leading-relaxed">
             "Authentic subject mastery emerges when a student treats code as an artifact of structured thought rather than mere syntax."
           </div>
         </div>
 
-        <div class="pt-6 border-t border-[#262c3b]/60 flex flex-wrap items-center justify-between gap-3 relative z-10 mt-6">
+        <div class="pt-6 border-t border-[var(--border-color)] flex flex-wrap items-center justify-between gap-3 relative z-10 mt-6">
           <div class="flex flex-wrap gap-1.5">
             {leadPost.data.tags.map(tag => (
-              <span class="font-mono text-[10px] text-[#64708a] bg-[#0c0e14] px-2 py-0.5 rounded-xs border border-[#212634]">
+              <span class="font-mono text-[10px] text-[var(--text-muted)] bg-[var(--bg-canvas)] px-2 py-0.5 rounded-xs border border-[var(--border-color)]">
                 #{tag}
               </span>
             ))}
           </div>
-          <span class="font-mono text-xs text-[#e5a93c] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+          <span class="font-mono text-xs text-[var(--accent)] font-semibold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
             Read Full Essay →
           </span>
         </div>
@@ -89,52 +104,50 @@ const secondaryPosts = sortedPosts.slice(1);
 
     <!-- 02: Vertical Analytical Bento (Span 5 cols) -->
     {secondaryPosts[0] && (
-      <div class="bento-card bento-col-b md:col-span-5 group relative p-7 rounded-lg border border-[#262c3b] bg-[#12151c] hover:border-[#3b445b] transition-colors flex flex-col justify-between overflow-hidden">
+      <div class="bento-card bento-col-b md:col-span-5 group relative p-7 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:border-[var(--accent)]/50 transition-colors flex flex-col justify-between overflow-hidden shadow-xs">
         <div class="space-y-3 relative z-10">
           <div class="flex items-center justify-between">
-            <span class="font-mono text-xs font-bold text-[#e5a93c] px-2 py-0.5 rounded-xs bg-[#181c25] border border-[#262c3b]">
-              [B.02 // APPLIED AI]
+            <span class="font-mono text-xs font-bold text-[var(--accent)] px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">
+              [B.02 // PERSPECTIVE]
             </span>
-            <span class="font-mono text-xs text-[#64708a]">
+            <span class="font-mono text-xs text-[var(--text-muted)]">
               {secondaryPosts[0].data.category}
             </span>
           </div>
 
-          <h3 class="text-xl font-semibold text-white tracking-tight group-hover:text-[#e5a93c] transition-colors leading-snug">
+          <!-- Cover Image Thumbnail if available -->
+          {secondaryPosts[0].data.image && (
+            <div class="rounded-md overflow-hidden border border-[var(--border-color)] max-h-36 my-1">
+              <img src={secondaryPosts[0].data.image} alt={secondaryPosts[0].data.imageAlt || secondaryPosts[0].data.title} class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" />
+            </div>
+          )}
+
+          <h3 class="text-xl font-semibold text-[var(--text-primary)] tracking-tight group-hover:text-[var(--accent)] transition-colors leading-snug">
             <a href={`/blogs/${secondaryPosts[0].id}`}>
               {secondaryPosts[0].data.title}
             </a>
           </h3>
 
-          <p class="text-xs text-[#9da7be] leading-relaxed">
+          <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
             {secondaryPosts[0].data.description}
           </p>
 
-          <!-- Visual Telemetry / Diagram Motif -->
-          <div class="p-3 rounded-xs border border-[#262c3b] bg-[#0c0e14] font-mono text-[11px] text-[#64708a] space-y-1">
-            <div class="text-[#e5a93c] flex items-center justify-between">
-              <span>Framework: Socratic AI In Class</span>
-              <span>v1.2</span>
+          {secondaryPosts[0].data.subCategory && (
+            <div class="font-mono text-[11px] text-[var(--accent)] font-semibold">
+              // Focus: {secondaryPosts[0].data.subCategory}
             </div>
-            <div class="w-full bg-[#181c25] h-1 rounded-full overflow-hidden">
-              <div class="bg-emerald-500 h-full w-3/4"></div>
-            </div>
-            <div class="flex justify-between text-[10px] text-[#9da7be]">
-              <span>Inquiry Scaffolding</span>
-              <span>Learner Agency: 100%</span>
-            </div>
-          </div>
+          )}
         </div>
 
-        <div class="pt-4 border-t border-[#262c3b]/60 flex items-center justify-between relative z-10 mt-4">
+        <div class="pt-4 border-t border-[var(--border-color)] flex items-center justify-between relative z-10 mt-4">
           <div class="flex flex-wrap gap-1">
             {secondaryPosts[0].data.tags.slice(0, 2).map(tag => (
-              <span class="font-mono text-[10px] text-[#64708a] bg-[#0c0e14] px-1.5 py-0.5 rounded-xs border border-[#212634]">
+              <span class="font-mono text-[10px] text-[var(--text-muted)] bg-[var(--bg-canvas)] px-1.5 py-0.5 rounded-xs border border-[var(--border-color)]">
                 #{tag}
               </span>
             ))}
           </div>
-          <span class="font-mono text-xs text-[#e5a93c] group-hover:translate-x-1 transition-transform">
+          <span class="font-mono text-xs text-[var(--accent)] font-semibold group-hover:translate-x-1 transition-transform">
             Read →
           </span>
         </div>
@@ -143,36 +156,44 @@ const secondaryPosts = sortedPosts.slice(1);
 
     <!-- 03: Public Policy & Governance Bento (Span 5 cols) -->
     {secondaryPosts[1] && (
-      <div class="bento-card bento-col-a md:col-span-5 group relative p-7 rounded-lg border border-[#262c3b] bg-[#12151c] hover:border-[#3b445b] transition-colors flex flex-col justify-between overflow-hidden">
+      <div class="bento-card bento-col-a md:col-span-5 group relative p-7 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:border-[var(--accent)]/50 transition-colors flex flex-col justify-between overflow-hidden shadow-xs">
         <div class="space-y-3 relative z-10">
           <div class="flex items-center justify-between">
-            <span class="font-mono text-xs font-bold text-[#e5a93c] px-2 py-0.5 rounded-xs bg-[#181c25] border border-[#262c3b]">
-              [B.03 // PUBLIC POLICY]
+            <span class="font-mono text-xs font-bold text-[var(--accent)] px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">
+              [B.03 // ANALYSIS]
             </span>
-            <span class="font-mono text-[11px] text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-xs border border-emerald-500/20">
-              Takshashila Scholar
+            <span class="font-mono text-[11px] text-[var(--accent)] font-semibold bg-[var(--accent)]/10 px-2 py-0.5 rounded-xs border border-[var(--accent)]/20">
+              {secondaryPosts[1].data.category}
             </span>
           </div>
 
-          <h3 class="text-xl font-semibold text-white tracking-tight group-hover:text-[#e5a93c] transition-colors leading-snug">
+          {secondaryPosts[1].data.image && (
+            <div class="rounded-md overflow-hidden border border-[var(--border-color)] max-h-36 my-1">
+              <img src={secondaryPosts[1].data.image} alt={secondaryPosts[1].data.imageAlt || secondaryPosts[1].data.title} class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" />
+            </div>
+          )}
+
+          <h3 class="text-xl font-semibold text-[var(--text-primary)] tracking-tight group-hover:text-[var(--accent)] transition-colors leading-snug">
             <a href={`/blogs/${secondaryPosts[1].id}`}>
               {secondaryPosts[1].data.title}
             </a>
           </h3>
 
-          <p class="text-xs text-[#9da7be] leading-relaxed">
+          <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
             {secondaryPosts[1].data.description}
           </p>
 
-          <div class="p-3 rounded-xs border border-[#262c3b] bg-[#0c0e14] font-mono text-[11px] text-[#9da7be] flex items-center gap-2">
-            <span class="text-[#e5a93c]">⚖</span>
-            <span>Algorithmic Transparency & Civic Infrastructure</span>
-          </div>
+          {secondaryPosts[1].data.subCategory && (
+            <div class="p-2.5 rounded-xs border border-[var(--border-color)] bg-[var(--bg-subtle)] font-mono text-[11px] text-[var(--text-secondary)] flex items-center gap-2">
+              <span class="text-[var(--accent)]">★</span>
+              <span>{secondaryPosts[1].data.subCategory}</span>
+            </div>
+          )}
         </div>
 
-        <div class="pt-4 border-t border-[#262c3b]/60 flex items-center justify-between relative z-10 mt-4">
-          <span class="font-mono text-xs text-[#64708a]">The Takshashila Institution</span>
-          <span class="font-mono text-xs text-[#e5a93c] group-hover:translate-x-1 transition-transform">
+        <div class="pt-4 border-t border-[var(--border-color)] flex items-center justify-between relative z-10 mt-4">
+          <span class="font-mono text-xs text-[var(--text-muted)]">Verified Discourse</span>
+          <span class="font-mono text-xs text-[var(--accent)] font-semibold group-hover:translate-x-1 transition-transform">
             Read Briefing →
           </span>
         </div>
@@ -181,53 +202,50 @@ const secondaryPosts = sortedPosts.slice(1);
 
     <!-- 04: Pedagogical Systems & Thinking Bento (Span 7 cols) -->
     {secondaryPosts[2] && (
-      <div class="bento-card bento-col-b md:col-span-7 group relative p-7 rounded-lg border border-[#262c3b] bg-gradient-to-bl from-[#151922] to-[#0c0e14] hover:border-[#e5a93c]/50 transition-colors flex flex-col justify-between overflow-hidden">
+      <div class="bento-card bento-col-b md:col-span-7 group relative p-7 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:border-[var(--accent)]/50 transition-colors flex flex-col justify-between overflow-hidden shadow-xs">
         <div class="space-y-4 relative z-10">
           <div class="flex items-center justify-between">
-            <span class="font-mono text-xs font-bold text-[#e5a93c] px-2.5 py-1 rounded-xs bg-[#181c25] border border-[#262c3b]">
-              [B.04 // LEARNING DESIGN]
-            </span>
-            <span class="font-mono text-xs text-[#64708a]">
-              Harvard Project Zero VTR
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-bold text-[var(--accent)] px-2.5 py-1 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">
+                [B.04 // LEARNING DESIGN]
+              </span>
+              {secondaryPosts[2].data.subCategory && (
+                <span class="font-mono text-xs text-[var(--text-secondary)] px-2 py-0.5 rounded-xs border border-[var(--border-color)]">
+                  {secondaryPosts[2].data.subCategory}
+                </span>
+              )}
+            </div>
+            <span class="font-mono text-xs text-[var(--text-muted)]">
+              {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short' }).format(secondaryPosts[2].data.pubDate)}
             </span>
           </div>
 
-          <h3 class="text-2xl font-bold text-white tracking-tight group-hover:text-[#e5a93c] transition-colors leading-snug">
+          {secondaryPosts[2].data.image && (
+            <div class="rounded-md overflow-hidden border border-[var(--border-color)] max-h-40 my-1">
+              <img src={secondaryPosts[2].data.image} alt={secondaryPosts[2].data.imageAlt || secondaryPosts[2].data.title} class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" />
+            </div>
+          )}
+
+          <h3 class="text-2xl font-bold text-[var(--text-primary)] tracking-tight group-hover:text-[var(--accent)] transition-colors leading-snug">
             <a href={`/blogs/${secondaryPosts[2].id}`}>
               {secondaryPosts[2].data.title}
             </a>
           </h3>
 
-          <p class="text-sm text-[#9da7be] leading-relaxed">
+          <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
             {secondaryPosts[2].data.description}
           </p>
-
-          <!-- 3-Pillar Matrix Graphic -->
-          <div class="grid grid-cols-3 gap-2 text-center font-mono text-[11px]">
-            <div class="p-2 rounded-xs bg-[#181c25] border border-[#262c3b]">
-              <span class="text-[#e5a93c] block font-bold">VTR</span>
-              <span class="text-[#64708a] text-[10px]">Thinking Visible</span>
-            </div>
-            <div class="p-2 rounded-xs bg-[#181c25] border border-[#262c3b]">
-              <span class="text-emerald-400 block font-bold">HOTS</span>
-              <span class="text-[#64708a] text-[10px]">Higher-Order</span>
-            </div>
-            <div class="p-2 rounded-xs bg-[#181c25] border border-[#262c3b]">
-              <span class="text-blue-400 block font-bold">100%</span>
-              <span class="text-[#64708a] text-[10px]">A Grades</span>
-            </div>
-          </div>
         </div>
 
-        <div class="pt-4 border-t border-[#262c3b]/60 flex items-center justify-between relative z-10 mt-4">
+        <div class="pt-4 border-t border-[var(--border-color)] flex items-center justify-between relative z-10 mt-4">
           <div class="flex flex-wrap gap-1">
             {secondaryPosts[2].data.tags.map(tag => (
-              <span class="font-mono text-[10px] text-[#64708a] bg-[#0c0e14] px-2 py-0.5 rounded-xs border border-[#212634]">
+              <span class="font-mono text-[10px] text-[var(--text-muted)] bg-[var(--bg-canvas)] px-2 py-0.5 rounded-xs border border-[var(--border-color)]">
                 #{tag}
               </span>
             ))}
           </div>
-          <span class="font-mono text-xs text-[#e5a93c] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+          <span class="font-mono text-xs text-[var(--accent)] font-semibold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
             Read Case Study →
           </span>
         </div>
@@ -236,35 +254,32 @@ const secondaryPosts = sortedPosts.slice(1);
 
     <!-- 05: Builder & Hackathons Bento (Span 12 cols / Panoramic Banner) -->
     {secondaryPosts[3] && (
-      <div class="bento-card bento-col-a md:col-span-12 group relative p-8 rounded-lg border border-[#262c3b] bg-gradient-to-r from-[#11141c] via-[#161a25] to-[#0d1017] hover:border-[#3b445b] transition-colors flex flex-col md:flex-row items-start md:items-center justify-between gap-6 overflow-hidden">
+      <div class="bento-card bento-col-a md:col-span-12 group relative p-8 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:border-[var(--accent)]/50 transition-colors flex flex-col md:flex-row items-start md:items-center justify-between gap-6 overflow-hidden shadow-xs">
         <div class="space-y-2 max-w-2xl relative z-10">
-          <div class="flex items-center gap-3">
-            <span class="font-mono text-xs font-bold text-[#e5a93c] px-2.5 py-0.5 rounded-xs bg-[#181c25] border border-[#262c3b]">
-              [B.05 // MAKER PEDAGOGY]
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-xs font-bold text-[var(--accent)] px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">
+              [B.05 // MAKER ARCHITECTURE]
             </span>
-            <span class="font-mono text-xs text-[#64708a]">
-              Devfolio & MLH Facilitation
+            <span class="font-mono text-xs text-[var(--text-muted)]">
+              {secondaryPosts[3].data.category} {secondaryPosts[3].data.subCategory ? `// ${secondaryPosts[3].data.subCategory}` : ''}
             </span>
           </div>
 
-          <h3 class="text-2xl font-bold text-white tracking-tight group-hover:text-[#e5a93c] transition-colors">
+          <h3 class="text-2xl font-bold text-[var(--text-primary)] tracking-tight group-hover:text-[var(--accent)] transition-colors">
             <a href={`/blogs/${secondaryPosts[3].id}`}>
               {secondaryPosts[3].data.title}
             </a>
           </h3>
 
-          <p class="text-sm text-[#9da7be] leading-relaxed">
+          <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
             {secondaryPosts[3].data.description}
           </p>
         </div>
 
         <div class="shrink-0 flex flex-col items-start md:items-end gap-3 relative z-10">
-          <div class="font-mono text-xs text-[#64708a]">
-            Partners: Google • People+AI • Sahamati
-          </div>
           <a
             href={`/blogs/${secondaryPosts[3].id}`}
-            class="px-5 py-2.5 rounded-xs bg-[#1f2533] hover:bg-[#e5a93c] text-white hover:text-black font-mono text-xs font-semibold transition-colors flex items-center gap-2 border border-[#262c3b]"
+            class="px-5 py-2.5 rounded-xs bg-[var(--accent)] hover:opacity-90 text-white font-mono text-xs font-bold transition-all flex items-center gap-2 shadow-sm"
           >
             <span>Read Essay</span>
             <span>→</span>
@@ -272,6 +287,59 @@ const secondaryPosts = sortedPosts.slice(1);
         </div>
       </div>
     )}
+
+    <!-- DYNAMIC EXPANSION: Render any additional posts seamlessly in 2-column alternating bento cards -->
+    {remainingPosts.map((post, idx) => (
+      <div class={`bento-card ${idx % 2 === 0 ? 'bento-col-b md:col-span-6' : 'bento-col-a md:col-span-6'} group relative p-7 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:border-[var(--accent)]/50 transition-colors flex flex-col justify-between overflow-hidden shadow-xs`}>
+        <div class="space-y-3 relative z-10">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-[var(--accent)] px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">
+              [B.0{idx + 6} // ARTICLE]
+            </span>
+            <span class="font-mono text-xs text-[var(--text-muted)]">
+              {post.data.category}
+            </span>
+          </div>
+
+          {post.data.image && (
+            <div class="rounded-md overflow-hidden border border-[var(--border-color)] max-h-40 my-1">
+              <img src={post.data.image} alt={post.data.imageAlt || post.data.title} class="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" />
+            </div>
+          )}
+
+          <h3 class="text-xl font-bold text-[var(--text-primary)] tracking-tight group-hover:text-[var(--accent)] transition-colors leading-snug">
+            <a href={`/blogs/${post.id}`}>
+              {post.data.title}
+            </a>
+          </h3>
+
+          {post.data.description && (
+            <p class="text-xs text-[var(--text-secondary)] leading-relaxed line-clamp-3">
+              {post.data.description}
+            </p>
+          )}
+
+          {post.data.subCategory && (
+            <div class="font-mono text-[11px] text-[var(--accent)]">
+              Subcategory: {post.data.subCategory}
+            </div>
+          )}
+        </div>
+
+        <div class="pt-4 border-t border-[var(--border-color)] flex items-center justify-between relative z-10 mt-4">
+          <div class="flex flex-wrap gap-1">
+            {post.data.tags.slice(0, 3).map(tag => (
+              <span class="font-mono text-[10px] text-[var(--text-muted)] bg-[var(--bg-canvas)] px-1.5 py-0.5 rounded-xs border border-[var(--border-color)]">
+                #{tag}
+              </span>
+            ))}
+          </div>
+          <a href={`/blogs/${post.id}`} class="font-mono text-xs text-[var(--accent)] font-semibold group-hover:translate-x-1 transition-transform">
+            Read Post →
+          </a>
+        </div>
+      </div>
+    ))}
   </div>
 </div>
 
@@ -312,7 +380,7 @@ const secondaryPosts = sortedPosts.slice(1);
     // Column A scrub movement (differential positive Y translation with slight scale)
     scrubTl.fromTo(
       colACards,
-      { y: 35, opacity: 0.85, scale: 0.98 },
+      { y: 35, opacity: 0.88, scale: 0.98 },
       { y: -25, opacity: 1, scale: 1, ease: 'none', stagger: 0.05 },
       0
     );
@@ -320,10 +388,9 @@ const secondaryPosts = sortedPosts.slice(1);
     // Column B scrub movement (counter-balanced differential negative Y translation)
     scrubTl.fromTo(
       colBCards,
-      { y: -30, opacity: 0.85, scale: 0.98 },
+      { y: -30, opacity: 0.88, scale: 0.98 },
       { y: 25, opacity: 1, scale: 1, ease: 'none', stagger: 0.05 },
       0
     );
   }
 </script>
-

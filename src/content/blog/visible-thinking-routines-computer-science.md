@@ -3,6 +3,9 @@ title: "Visible Thinking Routines in Secondary Computing"
 description: "How Harvard Project Zero thinking routines externalize student mental models during complex algorithm design."
 pubDate: 2026-03-01
 category: "Learning Design"
+subCategory: "Thinking Routines"
+image: "/images/blog/cambridge-cs.svg"
+imageAlt: "Harvard Project Zero Visible Thinking Routines in Computing"
 tags: ["Visible Thinking", "HOTS", "Metacognition", "Cambridge CS"]
 featured: true
 draft: false

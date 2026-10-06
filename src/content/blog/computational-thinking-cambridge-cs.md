@@ -3,6 +3,9 @@ title: "Computational Thinking in Cambridge Computer Science: Beyond Syntax"
 description: "How inquiry-based learning, problem decomposition, and algorithmic reasoning transform secondary school Computer Science education."
 pubDate: 2026-02-15
 category: "Computer Science"
+subCategory: "Cambridge Pedagogy"
+image: "/images/blog/cambridge-cs.svg"
+imageAlt: "Computational Thinking in Cambridge CS Diagram"
 tags: ["Cambridge International", "IGCSE", "A Level", "Pedagogy", "Python"]
 featured: true
 draft: false

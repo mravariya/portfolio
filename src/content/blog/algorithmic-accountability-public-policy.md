@@ -3,6 +3,9 @@ title: "Technical Policy & Algorithmic Accountability: Why Code Is Law"
 description: "Reflections from The Takshashila Institution on the intersection of digital infrastructure, public interest, and regulatory governance."
 pubDate: 2025-05-10
 category: "Public Policy"
+subCategory: "Governance & Ethics"
+image: "/images/blog/cambridge-cs.svg"
+imageAlt: "Public Policy Algorithmic Accountability Matrix"
 tags: ["Technical Policy", "Governance", "AI Ethics", "Takshashila"]
 featured: false
 draft: false

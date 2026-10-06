@@ -24,12 +24,12 @@ const dateFormatted = new Intl.DateTimeFormat('en-US', {
   title={`${post.data.title} // Mahesh Ravariya`}
   description={post.data.description}
 >
-  <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+  <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
     <!-- Back to Articles -->
     <div class="mb-8">
       <a
         href="/blogs"
-        class="inline-flex items-center gap-2 font-mono text-xs text-[#9da7be] hover:text-[#e5a93c] transition-colors"
+        class="inline-flex items-center gap-2 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors"
       >
         <span>←</span>
         <span>Back to B — Blogs</span>
@@ -37,51 +37,151 @@ const dateFormatted = new Intl.DateTimeFormat('en-US', {
     </div>
 
     <!-- Article Header -->
-    <header class="space-y-4 pb-8 mb-10 border-b border-[#262c3b]">
-      <div class="flex flex-wrap items-center gap-3">
-        <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded-xs bg-[#e5a93c]/20 text-[#e5a93c] border border-[#e5a93c]/30">
+    <header class="space-y-6 pb-8 mb-10 border-b border-[var(--border-color)]">
+      <!-- Category, Subcategory & Date Metadata Badges -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-xs bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30">
           {post.data.category}
         </span>
-        <time datetime={post.data.pubDate.toISOString()} class="font-mono text-xs text-[#64708a]">
+
+        {post.data.subCategory && (
+          <span class="font-mono text-xs px-2.5 py-1 rounded-xs bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-color)]">
+            // {post.data.subCategory}
+          </span>
+        )}
+
+        <time datetime={post.data.pubDate.toISOString()} class="font-mono text-xs text-[var(--text-muted)] ml-auto">
           {dateFormatted}
         </time>
       </div>
 
-      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
         {post.data.title}
       </h1>
 
-      <p class="text-lg text-[#9da7be] font-light leading-relaxed">
-        {post.data.description}
-      </p>
+      {post.data.description && (
+        <p class="text-lg text-[var(--text-secondary)] font-light leading-relaxed">
+          {post.data.description}
+        </p>
+      )}
 
-      <div class="flex flex-wrap gap-2 pt-2">
-        {post.data.tags.map(tag => (
-          <span class="font-mono text-xs text-[#64708a] bg-[#12151c] px-2 py-0.5 rounded-xs border border-[#212634]">
-            #{tag}
-          </span>
-        ))}
-      </div>
+      <!-- Tags -->
+      {post.data.tags && post.data.tags.length > 0 && (
+        <div class="flex flex-wrap gap-2 pt-1">
+          {post.data.tags.map(tag => (
+            <span class="font-mono text-xs text-[var(--text-muted)] bg-[var(--bg-card)] px-2.5 py-0.5 rounded-xs border border-[var(--border-color)]">
+              #{tag}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <!-- Cover Picture / Image Banner -->
+      {post.data.image && (
+        <div class="pt-4">
+          <div class="rounded-xl overflow-hidden border border-[var(--border-color)] bg-[var(--bg-card)] shadow-lg">
+            <img
+              src={post.data.image}
+              alt={post.data.imageAlt || post.data.title}
+              class="w-full max-h-[500px] object-cover object-center"
+              loading="eager"
+            />
+          </div>
+          {post.data.imageAlt && (
+            <p class="mt-2 text-center font-mono text-[11px] text-[var(--text-muted)]">
+              FIG // {post.data.imageAlt}
+            </p>
+          )}
+        </div>
+      )}
     </header>
 
-    <!-- Body Content with editorial styling -->
-    <div class="prose prose-invert max-w-none space-y-6 text-[#d0d7e5] leading-relaxed text-base">
+    <!-- Body Content with editorial styling and rich image support -->
+    <div class="prose max-w-none space-y-6 text-[var(--text-secondary)] leading-relaxed text-base blog-content">
       <Content />
     </div>
 
     <!-- Footer Author Card -->
-    <footer class="mt-16 pt-8 border-t border-[#262c3b] flex items-center justify-between gap-4">
+    <footer class="mt-16 pt-8 border-t border-[var(--border-color)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
       <div>
-        <div class="text-sm font-semibold text-white">Written by Mahesh Ravariya</div>
-        <div class="text-xs text-[#9da7be] font-mono">Cambridge CS Educator & Policy Scholar</div>
+        <div class="text-base font-semibold text-[var(--text-primary)]">Mahesh Ravariya</div>
+        <div class="text-xs text-[var(--text-muted)] font-mono">Cambridge CS Educator • Technologist • Policy Thinker</div>
       </div>
-      <a
-        href="/contact"
-        class="px-4 py-2 rounded-xs border border-[#262c3b] bg-[#12151c] text-xs font-mono text-[#e5a93c] hover:border-[#e5a93c] transition-colors"
-      >
-        Discuss Ideas →
-      </a>
+      <div class="flex items-center gap-3">
+        <a
+          href="/blogs"
+          class="px-4 py-2 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+        >
+          ← All Articles
+        </a>
+        <a
+          href="/contact"
+          class="px-4 py-2 rounded-xs bg-[var(--accent)] text-white text-xs font-mono font-bold hover:opacity-90 transition-opacity"
+        >
+          Discuss Ideas →
+        </a>
+      </div>
     </footer>
   </article>
 </BaseLayout>
 
+<style is:global>
+  /* Blog article markdown picture styling */
+  .blog-content img {
+    margin: 2rem auto;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.1);
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+  .blog-content h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.5rem;
+  }
+  .blog-content h3 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+  .blog-content blockquote {
+    border-left: 3px solid var(--accent);
+    padding-left: 1.25rem;
+    margin: 1.5rem 0;
+    font-style: italic;
+    color: var(--text-primary);
+    background-color: var(--bg-card);
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-radius: 0 4px 4px 0;
+  }
+  .blog-content pre {
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-color);
+    padding: 1.25rem;
+    background-color: var(--bg-card) !important;
+    overflow-x: auto;
+    font-size: 0.875rem;
+  }
+  .blog-content code {
+    font-family: var(--font-mono);
+  }
+  .blog-content p {
+    margin-bottom: 1.25rem;
+  }
+  .blog-content ul, .blog-content ol {
+    margin-left: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .blog-content li {
+    margin-bottom: 0.5rem;
+  }
+</style>

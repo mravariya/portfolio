@@ -4,23 +4,23 @@ import { resume } from '../data/resume';
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="w-full border-t border-[#262c3b] bg-[#08090d] text-[#9da7be] mt-24">
+<footer class="w-full border-t border-[var(--border-color)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] mt-24">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
     <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
       <!-- Column 1: Identity -->
       <div class="space-y-4 md:col-span-2">
         <div class="flex items-center gap-2">
-          <span class="font-mono text-xs font-bold text-[#e5a93c] px-2 py-0.5 rounded-xs bg-[#181c25] border border-[#262c3b]">
+          <span class="font-mono text-xs font-bold text-white px-2 py-0.5 rounded-xs bg-[var(--accent)]">
             MR
           </span>
-          <span class="text-base font-semibold text-white tracking-tight">
+          <span class="text-base font-semibold text-[var(--text-primary)] tracking-tight">
             {resume.person.name}
           </span>
         </div>
-        <p class="text-sm text-[#9da7be] max-w-md leading-relaxed">
+        <p class="text-sm text-[var(--text-secondary)] max-w-md leading-relaxed">
           {resume.person.headline}. Dedicated to advancing computational thinking, inquiry-based learning, and responsible technological governance.
         </p>
-        <div class="pt-2 flex flex-wrap gap-4 text-xs font-mono text-[#64708a]">
+        <div class="pt-2 flex flex-wrap gap-4 text-xs font-mono text-[var(--text-muted)]">
           <span class="flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
             Location: {resume.person.contact.location}
@@ -34,36 +34,36 @@ const currentYear = new Date().getFullYear();
 
       <!-- Column 2: Navigation Index (A–G) -->
       <div class="space-y-3">
-        <h4 class="font-mono text-xs uppercase tracking-wider text-white">
+        <h4 class="font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] font-bold">
           Index (A–G)
         </h4>
         <ul class="space-y-2 text-xs font-mono">
-          <li><a href="/about" class="hover:text-[#e5a93c] transition-colors"><span class="text-[#e5a93c]">A</span> — About</a></li>
-          <li><a href="/blogs" class="hover:text-[#e5a93c] transition-colors"><span class="text-[#e5a93c]">B</span> — Blogs</a></li>
-          <li><a href="/code" class="hover:text-[#e5a93c] transition-colors"><span class="text-[#e5a93c]">C</span> — Code</a></li>
-          <li><a href="/design" class="hover:text-[#e5a93c] transition-colors"><span class="text-[#e5a93c]">D</span> — Design</a></li>
-          <li><a href="/education" class="hover:text-[#e5a93c] transition-colors"><span class="text-[#e5a93c]">E</span> — Education</a></li>
-          <li><a href="/forge" class="hover:text-[#e5a93c] transition-colors"><span class="text-[#e5a93c]">F</span> — Forge</a></li>
-          <li><a href="/contact" class="hover:text-[#e5a93c] transition-colors"><span class="text-[#e5a93c]">G</span> — Get in Touch</a></li>
+          <li><a href="/about" class="hover:text-[var(--accent)] transition-colors"><span class="text-[var(--accent)]">A</span> — About</a></li>
+          <li><a href="/blogs" class="hover:text-[var(--accent)] transition-colors"><span class="text-[var(--accent)]">B</span> — Blogs</a></li>
+          <li><a href="/code" class="hover:text-[var(--accent)] transition-colors"><span class="text-[var(--accent)]">C</span> — Code</a></li>
+          <li><a href="/design" class="hover:text-[var(--accent)] transition-colors"><span class="text-[var(--accent)]">D</span> — Design</a></li>
+          <li><a href="/education" class="hover:text-[var(--accent)] transition-colors"><span class="text-[var(--accent)]">E</span> — Education</a></li>
+          <li><a href="/funish" class="hover:text-[var(--accent)] transition-colors"><span class="text-[var(--accent)]">F</span> — Funish</a></li>
+          <li><a href="/contact" class="hover:text-[var(--accent)] transition-colors"><span class="text-[var(--accent)]">G</span> — Get in Touch</a></li>
         </ul>
       </div>
 
       <!-- Column 3: Direct Inquiries -->
       <div class="space-y-3">
-        <h4 class="font-mono text-xs uppercase tracking-wider text-white">
+        <h4 class="font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] font-bold">
           Direct Connect
         </h4>
         <div class="space-y-2 text-xs">
-          <p class="text-[#64708a]">Inquiries for Cambridge/IB teaching, technical leadership, or speaking:</p>
+          <p class="text-[var(--text-muted)]">Inquiries for Cambridge/IB teaching, technical leadership, or speaking:</p>
           <a
             href={`mailto:${resume.person.contact.email}`}
-            class="block font-mono text-[#f0f3f8] hover:text-[#e5a93c] transition-colors underline decoration-[#262c3b] hover:decoration-[#e5a93c]"
+            class="block font-mono text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors underline decoration-[var(--border-color)] hover:decoration-[var(--accent)]"
           >
             {resume.person.contact.email}
           </a>
           <a
             href={`tel:${resume.person.contact.phone}`}
-            class="block font-mono text-[#9da7be] hover:text-white transition-colors"
+            class="block font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
           >
             {resume.person.contact.phone}
           </a>
@@ -72,14 +72,13 @@ const currentYear = new Date().getFullYear();
     </div>
 
     <!-- Bottom border & copyright -->
-    <div class="mt-12 pt-8 border-t border-[#262c3b]/60 flex flex-col sm:flex-row items-center justify-between text-xs text-[#64708a] font-mono gap-4">
+    <div class="mt-12 pt-8 border-t border-[var(--border-color)] flex flex-col sm:flex-row items-center justify-between text-xs text-[var(--text-muted)] font-mono gap-4">
       <div>
         © {currentYear} Mahesh Ravariya. All factual credentials verified from canonical records.
       </div>
       <div>
-        Domain: <span class="text-[#9da7be]">mravariya.pw</span>
+        Domain: <span class="text-[var(--accent)] font-bold">mravariya.pw</span>
       </div>
     </div>
   </div>
 </footer>
-

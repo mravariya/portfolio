@@ -2,34 +2,36 @@
 const pathname = Astro.url.pathname;
 
 const navItems = [
-  { letter: 'A', label: 'About', href: '/about', desc: 'Identity & Philosophy' },
+  { letter: 'A', label: 'About', href: '/about', desc: 'Identity & Journey' },
   { letter: 'B', label: 'Blogs', href: '/blogs', desc: 'Writing & Policy' },
   { letter: 'C', label: 'Code', href: '/code', desc: 'Systems & Software' },
   { letter: 'D', label: 'Design', href: '/design', desc: 'Pedagogy & Spaces' },
   { letter: 'E', label: 'Education', href: '/education', desc: 'Cambridge & Teaching' },
-  { letter: 'F', label: 'Forge', href: '/forge', desc: 'Hackathons & Prototypes' },
+  { letter: 'F', label: 'Funish', href: '/funish', desc: 'Experiments & Playground' },
   { letter: 'G', label: 'Get in Touch', href: '/contact', desc: 'Direct Collaboration' },
 ];
 
 function isActive(href: string): boolean {
   if (href === '/' && pathname === '/') return true;
   if (href !== '/' && pathname.startsWith(href)) return true;
+  if (href === '/contact' && (pathname === '/contact' || pathname === '/get-in-touch')) return true;
+  if (href === '/funish' && (pathname === '/funish' || pathname === '/forge')) return true;
   return false;
 }
 ---
 
-<header class="sticky top-0 z-40 w-full border-b border-[#262c3b]/80 bg-[#0a0c10]/85 backdrop-blur-md transition-colors">
+<header class="sticky top-0 z-40 w-full border-b border-[var(--border-color)] bg-[var(--bg-canvas)]/85 backdrop-blur-md transition-colors">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
     <!-- Brand / Monogram -->
     <a href="/" class="group flex items-center gap-3 text-inherit no-underline">
-      <span class="flex items-center justify-center w-8 h-8 rounded-sm bg-[#181c25] border border-[#262c3b] font-mono text-xs font-semibold text-[#e5a93c] transition-colors group-hover:border-[#e5a93c]/60">
+      <span class="flex items-center justify-center w-8 h-8 rounded-xs bg-[var(--bg-card)] border border-[var(--border-color)] font-mono text-xs font-semibold text-[var(--accent)] transition-colors group-hover:border-[var(--accent)]">
         MR
       </span>
       <div class="flex flex-col">
-        <span class="text-sm font-semibold tracking-tight text-[#f0f3f8] group-hover:text-white transition-colors">
+        <span class="text-sm font-semibold tracking-tight text-[var(--text-primary)] transition-colors">
           Mahesh Ravariya
         </span>
-        <span class="text-[10px] tracking-wide font-mono text-[#64708a] uppercase flex items-center gap-1.5">
+        <span class="text-[10px] tracking-wide font-mono text-[var(--text-muted)] uppercase flex items-center gap-1.5">
           <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
           Educator × Technologist
         </span>
@@ -43,15 +45,15 @@ function isActive(href: string): boolean {
         return (
           <a
             href={item.href}
-            class={`relative group px-2.5 py-1.5 rounded-sm flex items-center gap-1.5 text-xs transition-all ${
+            class={`relative group px-2.5 py-1.5 rounded-xs flex items-center gap-1.5 text-xs transition-all ${
               active
-                ? 'bg-[#181c25] text-[#f0f3f8] border border-[#3b445b]'
-                : 'text-[#9da7be] hover:text-[#f0f3f8] hover:bg-[#12151c]'
+                ? 'bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-color)] shadow-xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]'
             }`}
             aria-current={active ? 'page' : undefined}
           >
             <span class={`font-mono text-[10px] px-1 py-0.5 rounded-xs font-bold transition-colors ${
-              active ? 'bg-[#e5a93c] text-black' : 'bg-[#212634] text-[#e5a93c] group-hover:bg-[#e5a93c]/20'
+              active ? 'bg-[var(--accent)] text-white' : 'bg-[var(--bg-subtle)] text-[var(--accent)] group-hover:bg-[var(--accent)] group-hover:text-white'
             }`}>
               {item.letter}
             </span>
@@ -69,7 +71,7 @@ function isActive(href: string): boolean {
       <button
         id="theme-toggle"
         type="button"
-        class="p-2 rounded-sm border border-[#262c3b] bg-[#12151c] text-[#9da7be] hover:text-[#e5a93c] hover:border-[#3b445b] transition-colors focus:outline-none cursor-pointer"
+        class="p-2 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--border-hover)] transition-colors focus:outline-none cursor-pointer"
         aria-label="Toggle between dark and light theme"
         title="Toggle color theme"
       >
@@ -87,7 +89,7 @@ function isActive(href: string): boolean {
       <!-- Mobile Menu Button -->
       <button
         id="mobile-menu-toggle"
-        class="lg:hidden p-2 rounded-sm border border-[#262c3b] bg-[#12151c] text-[#9da7be] hover:text-white focus:outline-none"
+        class="lg:hidden p-2 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus:outline-none"
         aria-expanded="false"
         aria-label="Toggle navigation menu"
       >
@@ -102,26 +104,26 @@ function isActive(href: string): boolean {
   </div>
 
   <!-- Mobile Drawer -->
-  <div id="mobile-menu" class="hidden lg:hidden border-b border-[#262c3b] bg-[#0d1017] px-4 pt-3 pb-6">
+  <div id="mobile-menu" class="hidden lg:hidden border-b border-[var(--border-color)] bg-[var(--bg-canvas)] px-4 pt-3 pb-6">
     <div class="space-y-1">
       {navItems.map((item) => {
         const active = isActive(item.href);
         return (
           <a
             href={item.href}
-            class={`flex items-center justify-between px-3 py-2.5 rounded-sm text-sm ${
+            class={`flex items-center justify-between px-3 py-2.5 rounded-xs text-sm ${
               active
-                ? 'bg-[#181c25] text-white border border-[#3b445b]'
-                : 'text-[#9da7be] hover:bg-[#12151c] hover:text-white'
+                ? 'bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-color)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)]'
             }`}
           >
             <div class="flex items-center gap-3">
-              <span class="font-mono text-xs px-1.5 py-0.5 rounded-xs font-bold bg-[#e5a93c]/20 text-[#e5a93c]">
+              <span class="font-mono text-xs px-1.5 py-0.5 rounded-xs font-bold bg-[var(--accent)] text-white">
                 {item.letter}
               </span>
               <span class="font-medium">{item.label}</span>
             </div>
-            <span class="font-mono text-[11px] text-[#64708a]">{item.desc}</span>
+            <span class="font-mono text-[11px] text-[var(--text-muted)]">{item.desc}</span>
           </a>
         );
       })}
@@ -146,58 +148,35 @@ function isActive(href: string): boolean {
     });
   }
 
-  // Theme toggle interaction
+  // Theme Toggle Logic
   const themeToggle = document.getElementById('theme-toggle');
   const sunIcon = document.getElementById('theme-sun-icon');
   const moonIcon = document.getElementById('theme-moon-icon');
 
-  function updateThemeUI(theme: string) {
-    if (theme === 'dark') {
-      sunIcon?.classList.remove('hidden');
-      moonIcon?.classList.add('hidden');
-    } else {
-      sunIcon?.classList.add('hidden');
-      moonIcon?.classList.remove('hidden');
+  function updateIcons(isDark: boolean) {
+    if (sunIcon && moonIcon) {
+      if (isDark) {
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+      } else {
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+      }
     }
   }
 
-  // Read initial theme state
   const currentTheme = document.documentElement.getAttribute('data-theme') || 
     (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  updateThemeUI(currentTheme);
+  updateIcons(currentTheme === 'dark');
 
   if (themeToggle) {
     themeToggle.addEventListener('click', () => {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const newTheme = isDark ? 'light' : 'dark';
-
+      const activeTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = activeTheme === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', newTheme);
-      if (newTheme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-
       localStorage.setItem('theme', newTheme);
-      updateThemeUI(newTheme);
-
-      // Dispatch custom event for 3D canvas or other components
+      updateIcons(newTheme === 'dark');
       window.dispatchEvent(new CustomEvent('theme-changed', { detail: { theme: newTheme } }));
     });
   }
-
-  // Listen to OS theme changes if user hasn't explicitly set a preference
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-    if (!localStorage.getItem('theme')) {
-      const newTheme = e.matches ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', newTheme);
-      if (newTheme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-      updateThemeUI(newTheme);
-      window.dispatchEvent(new CustomEvent('theme-changed', { detail: { theme: newTheme } }));
-    }
-  });
 </script>

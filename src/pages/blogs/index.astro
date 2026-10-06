@@ -8,15 +8,19 @@ const posts = (await getCollection('blog'))
   .filter(p => !p.data.draft)
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
 
-const categories = Array.from(new Set(posts.map(p => p.data.category)));
+const categories = Array.from(new Set(posts.map(p => p.data.category).filter(Boolean)));
+const subCategories = Array.from(new Set(posts.map(p => p.data.subCategory).filter(Boolean)));
+const allTags = Array.from(new Set(posts.flatMap(p => p.data.tags || [])));
 ---
 
 <BaseLayout
   title="B — Blogs // Mahesh Ravariya"
-  description="GSAP scrubbed bento gallery of essays and reflections on Cambridge Computer Science, AI pedagogy, and technical public policy."
+  description="GSAP scrubbed bento gallery of essays, case studies, and reflections on Cambridge Computer Science, AI pedagogy, and technical public policy."
 >
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-10">
+    
+    <!-- Section Header with Quick Actions -->
+    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
       <SectionHeader
         letter="B"
         section="Blogs & Writing"
@@ -25,8 +29,14 @@ const categories = Array.from(new Set(posts.map(p => p.data.category)));
       />
       <div class="flex items-center gap-3 shrink-0">
         <a
+          href="/blogs/how-to-publish-a-blog"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] text-xs font-mono text-[var(--accent)] hover:border-[var(--accent)] transition-colors"
+        >
+          <span>✍ Markdown Guide</span>
+        </a>
+        <a
           href="/rss.xml"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs border border-[#262c3b] bg-[#12151c] text-xs font-mono text-[#e5a93c] hover:border-[#e5a93c] transition-colors"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] transition-colors"
         >
           <span>RSS Feed</span>
           <span>↗</span>
@@ -34,17 +44,57 @@ const categories = Array.from(new Set(posts.map(p => p.data.category)));
       </div>
     </div>
 
-    <!-- Category Badges -->
-    <div class="flex flex-wrap gap-2 mb-8 pb-4 border-b border-[#262c3b]">
-      <span class="font-mono text-xs text-[#64708a] py-1 mr-2">Discourse Domains:</span>
-      {categories.map((cat) => (
-        <span class="font-mono text-xs px-2.5 py-1 rounded-xs bg-[#181c25] border border-[#262c3b] text-[#9da7be]">
-          {cat}
-        </span>
-      ))}
+    <!-- Category & Subcategory Filter Bar -->
+    <div class="p-5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] space-y-4 shadow-xs">
+      <div>
+        <div class="font-mono text-xs uppercase tracking-wider text-[var(--accent)] font-bold mb-2">
+          // Categories
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <span class="font-mono text-xs px-3 py-1 rounded-xs bg-[var(--accent)] text-white font-bold cursor-default">
+            All Categories ({posts.length})
+          </span>
+          {categories.map((cat) => (
+            <span class="font-mono text-xs px-2.5 py-1 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)] text-[var(--text-primary)]">
+              {cat}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {subCategories.length > 0 && (
+        <div class="pt-3 border-t border-[var(--border-color)]">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-semibold mb-2">
+            // Sub-Categories &amp; Tracks
+          </div>
+          <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+            {subCategories.map((sub) => (
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-canvas)] border border-[var(--border-color)] text-[var(--text-secondary)]">
+                {sub}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {allTags.length > 0 && (
+        <div class="pt-3 border-t border-[var(--border-color)]">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-semibold mb-2">
+            // Popular Tags
+          </div>
+          <div class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+            {allTags.slice(0, 10).map((tag) => (
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-canvas)] text-[var(--text-muted)] border border-[var(--border-color)]">
+                #{tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
 
     <!-- GSAP Scrubbed Bento Gallery -->
     <ScrubbedBentoGallery posts={posts} />
+
   </div>
 </BaseLayout>

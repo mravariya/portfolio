@@ -3,6 +3,9 @@ title: "Hackathons as Applied Learning Environments"
 description: "Examining how high-velocity builder sprints cultivate technical grit, collaborative agency, and real-world software intuition."
 pubDate: 2025-11-18
 category: "Education"
+subCategory: "Hackathons & Agency"
+image: "/images/blog/sample-tutorial.svg"
+imageAlt: "Applied Hackathon Learning Sprint Architecture"
 tags: ["Hackathons", "Devfolio", "MLH", "Learner Agency", "Maker Pedagogy"]
 featured: true
 draft: false

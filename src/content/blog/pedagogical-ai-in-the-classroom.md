@@ -3,6 +3,9 @@ title: "AI in Education: Moving from Novelty to Pedagogical Purpose"
 description: "A framework for integrating generative models, assistive tools, and teacher professional development without sacrificing learner agency."
 pubDate: 2026-01-20
 category: "AI"
+subCategory: "AI in Education"
+image: "/images/blog/ai-classroom.svg"
+imageAlt: "Pedagogical AI in Classroom Framework Diagram"
 tags: ["AI in Education", "Teacher PD", "EdTech", "Metacognition"]
 featured: true
 draft: false

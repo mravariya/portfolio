@@ -1,25 +1,45 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+/**
+ * Super Flexible Blog Collection Schema
+ * Users can simply create a markdown (.md) or MDX (.mdx) file with:
+ * - title
+ * - category
+ * - subCategory (or sub_category)
+ * - tags (array or comma-separated string)
+ * - image (or coverImage / cover)
+ * - date (or pubDate / publishDate)
+ * All other fields are optional and have sensible defaults!
+ */
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
-    description: z.string(),
-    pubDate: z.coerce.date(),
+    description: z.string().optional().default(''),
+    pubDate: z.coerce.date().optional(),
+    publishDate: z.coerce.date().optional(),
+    date: z.coerce.date().optional(),
     updatedDate: z.coerce.date().optional(),
-    category: z.enum([
-      'Education',
-      'Computer Science',
-      'AI',
-      'Technology',
-      'Public Policy',
-      'Learning Design'
-    ]),
-    tags: z.array(z.string()).default([]),
+    category: z.string().default('General'),
+    subCategory: z.string().optional().default(''),
+    sub_category: z.string().optional(),
+    tags: z.union([
+      z.array(z.string()),
+      z.string().transform(s => s.split(',').map(t => t.trim()).filter(Boolean))
+    ]).default([]),
+    image: z.string().optional().default(''),
+    coverImage: z.string().optional(),
+    cover: z.string().optional(),
+    imageAlt: z.string().optional().default(''),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
-  }),
+  }).transform((data) => ({
+    ...data,
+    pubDate: data.pubDate || data.publishDate || data.date || new Date(),
+    subCategory: data.subCategory || data.sub_category || '',
+    image: data.image || data.coverImage || data.cover || '',
+  })),
 });
 
 const projects = defineCollection({
@@ -75,9 +95,22 @@ const forge = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    kind: z.enum(['Hackathon', 'Mentoring', 'Prototype', 'Experiment', 'Hardware', 'Workshop']),
+    kind: z.string().default('Experiment'),
     partner: z.string().optional(),
-    status: z.enum(['Active', 'Prototype', 'Concluded', 'Exploration']),
+    status: z.string().default('Active'),
+    year: z.number().optional(),
+  }),
+});
+
+// Funish alias collection mapped to the forge/creative playground content
+const funish = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/forge' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    kind: z.string().default('Experiment'),
+    partner: z.string().optional(),
+    status: z.string().default('Active'),
     year: z.number().optional(),
   }),
 });
@@ -89,5 +122,5 @@ export const collections = {
   education,
   policy,
   forge,
+  funish,
 };
-

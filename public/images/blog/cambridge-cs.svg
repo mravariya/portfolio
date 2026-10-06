@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#18233c"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(255, 255, 255, 0.05)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#bgGrad)"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  
+  <!-- Subtle decorative circles -->
+  <circle cx="680" cy="100" r="140" fill="#38bdf8" opacity="0.06" filter="blur(40px)"/>
+  <circle cx="120" cy="350" r="180" fill="#818cf8" opacity="0.05" filter="blur(50px)"/>
+
+  <!-- Code Frame -->
+  <rect x="80" y="60" width="640" height="330" rx="12" fill="#0b1120" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1.5"/>
+  
+  <!-- Window Header -->
+  <rect x="80" y="60" width="640" height="42" rx="12" fill="#131d35"/>
+  <circle cx="106" cy="81" r="5" fill="#f87171"/>
+  <circle cx="124" cy="81" r="5" fill="#fbbf24"/>
+  <circle cx="142" cy="81" r="5" fill="#34d399"/>
+  <text x="400" y="86" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">computational-thinking.py — Cambridge CIE 9618</text>
+
+  <!-- Code lines -->
+  <g font-family="monospace" font-size="14" fill="#cbd5e1" transform="translate(110, 135)">
+    <text y="0"><tspan fill="#f43f5e">def</tspan> <tspan fill="#38bdf8">decompose_problem</tspan>(domain_challenge):</text>
+    <text y="28">    <tspan fill="#64748b"># Higher-Order Thinking: Abstract &amp; Model</tspan></text>
+    <text y="56">    abstractions = [p.model() <tspan fill="#f43f5e">for</tspan> p <tspan fill="#f43f5e">in</tspan> domain_challenge.subproblems]</text>
+    <text y="84">    state_machine = construct_finite_automata(abstractions)</text>
+    <text y="112">    <tspan fill="#f43f5e">return</tspan> state_machine.evaluate_complexity()</text>
+    <text y="152"><tspan fill="#64748b">&gt;&gt;&gt; OUTCOME: 100%_A_GRADES // COUNTRY TOP</tspan></text>
+  </g>
+
+  <!-- Watermark badge -->
+  <rect x="520" y="325" width="175" height="32" rx="4" fill="rgba(56, 189, 248, 0.12)" stroke="#38bdf8" stroke-width="1"/>
+  <text x="607" y="346" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">CAMBRIDGE CS 9618</text>
+</svg>
