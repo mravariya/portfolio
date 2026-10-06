@@ -1,0 +1,92 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map(project => ({
+    params: { id: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<BaseLayout
+  title={`${project.data.title} // Code // Mahesh Ravariya`}
+  description={project.data.description}
+>
+  <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="mb-8">
+      <a
+        href="/code"
+        class="inline-flex items-center gap-2 font-mono text-xs text-[#9da7be] hover:text-[#e5a93c] transition-colors"
+      >
+        <span>←</span>
+        <span>Back to C — Code</span>
+      </a>
+    </div>
+
+    <!-- Project Header -->
+    <header class="space-y-4 pb-8 mb-10 border-b border-[#262c3b]">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded-xs bg-[#e5a93c]/20 text-[#e5a93c] border border-[#e5a93c]/30">
+          {project.data.category}
+        </span>
+        {project.data.year && (
+          <span class="font-mono text-xs text-[#64708a]">
+            Built {project.data.year}
+          </span>
+        )}
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
+        {project.data.title}
+      </h1>
+
+      <p class="text-lg text-[#9da7be] font-light leading-relaxed">
+        {project.data.description}
+      </p>
+
+      <div class="flex flex-wrap gap-2 pt-2">
+        {project.data.technologies.map(tech => (
+          <span class="font-mono text-xs text-[#9da7be] bg-[#12151c] px-2.5 py-1 rounded-xs border border-[#212634]">
+            {tech}
+          </span>
+        ))}
+      </div>
+
+      {(project.data.githubUrl || project.data.liveUrl) && (
+        <div class="pt-4 flex flex-wrap gap-3">
+          {project.data.githubUrl && (
+            <a
+              href={project.data.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-4 py-2 rounded-xs bg-[#181c25] hover:bg-[#212634] border border-[#262c3b] text-xs font-mono text-white transition-colors"
+            >
+              View GitHub Repository ↗
+            </a>
+          )}
+          {project.data.liveUrl && (
+            <a
+              href={project.data.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-4 py-2 rounded-xs bg-[#e5a93c] text-black font-semibold text-xs font-mono transition-colors"
+            >
+              Launch Live Demo ↗
+            </a>
+          )}
+        </div>
+      )}
+    </header>
+
+    <!-- Case Study Body -->
+    <div class="prose prose-invert max-w-none space-y-6 text-[#d0d7e5] leading-relaxed text-base">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

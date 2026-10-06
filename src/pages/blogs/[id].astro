@@ -1,0 +1,86 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map(post => ({
+    params: { id: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const dateFormatted = new Intl.DateTimeFormat('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric'
+}).format(post.data.pubDate);
+---
+
+<BaseLayout
+  title={`${post.data.title} // Mahesh Ravariya`}
+  description={post.data.description}
+>
+  <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <!-- Back to Articles -->
+    <div class="mb-8">
+      <a
+        href="/blogs"
+        class="inline-flex items-center gap-2 font-mono text-xs text-[#9da7be] hover:text-[#e5a93c] transition-colors"
+      >
+        <span>←</span>
+        <span>Back to B — Blogs</span>
+      </a>
+    </div>
+
+    <!-- Article Header -->
+    <header class="space-y-4 pb-8 mb-10 border-b border-[#262c3b]">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded-xs bg-[#e5a93c]/20 text-[#e5a93c] border border-[#e5a93c]/30">
+          {post.data.category}
+        </span>
+        <time datetime={post.data.pubDate.toISOString()} class="font-mono text-xs text-[#64708a]">
+          {dateFormatted}
+        </time>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
+        {post.data.title}
+      </h1>
+
+      <p class="text-lg text-[#9da7be] font-light leading-relaxed">
+        {post.data.description}
+      </p>
+
+      <div class="flex flex-wrap gap-2 pt-2">
+        {post.data.tags.map(tag => (
+          <span class="font-mono text-xs text-[#64708a] bg-[#12151c] px-2 py-0.5 rounded-xs border border-[#212634]">
+            #{tag}
+          </span>
+        ))}
+      </div>
+    </header>
+
+    <!-- Body Content with editorial styling -->
+    <div class="prose prose-invert max-w-none space-y-6 text-[#d0d7e5] leading-relaxed text-base">
+      <Content />
+    </div>
+
+    <!-- Footer Author Card -->
+    <footer class="mt-16 pt-8 border-t border-[#262c3b] flex items-center justify-between gap-4">
+      <div>
+        <div class="text-sm font-semibold text-white">Written by Mahesh Ravariya</div>
+        <div class="text-xs text-[#9da7be] font-mono">Cambridge CS Educator & Policy Scholar</div>
+      </div>
+      <a
+        href="/contact"
+        class="px-4 py-2 rounded-xs border border-[#262c3b] bg-[#12151c] text-xs font-mono text-[#e5a93c] hover:border-[#e5a93c] transition-colors"
+      >
+        Discuss Ideas →
+      </a>
+    </footer>
+  </article>
+</BaseLayout>

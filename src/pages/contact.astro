@@ -1,0 +1,175 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import { resume } from '../data/resume';
+---
+
+<BaseLayout
+  title="G — Get in Touch // Mahesh Ravariya"
+  description="Contact Mahesh Ravariya for Cambridge/IB teaching leadership, technical workshops, speaking, or collaborations."
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <SectionHeader
+      letter="G"
+      section="Get in Touch"
+      title="Direct Inquiry & Collaboration"
+      subtitle="Have an interesting teaching opportunity, technical problem, workshop inquiry, or policy discussion?"
+    />
+
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
+      <!-- Contact Channels (Col 1-5) -->
+      <div class="md:col-span-5 space-y-6">
+        <div class="p-6 rounded-md border border-[#262c3b] bg-[#12151c] space-y-4">
+          <div class="font-mono text-xs text-[#e5a93c] uppercase tracking-wider">
+            Canonical Contact Channels
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <div>
+              <span class="block text-xs font-mono text-[#64708a]">Email</span>
+              <a
+                href={`mailto:${resume.person.contact.email}`}
+                class="font-mono text-white hover:text-[#e5a93c] transition-colors break-all underline decoration-[#262c3b] hover:decoration-[#e5a93c]"
+              >
+                {resume.person.contact.email}
+              </a>
+            </div>
+
+            <div>
+              <span class="block text-xs font-mono text-[#64708a]">Phone</span>
+              <a
+                href={`tel:${resume.person.contact.phone}`}
+                class="font-mono text-white hover:text-[#e5a93c] transition-colors"
+              >
+                {resume.person.contact.phone}
+              </a>
+            </div>
+
+            <div>
+              <span class="block text-xs font-mono text-[#64708a]">Current Location</span>
+              <span class="text-[#9da7be] font-mono">
+                {resume.person.contact.location}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 rounded-md border border-[#262c3b] bg-[#0c0e14] space-y-3 text-xs text-[#9da7be] leading-relaxed">
+          <div class="font-mono text-[10px] text-[#e5a93c] uppercase tracking-widest">
+            Privacy Guarantee
+          </div>
+          <p>
+            This website does not store your submission in third-party marketing databases or use tracking cookies. Inquiries are routed directly to personal communication channels.
+          </p>
+        </div>
+      </div>
+
+      <!-- Contact Message Form (Col 6-12) -->
+      <div class="md:col-span-7">
+        <div class="p-8 rounded-md border border-[#262c3b] bg-[#12151c]">
+          <h3 class="text-lg font-semibold text-white tracking-tight mb-6">
+            Send a Direct Message
+          </h3>
+
+          <form id="contact-form" class="space-y-4">
+            <div>
+              <label for="name" class="block font-mono text-xs text-[#9da7be] mb-1">
+                Your Name / Organisation *
+              </label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                required
+                placeholder="e.g. Cambridge School Coordinator / Tech Lead"
+                class="w-full px-3.5 py-2.5 rounded-xs bg-[#0c0e14] border border-[#262c3b] text-sm text-white focus:border-[#e5a93c] focus:outline-none font-sans"
+              />
+            </div>
+
+            <div>
+              <label for="email" class="block font-mono text-xs text-[#9da7be] mb-1">
+                Email Address *
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                required
+                placeholder="you@domain.com"
+                class="w-full px-3.5 py-2.5 rounded-xs bg-[#0c0e14] border border-[#262c3b] text-sm text-white focus:border-[#e5a93c] focus:outline-none font-sans"
+              />
+            </div>
+
+            <div>
+              <label for="topic" class="block font-mono text-xs text-[#9da7be] mb-1">
+                Topic of Discussion
+              </label>
+              <select
+                id="topic"
+                name="topic"
+                class="w-full px-3.5 py-2.5 rounded-xs bg-[#0c0e14] border border-[#262c3b] text-sm text-white focus:border-[#e5a93c] focus:outline-none font-sans"
+              >
+                <option value="cambridge-ib">Cambridge IGCSE / A Level / IB Teaching Opportunity</option>
+                <option value="teacher-pd">Teacher Professional Development / AI in Education</option>
+                <option value="hackathon">Hackathon / Technical Mentoring / Bootcamps</option>
+                <option value="policy">Technical Public Policy / AI Ethics Discourse</option>
+                <option value="general">General Collaboration</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="message" class="block font-mono text-xs text-[#9da7be] mb-1">
+                Message Content *
+              </label>
+              <textarea
+                id="message"
+                name="message"
+                rows="4"
+                required
+                placeholder="Please describe the context, objectives, and timeline of your inquiry..."
+                class="w-full px-3.5 py-2.5 rounded-xs bg-[#0c0e14] border border-[#262c3b] text-sm text-white focus:border-[#e5a93c] focus:outline-none font-sans"
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-3 px-4 rounded-xs bg-[#e5a93c] hover:bg-[#d4992b] text-black font-semibold text-xs font-mono uppercase tracking-wider transition-colors"
+            >
+              Compose & Send Inquiry
+            </button>
+          </form>
+
+          <div id="form-feedback" class="hidden mt-4 p-4 rounded-xs border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-mono text-xs text-center">
+            Message formatted! Preparing default email client...
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const feedback = document.getElementById('form-feedback');
+
+  if (form && feedback) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      const name = formData.get('name') as string;
+      const email = formData.get('email') as string;
+      const topic = formData.get('topic') as string;
+      const message = formData.get('message') as string;
+
+      feedback.classList.remove('hidden');
+
+      // Compose mailto link with pre-filled fields
+      const subject = encodeURIComponent(`[Portfolio Inquiry] ${topic} — from ${name}`);
+      const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\nMessage:\n${message}`);
+      
+      setTimeout(() => {
+        window.location.href = `mailto:mahesh.g.ravariya@gmail.com?subject=${subject}&body=${body}`;
+      }, 500);
+    });
+  }
+</script>

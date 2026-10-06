@@ -1,0 +1,197 @@
+{
+  "person": {
+    "name": "Mahesh Ravariya",
+    "headline": "ICT • Computer Science • Design Thinking Educator",
+    "contact": {
+      "email": "mahesh.g.ravariya@gmail.com",
+      "phone": "+91 7700008211",
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  "summary": "ICT and Computer Science Educator with experience across Cambridge IGCSE, AS & A Level, technology workshops, hackathons, teacher professional development, and industry training. Skilled in designing project-based and hands-on learning experiences that develop computational thinking, problem-solving, creativity, collaboration, and real-world technology skills. Experienced in Python, AI, data science, web development, Design Thinking, curriculum design, technical workshops, live demonstrations, and learner mentoring.",
+  "experience": [
+    {
+      "role": "ICT/IT & Computer Science Educator – Cambridge International (CIE)",
+      "organization": "Ryan Global School",
+      "location": "Mumbai, India",
+      "start": "2025-06",
+      "end": null,
+      "current": true,
+      "highlights": [
+        "Teach Computing, Computer Science, ICT and IT across IGCSE to A Levels, following Cambridge International curriculum and assessment expectations.",
+        "Design and deliver engaging, project-based and inquiry-driven learning experiences in Python, programming, networking, AI and emerging technologies, with emphasis on computational thinking and problem-solving.",
+        "Prepare and mentor learners for Cambridge IGCSE, AS & A Level examinations, building subject mastery through structured practice, feedback and application.",
+        "Integrate AI tools, Google Workspace, LMS platforms such as Toddle, assistive technologies and educational technology to create interactive and inclusive learning environments.",
+        "Lead MUN and TED-Ed Clubs and coordinate Cambridge, AP Collegeboard, SAT/PSAT and Cambridge English (CELA) programs and examinations.",
+        "Conduct professional development workshops for teachers on AI in education, accessibility tools, digital pedagogy and effective technology integration.",
+        "Apply project-based learning, Higher-Order Thinking Skills (HOTS), Visible Thinking Routines (VTR) and metacognitive strategies to strengthen learner agency and deeper understanding."
+      ]
+    },
+    {
+      "role": "ICT/IT & Computer Science Educator – Cambridge International (CIE)",
+      "organization": "Thakur School of Global Education",
+      "location": "Mumbai, India",
+      "start": "2024-05",
+      "end": "2025-06",
+      "current": false,
+      "highlights": [
+        "Taught Cambridge IGCSE, AS & A Level Computer Science, achieving 100% A grades, with learners receiving Cambridge Outstanding Learner Awards, including Country Top in Computer Science.",
+        "Designed and delivered modular learning experiences in Computer Science, Web Development, Robotics, Internet of Things (IoT), Artificial Intelligence and Machine Learning.",
+        "Used coding platforms, LMS tools, maker spaces and AR/VR laboratories to support practical, experiential and accessible learning.",
+        "Led STEM initiatives, robotics programmes, coding competitions and innovation challenges that developed creativity, collaboration and real-world problem-solving."
+      ]
+    },
+    {
+      "role": "Operations Lead Trainer",
+      "organization": "Devfolio",
+      "location": "Mumbai, India",
+      "start": "2024-07",
+      "end": "2024-12",
+      "current": false,
+      "highlights": [
+        "Hosted and delivered hands-on technology workshops, hackathons, bootcamps and innovation events, combining event execution with live technical teaching.",
+        "Conducted interactive technical sessions, live demonstrations and maker workshops for educators and students, enabling participants to learn by building and experimenting.",
+        "Developed workshop frameworks, facilitator guides and learning resources to support consistent delivery across programmes and events.",
+        "Worked with technology organisations and industry experts, including Google, People+AI and Sahamati, to design immersive and industry-relevant learning experiences.",
+        "Coordinated logistics, resources, stakeholders and cross-functional teams while maintaining strong participant engagement and learning outcomes.",
+        "Used participant feedback and post-event reviews to improve workshop design, facilitation and future learning programmes."
+      ]
+    },
+    {
+      "role": "Event Staffing / Technical Workshop Facilitator",
+      "organization": "Major League Hacking (MLH)",
+      "location": "Remote / India",
+      "start": "2021-08",
+      "end": "2024-05",
+      "current": false,
+      "highlights": [
+        "Hosted and supported student hackathons and innovation events, creating engaging environments for learners to explore technology and build real-world solutions.",
+        "Delivered live, hands-on technical workshops and guided participants through tools, technologies, prototyping and project development.",
+        "Mentored student teams from ideation and problem definition through rapid prototyping, project planning, pitching and final presentations.",
+        "Provided practical coaching during time-bound hackathons, helping learners turn ideas into working prototypes through collaborative software development.",
+        "Collaborated with organisers, mentors and industry partners to deliver technical learning experiences and participant support throughout the event lifecycle.",
+        "Gathered feedback and contributed to post-event retrospectives to improve future hackathons, workshops and innovation programmes."
+      ]
+    },
+    {
+      "role": "Senior Quality Analyst / Senior Process Associate / Process Associate",
+      "organization": "DHL Global Forwarding",
+      "location": "Mumbai, India",
+      "start": "2018-12",
+      "end": "2021-08",
+      "current": false,
+      "highlights": [
+        "Trained and supported teams during process changes and business onboarding, translating operational requirements into clear learning and execution materials.",
+        "Created training decks, process documentation and Standard Operating Procedures (SOPs) to help teams understand new workflows and maintain consistent execution.",
+        "Led cross-functional team huddles and training sessions, communicated process updates and followed up with teams to keep implementation on track.",
+        "Supported migration of complex air import and export processes across international locations, helping teams adopt new processes smoothly.",
+        "Managed teams of 20+ employees and supported quality, productivity and operational consistency through coaching, reviews and structured follow-up.",
+        "Automated workflows, reducing errors by 65% and improving team efficiency."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "qualification": "Master of Science, Data Science and Analytics",
+      "institution": "Indira Gandhi National Open University (IGNOU)",
+      "start": "2026-01",
+      "end": null,
+      "current": true
+    },
+    {
+      "qualification": "Credit-Linked Program, Data Science",
+      "institution": "Indian Institute of Technology Guwahati",
+      "start": "2025-05",
+      "end": "2026-04",
+      "grade": "9.3/10"
+    },
+    {
+      "qualification": "Graduate Certificate in Public Policy, Technical Policy",
+      "institution": "The Takshashila Institution",
+      "start": "2025-01",
+      "end": "2025-05",
+      "grade": "Overall Grade: A",
+      "highlights": [
+        "A+ in Quizzes & Public Engagement"
+      ]
+    },
+    {
+      "qualification": "Bachelor of Vocation, Artificial Intelligence & Data Science",
+      "institution": "Thakur College of Engineering and Technology",
+      "start": "2022-06",
+      "end": "2025-05",
+      "grade": "9.48/10",
+      "highlights": [
+        "Best Outgoing Performing Student (Batch 2021–2025)",
+        "Teaching Assistant: Supported course delivery, student coursework and technical guidance in AI & Data Science."
+      ]
+    }
+  ],
+  "skills": {
+    "computer_science_education": [
+      "Cambridge IGCSE",
+      "AS & A Level",
+      "Computing",
+      "ICT",
+      "IT"
+    ],
+    "learning_design": [
+      "Curriculum Design",
+      "Project-Based Learning",
+      "Design Thinking",
+      "Inquiry-Based Learning",
+      "Visible Thinking Routines",
+      "HOTS",
+      "Metacognition"
+    ],
+    "technology": [
+      "Python",
+      "Programming",
+      "Artificial Intelligence",
+      "Data Science",
+      "Machine Learning",
+      "Web Development",
+      "Robotics",
+      "IoT",
+      "Networking"
+    ],
+    "hands_on_learning": [
+      "Technical Workshops",
+      "Live Demonstrations",
+      "Hackathons",
+      "Bootcamps",
+      "Maker Workshops",
+      "Prototyping",
+      "Innovation Challenges"
+    ],
+    "training_facilitation": [
+      "Teacher PD",
+      "Learner Mentoring",
+      "Training Decks",
+      "SOPs",
+      "Documentation",
+      "Business Onboarding",
+      "Stakeholder Coordination"
+    ],
+    "educational_technology": [
+      "AI in Education",
+      "Google Workspace",
+      "Toddle",
+      "LMS",
+      "Assistive Technology",
+      "AR/VR"
+    ]
+  },
+  "certifications": [
+    {
+      "name": "Cambridge International Certificate of Teaching and Learning",
+      "issuer": "Cambridge International",
+      "year": 2026
+    },
+    {
+      "name": "Cambridge International Diploma of Teaching and Learning",
+      "issuer": "Cambridge International",
+      "year": 2026
+    }
+  ]
+}

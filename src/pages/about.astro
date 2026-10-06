@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import { resume } from '../data/resume';
+
+const skillCategories = [
+  { key: 'computer_science_education', title: 'Computer Science Education', skills: resume.skills.computer_science_education },
+  { key: 'learning_design', title: 'Learning Design & Pedagogy', skills: resume.skills.learning_design },
+  { key: 'technology', title: 'Software & Technology Stack', skills: resume.skills.technology },
+  { key: 'hands_on_learning', title: 'Hands-On Learning & Maker Spaces', skills: resume.skills.hands_on_learning },
+  { key: 'training_facilitation', title: 'Training & Faculty Development', skills: resume.skills.training_facilitation },
+  { key: 'educational_technology', title: 'Educational Technology & AI', skills: resume.skills.educational_technology },
+];
+---
+
+<BaseLayout
+  title="A — About // Mahesh Ravariya"
+  description="Professional identity, pedagogical philosophy, and verified background of Mahesh Ravariya."
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <SectionHeader
+      letter="A"
+      section="About"
+      title="Identity & Core Philosophy"
+      subtitle="Educator × Technologist × Designer × Builder × Policy Thinker"
+    />
+
+    <!-- Summary Box -->
+    <div class="p-8 rounded-lg border border-[#262c3b] bg-[#12151c] mb-12 space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="font-mono text-xs text-[#e5a93c] uppercase tracking-wider">
+          Current Role: {resume.experience[0].role} at {resume.experience[0].organization}
+        </span>
+      </div>
+
+      <p class="text-lg text-white font-light leading-relaxed">
+        {resume.summary}
+      </p>
+
+      <div class="pt-4 border-t border-[#262c3b]/60 flex flex-wrap gap-6 text-xs font-mono text-[#9da7be]">
+        <div>
+          <span class="text-[#64708a] block">Location</span>
+          <span class="text-white font-medium">{resume.person.contact.location}</span>
+        </div>
+        <div>
+          <span class="text-[#64708a] block">Inquiries</span>
+          <a href={`mailto:${resume.person.contact.email}`} class="text-[#e5a93c] hover:underline">
+            {resume.person.contact.email}
+          </a>
+        </div>
+        <div>
+          <span class="text-[#64708a] block">Phone</span>
+          <span class="text-white font-medium">{resume.person.contact.phone}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- The 5 Core Pillars -->
+    <div class="mb-16">
+      <h3 class="font-mono text-xs uppercase tracking-widest text-[#e5a93c] mb-6">
+        // Professional Dimensions
+      </h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-6 rounded-md border border-[#262c3b] bg-[#0c0e14] space-y-2">
+          <div class="font-mono text-xs text-[#e5a93c]">01 // Educator</div>
+          <h4 class="text-lg font-semibold text-white">Cambridge CS & IB Direction</h4>
+          <p class="text-xs text-[#9da7be] leading-relaxed">
+            Delivering rigorous inquiry-based computing curricula across IGCSE, AS & A Level. Focused on student metacognition, Higher-Order Thinking Skills (HOTS), and authentic problem decomposition.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-md border border-[#262c3b] bg-[#0c0e14] space-y-2">
+          <div class="font-mono text-xs text-[#e5a93c]">02 // Technologist</div>
+          <h4 class="text-lg font-semibold text-white">AI, Data Science & Python</h4>
+          <p class="text-xs text-[#9da7be] leading-relaxed">
+            Hands-on software development, predictive analytics, and algorithm design backed by graduate data science studies at IGNOU and IIT Guwahati.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-md border border-[#262c3b] bg-[#0c0e14] space-y-2">
+          <div class="font-mono text-xs text-[#e5a93c]">03 // Learning Designer</div>
+          <h4 class="text-lg font-semibold text-white">Visible Thinking & Experiential Labs</h4>
+          <p class="text-xs text-[#9da7be] leading-relaxed">
+            Architecting maker spaces, robotics labs, and curriculum systems that scaffold complex conceptual mastery with tactile, experimental exploration.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-md border border-[#262c3b] bg-[#0c0e14] space-y-2">
+          <div class="font-mono text-xs text-[#e5a93c]">04 // Builder & Mentor</div>
+          <h4 class="text-lg font-semibold text-white">Hackathons & Bootcamps</h4>
+          <p class="text-xs text-[#9da7be] leading-relaxed">
+            Operations Lead Trainer at Devfolio and Technical Facilitator at Major League Hacking (MLH), guiding teams from abstract ideation into functional prototypes with industry partners like Google, People+AI, and Sahamati.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-md border border-[#262c3b] bg-[#0c0e14] space-y-2 md:col-span-2">
+          <div class="font-mono text-xs text-[#e5a93c]">05 // Policy Thinker</div>
+          <h4 class="text-lg font-semibold text-white">Responsible Technology & Algorithmic Accountability</h4>
+          <p class="text-xs text-[#9da7be] leading-relaxed">
+            Graduate Certificate in Technical Policy from The Takshashila Institution (Overall Grade: A, A+ in Quizzes & Public Engagement), bridging technical engineering realities with civic governance and public interest.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Verified Skill Matrix -->
+    <div class="mb-16">
+      <h3 class="font-mono text-xs uppercase tracking-widest text-[#e5a93c] mb-6">
+        // Verified Skills Catalog
+      </h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {skillCategories.map((cat) => (
+          <div class="p-5 rounded-md border border-[#262c3b] bg-[#12151c] space-y-3">
+            <h4 class="text-sm font-semibold text-white">
+              {cat.title}
+            </h4>
+            <div class="flex flex-wrap gap-1.5">
+              {cat.skills.map((skill) => (
+                <span class="font-mono text-[11px] text-[#9da7be] bg-[#181c25] px-2 py-0.5 rounded-xs border border-[#262c3b]">
+                  {skill}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Certifications -->
+    <div class="p-6 rounded-lg border border-[#262c3b] bg-[#0c0e14]">
+      <h3 class="font-mono text-xs uppercase tracking-widest text-[#e5a93c] mb-4">
+        // Professional Teaching Certifications
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {resume.certifications.map((cert) => (
+          <div class="p-4 rounded-sm border border-[#262c3b] bg-[#12151c]">
+            <div class="text-xs font-mono text-[#e5a93c]">{cert.year}</div>
+            <div class="text-sm font-semibold text-white">{cert.name}</div>
+            <div class="text-xs text-[#64708a] font-mono">{cert.issuer}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</BaseLayout>

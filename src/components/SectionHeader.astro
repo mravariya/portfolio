@@ -1,0 +1,29 @@
+---
+interface Props {
+  letter: string;
+  section: string;
+  title: string;
+  subtitle?: string;
+}
+
+const { letter, section, title, subtitle } = Astro.props;
+---
+
+<div class="mb-12">
+  <div class="flex items-center gap-2 mb-2">
+    <span class="inline-flex items-center justify-center w-6 h-6 rounded-xs font-mono text-xs font-bold bg-[#e5a93c] text-black">
+      {letter}
+    </span>
+    <span class="font-mono text-xs text-[#e5a93c] uppercase tracking-widest">
+      // {section}
+    </span>
+  </div>
+  <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-3">
+    {title}
+  </h2>
+  {subtitle && (
+    <p class="text-base text-[#9da7be] max-w-2xl leading-relaxed font-sans">
+      {subtitle}
+    </p>
+  )}
+</div>

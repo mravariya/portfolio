@@ -1,0 +1,125 @@
+---
+const pathname = Astro.url.pathname;
+
+const navItems = [
+  { letter: 'A', label: 'About', href: '/about', desc: 'Identity & Philosophy' },
+  { letter: 'B', label: 'Blogs', href: '/blogs', desc: 'Writing & Policy' },
+  { letter: 'C', label: 'Code', href: '/code', desc: 'Systems & Software' },
+  { letter: 'D', label: 'Design', href: '/design', desc: 'Pedagogy & Spaces' },
+  { letter: 'E', label: 'Education', href: '/education', desc: 'Cambridge & Teaching' },
+  { letter: 'F', label: 'Forge', href: '/forge', desc: 'Hackathons & Prototypes' },
+  { letter: 'G', label: 'Get in Touch', href: '/contact', desc: 'Direct Collaboration' },
+];
+
+function isActive(href: string): boolean {
+  if (href === '/' && pathname === '/') return true;
+  if (href !== '/' && pathname.startsWith(href)) return true;
+  return false;
+}
+---
+
+<header class="sticky top-0 z-40 w-full border-b border-[#262c3b]/80 bg-[#0a0c10]/85 backdrop-blur-md">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <!-- Brand / Monogram -->
+    <a href="/" class="group flex items-center gap-3 text-inherit no-underline">
+      <span class="flex items-center justify-center w-8 h-8 rounded-sm bg-[#181c25] border border-[#262c3b] font-mono text-xs font-semibold text-[#e5a93c] transition-colors group-hover:border-[#e5a93c]/60">
+        MR
+      </span>
+      <div class="flex flex-col">
+        <span class="text-sm font-semibold tracking-tight text-[#f0f3f8] group-hover:text-white transition-colors">
+          Mahesh Ravariya
+        </span>
+        <span class="text-[10px] tracking-wide font-mono text-[#64708a] uppercase flex items-center gap-1.5">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          Educator × Technologist
+        </span>
+      </div>
+    </a>
+
+    <!-- Desktop Alphabetical Navigation (A–G) -->
+    <nav class="hidden lg:flex items-center gap-1" aria-label="Main Navigation">
+      {navItems.map((item) => {
+        const active = isActive(item.href);
+        return (
+          <a
+            href={item.href}
+            class={`relative group px-2.5 py-1.5 rounded-sm flex items-center gap-1.5 text-xs transition-all ${
+              active
+                ? 'bg-[#181c25] text-[#f0f3f8] border border-[#3b445b]'
+                : 'text-[#9da7be] hover:text-[#f0f3f8] hover:bg-[#12151c]'
+            }`}
+            aria-current={active ? 'page' : undefined}
+          >
+            <span class={`font-mono text-[10px] px-1 py-0.5 rounded-xs font-bold transition-colors ${
+              active ? 'bg-[#e5a93c] text-black' : 'bg-[#212634] text-[#e5a93c] group-hover:bg-[#e5a93c]/20'
+            }`}>
+              {item.letter}
+            </span>
+            <span class="font-medium tracking-tight">
+              {item.label}
+            </span>
+          </a>
+        );
+      })}
+    </nav>
+
+    <!-- Mobile Menu Button -->
+    <button
+      id="mobile-menu-toggle"
+      class="lg:hidden p-2 rounded-sm border border-[#262c3b] bg-[#12151c] text-[#9da7be] hover:text-white focus:outline-none"
+      aria-expanded="false"
+      aria-label="Toggle navigation menu"
+    >
+      <svg id="menu-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+      <svg id="close-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div id="mobile-menu" class="hidden lg:hidden border-b border-[#262c3b] bg-[#0d1017] px-4 pt-3 pb-6">
+    <div class="space-y-1">
+      {navItems.map((item) => {
+        const active = isActive(item.href);
+        return (
+          <a
+            href={item.href}
+            class={`flex items-center justify-between px-3 py-2.5 rounded-sm text-sm ${
+              active
+                ? 'bg-[#181c25] text-white border border-[#3b445b]'
+                : 'text-[#9da7be] hover:bg-[#12151c] hover:text-white'
+            }`}
+          >
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-xs px-1.5 py-0.5 rounded-xs font-bold bg-[#e5a93c]/20 text-[#e5a93c]">
+                {item.letter}
+              </span>
+              <span class="font-medium">{item.label}</span>
+            </div>
+            <span class="font-mono text-[11px] text-[#64708a]">{item.desc}</span>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const menuIcon = document.getElementById('menu-icon');
+  const closeIcon = document.getElementById('close-icon');
+
+  if (toggleBtn && mobileMenu && menuIcon && closeIcon) {
+    toggleBtn.addEventListener('click', () => {
+      const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+      toggleBtn.setAttribute('aria-expanded', String(!isExpanded));
+      mobileMenu.classList.toggle('hidden');
+      menuIcon.classList.toggle('hidden');
+      closeIcon.classList.toggle('hidden');
+    });
+  }
+</script>

@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects'))
+  .sort((a, b) => (b.data.year || 0) - (a.data.year || 0));
+---
+
+<BaseLayout
+  title="C — Code // Mahesh Ravariya"
+  description="Technical portfolio of software, AI models, data pipelines, and educational technology tools."
+>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <SectionHeader
+      letter="C"
+      section="Code & Systems"
+      title="Computational Architectures & Tools"
+      subtitle="Engineering projects spanning interactive educational engines, workflow automation, and applied machine learning."
+    />
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {projects.map((project) => (
+        <ProjectCard
+          title={project.data.title}
+          description={project.data.description}
+          category={project.data.category}
+          technologies={project.data.technologies}
+          href={`/code/${project.id}`}
+          githubUrl={project.data.githubUrl}
+          year={project.data.year}
+        />
+      ))}
+    </div>
+  </div>
+</BaseLayout>

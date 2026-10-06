@@ -1,0 +1,67 @@
+---
+import type { ExperienceItem } from '../types/resume';
+import { formatDateRange } from '../data/resume';
+
+interface Props {
+  items: ExperienceItem[];
+  compact?: boolean;
+}
+
+const { items, compact = false } = Astro.props;
+---
+
+<div class="relative border-l border-[#262c3b] ml-3 sm:ml-4 pl-6 sm:pl-8 space-y-12">
+  {items.map((exp) => {
+    const dateStr = formatDateRange(exp.start, exp.end, exp.current);
+    return (
+      <div class="relative group">
+        <!-- Node indicator dot -->
+        <div class={`absolute -left-[31px] sm:-left-[39px] top-1.5 w-3.5 h-3.5 rounded-full border-2 transition-colors ${
+          exp.current 
+            ? 'border-[#e5a93c] bg-[#e5a93c]' 
+            : 'border-[#3b445b] bg-[#0a0c10] group-hover:border-[#e5a93c]'
+        }`} />
+
+        <div class="space-y-2">
+          <!-- Meta Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-xs text-[#e5a93c] tracking-wide">
+              {dateStr}
+            </span>
+            <span class="font-mono text-[11px] text-[#64708a]">
+              {exp.location}
+            </span>
+          </div>
+
+          <!-- Role & Organization -->
+          <div>
+            <h3 class="text-lg sm:text-xl font-semibold text-white tracking-tight">
+              {exp.role}
+            </h3>
+            <div class="text-sm font-medium text-[#9da7be]">
+              {exp.organization}
+            </div>
+          </div>
+
+          <!-- Highlights -->
+          {!compact && (
+            <ul class="pt-2 space-y-2 text-sm text-[#9da7be] leading-relaxed">
+              {exp.highlights.map((highlight) => (
+                <li class="flex items-start gap-2">
+                  <span class="text-[#e5a93c] mt-1 shrink-0 text-xs">▸</span>
+                  <span>{highlight}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {compact && exp.highlights.length > 0 && (
+            <p class="text-sm text-[#9da7be] line-clamp-2">
+              {exp.highlights[0]}
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  })}
+</div>
