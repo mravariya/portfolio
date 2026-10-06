@@ -8,40 +8,45 @@
 
 ---
 
-## 2. Color Tokens
+## 2. Core Theme Tokens
 
 ```css
 :root {
-  /* Canvas & Surfaces */
-  --color-bg-canvas: #0a0c10;    /* Deep obsidian foundation */
-  --color-bg-surface: #12151c;   /* Elevated surface */
-  --color-bg-card: #181c25;      /* Interactive card surface */
-  --color-bg-subtle: #212634;    /* Subtle hover/badge backing */
+  --font-display: "Cormorant Garamond", serif;
+  --font-body: "Manrope", sans-serif;
+  --font-mono: "Jetbrains Mono", monospace;
 
-  /* Borders */
-  --color-border: #262c3b;       /* Crisp hairline border */
-  --color-border-hover: #3b445b; /* High-contrast border state */
+  --light-bg: #F5F3EE;
+  --light-text: #171717;
+  --light-accent: #A65D4E;
 
-  /* Text Hierarchy */
-  --color-text-primary: #f0f3f8;   /* Bright readable white */
-  --color-text-secondary: #9da7be; /* Muted editorial slate */
-  --color-text-muted: #64708a;     /* Monospace metadata grey */
-
-  /* Accents */
-  --color-accent-amber: #e5a93c;   /* Warm technical ochre */
-  --color-accent-blue: #3b82f6;    /* Cambridge pedagogical blue */
-  --color-accent-emerald: #10b981; /* Live system indicator green */
+  --dark-bg: #111211;
+  --dark-text: #E9E6DE;
+  --dark-accent: #C77A69;
 }
 ```
+
+### Active Themes
+* **Light Theme (`data-theme="light"`)**:
+  * Canvas: `#F5F3EE` (warm editorial linen)
+  * Primary Text: `#171717` (rich carbon black)
+  * Accent: `#A65D4E` (warm terracotta)
+  * Surface & Cards: `#EDEAE1` / `#FFFFFF`
+  * Borders: `rgba(23, 23, 23, 0.12)`
+* **Dark Theme (`data-theme="dark"`)**:
+  * Canvas: `#111211` (deep carbon obsidian)
+  * Primary Text: `#E9E6DE` (bone warm white)
+  * Accent: `#C77A69` (warm terracotta rose)
+  * Surface & Cards: `#181918` / `#1E201E`
+  * Borders: `rgba(233, 230, 222, 0.12)`
 
 ---
 
 ## 3. Typography Hierarchy
 
-* **Display**: Clean grotesque sans-serif with tight tracking (`tracking-tight`).
-* **Headings**: Semibold, deliberate line-height, paired with uppercase monospace category tags.
-* **Body**: High-legibility text with relaxed line-height (`leading-relaxed`).
-* **Technical Metadata**: Monospace (`JetBrains Mono`, `SF Mono`, `Menlo`) for dates, badges, coordinates, and code.
+* **Display (`--font-display`)**: `"Cormorant Garamond", Georgia, serif` for expressive editorial headings, major titles, and pull quotes.
+* **Body (`--font-body`)**: `"Manrope", sans-serif` for high-legibility interface copy, paragraphs, and navigation.
+* **Monospace (`--font-mono`)**: `"Jetbrains Mono", monospace` for code blocks, badges, dates, telemetry progress, and metadata tags.
 
 ---
 

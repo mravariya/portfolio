@@ -22,3 +22,4 @@ Serving as Operations Lead Trainer at Devfolio and Technical Facilitator at Majo
 3. **Cross-Functional Communication**: Defending technical architecture choices before panels composed of educators, peers, and industry leaders from Google, People+AI, and Sahamati.
 
 When hackathon culture is integrated back into secondary school STEM curricula, students approach examination challenges not as stressful hurdles, but as engineering puzzles waiting to be solved.
+

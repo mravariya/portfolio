@@ -281,6 +281,14 @@ const { className = "" } = Astro.props;
         camera.updateProjectionMatrix();
         renderer.setSize(container.clientWidth, container.clientHeight);
       });
+
+      // Reactive theme listener
+      window.addEventListener('theme-changed', (e: any) => {
+        const isDark = e.detail?.theme === 'dark';
+        scene.fog = new THREE.FogExp2(isDark ? 0x111211 : 0xF5F3EE, 0.04);
+        particleMaterial.color.setHex(isDark ? 0xC77A69 : 0xA65D4E);
+        innerMat.color.setHex(isDark ? 0x1E201E : 0xEDEAE1);
+      });
     } catch (e) {
       console.warn("WebGL initialization skipped:", e);
     }

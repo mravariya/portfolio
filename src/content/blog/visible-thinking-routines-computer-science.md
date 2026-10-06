@@ -23,3 +23,4 @@ By applying Visible Thinking Routines (VTR) developed by Harvard Project Zero wi
 ## Fostering Metacognition
 
 At Ryan Global School and Thakur School of Global Education, embedding these routines into daily instruction transforms passive rote learning into active metacognitive reflection. Students learn to critique their own problem-solving pathways, resulting in remarkable academic resilience and Cambridge examination excellence.
+

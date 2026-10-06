@@ -2,65 +2,125 @@
 
 @layer base {
   :root {
-    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-serif: "Newsreader", "Charter", "Georgia", serif;
-    --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    --font-display: "Cormorant Garamond", Georgia, serif;
+    --font-body: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "Jetbrains Mono", "SF Mono", Menlo, Consolas, monospace;
 
-    /* Palette: Editorial Technical Dark Mode by default */
-    --color-bg-canvas: #0a0c10;
-    --color-bg-surface: #12151c;
-    --color-bg-card: #181c25;
-    --color-bg-subtle: #212634;
-    --color-border: #262c3b;
-    --color-border-hover: #3b445b;
-    
-    --color-text-primary: #f0f3f8;
-    --color-text-secondary: #9da7be;
-    --color-text-muted: #64708a;
+    /* Theme Tokens as requested */
+    --light-bg: #F5F3EE;
+    --light-text: #171717;
+    --light-accent: #A65D4E;
 
-    --color-accent-amber: #e5a93c;
-    --color-accent-blue: #3b82f6;
-    --color-accent-emerald: #10b981;
-    --color-accent-indigo: #6366f1;
+    --dark-bg: #111211;
+    --dark-text: #E9E6DE;
+    --dark-accent: #C77A69;
+
+    /* Active Theme Defaults (Light Theme) */
+    --bg-canvas: var(--light-bg);
+    --bg-surface: #EDEAE1;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #E3DFD5;
+    --border-color: rgba(23, 23, 23, 0.12);
+    --border-hover: rgba(23, 23, 23, 0.28);
+
+    --text-primary: var(--light-text);
+    --text-secondary: #484641;
+    --text-muted: #7B7871;
+    --accent: var(--light-accent);
 
     /* Spacing & Radii tokens */
     --radius-sm: 4px;
     --radius-md: 8px;
     --radius-lg: 12px;
+
+    color-scheme: light;
+  }
+
+  /* Dark Theme Activations */
+  html[data-theme="dark"],
+  html.dark {
+    --bg-canvas: var(--dark-bg);
+    --bg-surface: #181918;
+    --bg-card: #1E201E;
+    --bg-subtle: #272A27;
+    --border-color: rgba(233, 230, 222, 0.12);
+    --border-hover: rgba(233, 230, 222, 0.28);
+
+    --text-primary: var(--dark-text);
+    --text-secondary: #AAA69D;
+    --text-muted: #75726B;
+    --accent: var(--dark-accent);
+
+    color-scheme: dark;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]):not([data-theme="dark"]) {
+      --bg-canvas: var(--dark-bg);
+      --bg-surface: #181918;
+      --bg-card: #1E201E;
+      --bg-subtle: #272A27;
+      --border-color: rgba(233, 230, 222, 0.12);
+      --border-hover: rgba(233, 230, 222, 0.28);
+
+      --text-primary: var(--dark-text);
+      --text-secondary: #AAA69D;
+      --text-muted: #75726B;
+      --accent: var(--dark-accent);
+
+      color-scheme: dark;
+    }
   }
 
   * {
-    border-color: var(--color-border);
+    border-color: var(--border-color);
   }
 
   html {
-    background-color: var(--color-bg-canvas);
-    color: var(--color-text-primary);
-    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-body);
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   body {
     min-height: 100vh;
     overflow-x: hidden;
-    background-color: var(--color-bg-canvas);
-    color: var(--color-text-primary);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-body);
     line-height: 1.6;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  h1, h2, h3, h4, .font-display, .font-editorial-serif {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  code, pre, .font-mono, .font-editorial-mono, time, [data-mono] {
+    font-family: var(--font-mono);
   }
 
   /* Accessible focus indicators */
   :focus-visible {
-    outline: 2px solid var(--color-accent-amber);
+    outline: 2px solid var(--accent);
     outline-offset: 3px;
   }
 
   /* Selection styling */
   ::selection {
-    background-color: rgba(229, 169, 60, 0.25);
-    color: #ffffff;
+    background-color: rgba(166, 93, 78, 0.25);
+    color: inherit;
+  }
+
+  html[data-theme="dark"] ::selection,
+  html.dark ::selection {
+    background-color: rgba(199, 122, 105, 0.3);
   }
 }
 
@@ -76,15 +136,6 @@
   }
 }
 
-/* Editorial typography classes */
-.font-editorial-serif {
-  font-family: var(--font-serif);
-}
-
-.font-editorial-mono {
-  font-family: var(--font-mono);
-}
-
 /* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
@@ -92,15 +143,64 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-bg-canvas);
+  background: var(--bg-canvas);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-bg-subtle);
+  background: var(--bg-subtle);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-border-hover);
+  background: var(--border-hover);
 }
 
+/* Dynamic theme overrides mapping arbitrary dark classes across existing components */
+.bg-\[\#0a0c10\], .bg-\[\#08090d\], .bg-\[\#0c0e14\], .bg-\[\#0d1017\], .bg-\[\#0c0f16\]\/90, .bg-\[\#0c0e14\]\/90, .bg-\[\#0c0e14\]\/60 {
+  background-color: var(--bg-canvas) !important;
+}
+
+.bg-\[\#12151c\], .bg-\[\#131518\], .bg-\[\#11141c\] {
+  background-color: var(--bg-surface) !important;
+}
+
+.bg-\[\#181c25\], .bg-\[\#1e2330\], .bg-\[\#1f2533\], .bg-\[\#161a25\] {
+  background-color: var(--bg-card) !important;
+}
+
+.bg-\[\#212634\] {
+  background-color: var(--bg-subtle) !important;
+}
+
+.border-\[\#262c3b\], .border-\[\#262c3b\]\/80, .border-\[\#262c3b\]\/60, .border-\[\#212634\] {
+  border-color: var(--border-color) !important;
+}
+
+.border-\[\#3b445b\], .hover\:border-\[\#3b445b\]:hover {
+  border-color: var(--border-hover) !important;
+}
+
+.text-\[\#f0f3f8\], .text-white {
+  color: var(--text-primary) !important;
+}
+
+.text-\[\#9da7be\], .text-\[\#cad3e6\], .text-\[\#d0d7e5\] {
+  color: var(--text-secondary) !important;
+}
+
+.text-\[\#64708a\] {
+  color: var(--text-muted) !important;
+}
+
+.text-\[\#e5a93c\] {
+  color: var(--accent) !important;
+}
+
+.bg-\[\#e5a93c\] {
+  background-color: var(--accent) !important;
+  color: #FFFFFF !important;
+}
+
+.border-\[\#e5a93c\], .hover\:border-\[\#e5a93c\]\/50:hover, .hover\:border-\[\#e5a93c\]\/60:hover {
+  border-color: var(--accent) !important;
+}
