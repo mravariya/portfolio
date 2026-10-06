@@ -90,3 +90,4 @@ export const collections = {
   policy,
   forge,
 };
+

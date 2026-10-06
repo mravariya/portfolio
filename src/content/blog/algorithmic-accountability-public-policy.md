@@ -21,3 +21,4 @@ Through the Graduate Certificate program in Technical Policy at The Takshashila 
 - **Algorithmic Transparency**: What constitutes meaningful explanation in machine learning decision systems?
 - **Public Engagement**: How can citizen stakeholders participate in evaluating high-stakes automated infrastructure?
 - **Jurisdictional Realities**: Reconciling open internet architecture with regional data protection standards and institutional sovereignty.
+

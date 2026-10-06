@@ -28,3 +28,4 @@ By applying **Visible Thinking Routines (VTR)** and **Higher-Order Thinking Skil
 In the classroom at Ryan Global School and Thakur School of Global Education, this approach has led to consistent subject mastery—including learners achieving Country Top honors in Computer Science.
 
 When students treat code as the artifact of thought rather than the thought itself, their resilience in facing novel examination problems and real-world engineering challenges increases exponentially.
+

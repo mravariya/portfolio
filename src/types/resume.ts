@@ -53,3 +53,4 @@ export interface ResumeData {
   skills: SkillsCatalog;
   certifications: CertificationItem[];
 }
+

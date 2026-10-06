@@ -14,3 +14,4 @@ As Operations Lead Trainer at Devfolio:
 - Conducted interactive technical sessions, live code demos, and maker workshops for educators and students.
 - Collaborated with major technology industry pioneers including Google, People+AI, and Sahamati to build immersive technical experiences.
 - Formulated reusable workshop frameworks and facilitator guides ensuring standard delivery across regional ecosystems.
+

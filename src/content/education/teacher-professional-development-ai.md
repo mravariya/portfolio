@@ -14,3 +14,4 @@ Facilitated faculty workshops designed to demystify generative AI and modern edu
 1. **Ethical AI Integration**: Formulating institutional guidelines for student AI usage that encourage critical verification.
 2. **Assistive & Inclusive Pedagogies**: Harnessing accessibility tools and multimodal interfaces for diverse learning needs.
 3. **LMS Platform Orchestration**: Optimizing workflows in Toddle, Google Workspace, and digital portfolios to save teacher time and enrich feedback.
+

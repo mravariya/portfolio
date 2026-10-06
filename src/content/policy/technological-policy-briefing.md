@@ -14,3 +14,4 @@ Completed the Graduate Certificate in Public Policy (Technical Policy) at The Ta
 - **National AI Frameworks**: Balancing innovation incentives with systemic safety safeguards.
 - **Data Protection & Privacy**: Examining technological compliance mechanisms across decentralized data ecosystems.
 - **Public Engagement**: Bridging the communication chasm between technical developers, regulators, and civic communities.
+

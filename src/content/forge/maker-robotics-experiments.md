@@ -14,3 +14,4 @@ Bridging software logic with the physical physical environment through interacti
 - Autonomous environmental telemetry stations transmitting sensor telemetry via MQTT.
 - Robotics obstacle navigation systems built for student coding competitions.
 - Interactive physical interfaces designed to demonstrate logic gates and binary state visually.
+

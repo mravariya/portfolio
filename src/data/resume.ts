@@ -38,3 +38,4 @@ export function getWorkshopRoles(experience: ExperienceItem[]): ExperienceItem[]
     item.organization.toLowerCase().includes('major league hacking')
   );
 }
+

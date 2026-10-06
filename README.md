@@ -78,3 +78,4 @@ npm run preview
 * [DESIGN-SYSTEM.md](./DESIGN-SYSTEM.md) — Typography, color tokens, and layout guidelines.
 * [ANIMATION.md](./ANIMATION.md) — GSAP timelines, Lenis smooth scrolling, and Three.js spatial core.
 * [CONTENT.md](./CONTENT.md) — Guidelines for authoring new MDX articles, case studies, and projects.
+

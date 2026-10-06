@@ -15,3 +15,4 @@ A hands-on curriculum toolkit designed during B.Voc (AI & Data Science) teaching
 - Exploratory Data Analysis and data cleaning best practices.
 - Supervised and unsupervised learning with scikit-learn.
 - Real-world AI project portfolios and peer defense presentations.
+

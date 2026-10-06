@@ -51,3 +51,4 @@
 * **Focus States**: High-contrast 2px amber outline (`:focus-visible`).
 * **Keyboard Nav**: Full keyboard operability on navigation, forms, and cards.
 * **Reduced Motion**: Explicit `@media (prefers-reduced-motion: reduce)` rules disable WebGL loops and smooth scroll animations.
+

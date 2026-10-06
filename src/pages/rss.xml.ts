@@ -17,3 +17,4 @@ export async function GET(context: APIContext) {
     customData: `<language>en-us</language>`,
   });
 }
+

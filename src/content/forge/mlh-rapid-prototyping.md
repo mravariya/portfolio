@@ -13,3 +13,4 @@ As Event Staffing / Technical Workshop Facilitator at Major League Hacking (Aug 
 - Delivered live, hands-on technical workshops guiding student participants through engineering tools, cloud services, and prototyping.
 - Mentored hundreds of learner teams from problem formulation and API integration to time-bound debugging and final presentations.
 - Coached students in collaborative software development under high-intensity sprint conditions.
+

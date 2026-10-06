@@ -21,3 +21,4 @@ At Thakur School of Global Education and Ryan Global School, teaching Cambridge 
 - Systematic decomposition of algorithms and pseudocode standards.
 - Deep alignment with Cambridge assessment criteria and mark schemes.
 - Project-based real-world application connecting hardware, networking, and data science.
+

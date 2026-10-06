@@ -16,3 +16,4 @@ A blueprint for transforming standard computer rooms into vibrant maker studios.
 2. **Physical Prototyping Bench**: Soldering, breadboarding, Raspberry Pi / micro:bit interfaces, and sensor arrays.
 3. **Software & VR Immersive Station**: AR/VR exploration pods and high-performance compilation setups.
 4. **Demonstration & Pitch Amphitheatre**: Mini-stage for student sprint demos and peer reviews.
+

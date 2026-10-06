@@ -15,3 +15,4 @@ Developed as part of large-scale cross-functional process optimization and insti
 - 65% reduction in systematic execution errors.
 - Automated pipeline documentation and SOP cross-checks.
 - Scaled training frameworks for teams of 20+ operations specialists.
+

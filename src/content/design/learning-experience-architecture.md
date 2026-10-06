@@ -14,3 +14,4 @@ Instructional materials often isolate procedural knowledge from conceptual model
 - **Concept Anchoring**: Visible Thinking Routines (e.g., "See-Think-Wonder", "Claim-Support-Question") applied to system architectures.
 - **Formative Feedback Loops**: Continuous metacognitive reflection prompts integrated into daily programming assignments.
 - **Inclusive Scaffolding**: Tiered challenge ladders enabling accelerated learners to probe deeper whilst ensuring core syllabus mastery for all students.
+

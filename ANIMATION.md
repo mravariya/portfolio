@@ -27,7 +27,29 @@ The hero 3D experience visualizes the 5 facets of Mahesh's professional evolutio
 
 ---
 
-## 3. Reduced Motion
+---
+
+## 3. GSAP Scrubbed Bento Gallery (`ScrubbedBentoGallery.astro`)
+
+The B — Blogs exhibition uses an asymmetrical bento grid driven directly by **GSAP ScrollTrigger** with real-time scrub inertia (`scrub: 1`):
+
+* **Asymmetrical Bento Structure**:
+  * **[B.01 // Lead Flagship]**: Spans 7 columns with an editorial pull-quote, reading time, and primary focus.
+  * **[B.02 // Applied AI]**: Spans 5 columns with a live interactive Socratic telemetry framework preview.
+  * **[B.03 // Public Policy]**: Spans 5 columns featuring Takshashila Institution algorithmic accountability insights.
+  * **[B.04 // Learning Design]**: Spans 7 columns featuring the Harvard Project Zero Visible Thinking 3-pillar matrix.
+  * **[B.05 // Maker Pedagogy]**: Panoramic 12-column bento banner covering nationwide Devfolio and MLH hackathons with Google, People+AI, and Sahamati.
+
+* **ScrollTrigger Scrub Dynamics**:
+  * Tracks progress through `#bento-scrub-container`.
+  * Multi-column differential parallax:
+    * `Column A` cards scrub smoothly with positive Y momentum (`y: 35px` to `y: -25px`, `scale: 0.98` to `1.0`).
+    * `Column B` cards scrub with opposing negative Y momentum (`y: -30px` to `y: 25px`).
+  * Live Telemetry: A dynamic scrub bar and percentage meter display exact scrollport progress in real-time.
+
+---
+
+## 4. Reduced Motion
 
 ```css
 @media (prefers-reduced-motion: reduce) {
@@ -42,4 +64,6 @@ The hero 3D experience visualizes the 5 facets of Mahesh's professional evolutio
 When reduced motion is requested by the OS:
 1. Lenis smooth scrolling is completely disabled; native scroll is preserved.
 2. Three.js animation loops are bypassed.
-3. Static editorial layouts remain fully functional and accessible.
+3. GSAP ScrollTrigger scrubbing is bypassed; the bento cards render in a static, fully accessible CSS grid.
+
+

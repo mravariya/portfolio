@@ -73,3 +73,4 @@ To add new positions, qualifications, or credentials:
 2. Add the verified factual entry under `experience`, `education`, `skills`, or `certifications`.
 3. Run `npm run build` to verify types.
 4. The website will automatically reflect the updated details across all pages.
+

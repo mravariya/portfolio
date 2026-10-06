@@ -23,3 +23,4 @@ The critical challenge in deploying AI in educational environments is ensuring t
 3. **Teacher Capacity Building**: Conducting professional development that equips educators to design assessments resilient to superficial automation, emphasizing inquiry and oral defense.
 
 Through structured teacher professional development workshops, educators discover how AI tools—paired with LMS ecosystems like Toddle and Google Workspace—can automate administrative tasks while amplifying classroom mentorship.
+

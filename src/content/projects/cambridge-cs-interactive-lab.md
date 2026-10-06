@@ -15,3 +15,4 @@ Designed to bridge the gap between abstract textbook pseudocode and live program
 - **Step-by-step trace table generation** for dry-running sorting algorithms and search trees.
 - **Syntactic and semantic validators** adhering to CIE Pseudocode guidelines.
 - **Inquiry-driven challenge sets** integrating Higher-Order Thinking Skills (HOTS).
+

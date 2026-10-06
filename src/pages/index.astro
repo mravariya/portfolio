@@ -220,21 +220,61 @@ const alphabetNav = [
         <h2 class="text-3xl font-semibold tracking-tight text-white">Thought Leadership & Policy</h2>
       </div>
       <a href="/blogs" class="font-mono text-xs text-[#e5a93c] hover:underline shrink-0">
-        View All Articles (B — Blogs) →
+        Launch Scrubbed Bento Gallery (B — Blogs) →
       </a>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {latestPosts.map((post) => (
-        <BlogCard
-          title={post.data.title}
-          description={post.data.description}
-          pubDate={post.data.pubDate}
-          category={post.data.category}
-          tags={post.data.tags}
-          href={`/blogs/${post.id}`}
-        />
-      ))}
+    <!-- Asymmetrical Bento Showcase on Homepage -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+      {latestPosts[0] && (
+        <div class="md:col-span-7 group relative p-7 rounded-lg border border-[#262c3b] bg-gradient-to-br from-[#131722] to-[#0a0c10] hover:border-[#e5a93c]/50 transition-colors flex flex-col justify-between">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-[#e5a93c] bg-[#181c25] px-2 py-0.5 rounded-xs border border-[#262c3b]">
+                [B.01 // LEAD]
+              </span>
+              <span class="font-mono text-xs text-[#64708a]">{latestPosts[0].data.category}</span>
+            </div>
+            <h3 class="text-2xl font-bold text-white group-hover:text-[#e5a93c] transition-colors leading-snug">
+              <a href={`/blogs/${latestPosts[0].id}`}>
+                {latestPosts[0].data.title}
+              </a>
+            </h3>
+            <p class="text-sm text-[#9da7be] leading-relaxed">
+              {latestPosts[0].data.description}
+            </p>
+          </div>
+          <div class="pt-4 border-t border-[#262c3b]/60 flex items-center justify-between mt-4">
+            <span class="font-mono text-xs text-[#64708a]">Cambridge International CS</span>
+            <span class="font-mono text-xs text-[#e5a93c]">Read Essay →</span>
+          </div>
+        </div>
+      )}
+
+      {latestPosts[1] && (
+        <div class="md:col-span-5 group relative p-7 rounded-lg border border-[#262c3b] bg-[#12151c] hover:border-[#3b445b] transition-colors flex flex-col justify-between">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-[#e5a93c] bg-[#181c25] px-2 py-0.5 rounded-xs border border-[#262c3b]">
+                [B.02 // AI]
+              </span>
+              <span class="font-mono text-xs text-[#64708a]">{latestPosts[1].data.category}</span>
+            </div>
+            <h3 class="text-xl font-semibold text-white group-hover:text-[#e5a93c] transition-colors leading-snug">
+              <a href={`/blogs/${latestPosts[1].id}`}>
+                {latestPosts[1].data.title}
+              </a>
+            </h3>
+            <p class="text-xs text-[#9da7be] leading-relaxed">
+              {latestPosts[1].data.description}
+            </p>
+          </div>
+          <div class="pt-4 border-t border-[#262c3b]/60 flex items-center justify-between mt-4">
+            <span class="font-mono text-xs text-[#64708a]">Pedagogical Frameworks</span>
+            <span class="font-mono text-xs text-[#e5a93c]">Read Essay →</span>
+          </div>
+        </div>
+      )}
     </div>
   </section>
 
@@ -267,3 +307,4 @@ const alphabetNav = [
     </div>
   </section>
 </BaseLayout>
+

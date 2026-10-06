@@ -73,3 +73,4 @@ src/
 | `skills` | About page | Categorized capability matrix |
 | `certifications` | About & Education | Cambridge International credentials |
 | `contact` | Header, Footer, Contact page | Direct verified communication |
+

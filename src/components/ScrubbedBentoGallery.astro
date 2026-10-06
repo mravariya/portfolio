@@ -1,0 +1,328 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+
+const { posts } = Astro.props;
+
+// Sort by date descending
+const sortedPosts = [...posts].sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+const leadPost = sortedPosts[0];
+const secondaryPosts = sortedPosts.slice(1);
+---
+
+<div id="bento-scrub-container" class="relative w-full py-6">
+  <!-- GSAP Scrub Status & Telemetry Bar -->
+  <div class="mb-8 p-3 rounded-sm border border-[#262c3b] bg-[#0c0e14]/90 backdrop-blur-md flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
+    <div class="flex items-center gap-3">
+      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-xs bg-[#181c25] border border-[#262c3b] text-[#e5a93c]">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        GSAP SCROLLTRIGGER
+      </span>
+      <span class="text-[#9da7be] hidden sm:inline">Scrubbed Bento Gallery // Inertia: 1.0s</span>
+    </div>
+
+    <!-- Live Scrub Progress Meter -->
+    <div class="flex items-center gap-3">
+      <div class="text-[#64708a] text-[11px] uppercase tracking-wider">Scrub Progress:</div>
+      <div class="w-32 h-1.5 rounded-full bg-[#181c25] overflow-hidden border border-[#262c3b]">
+        <div id="bento-scrub-bar" class="h-full bg-gradient-to-r from-[#e5a93c] to-amber-300 w-0 transition-all duration-75"></div>
+      </div>
+      <span id="bento-scrub-percent" class="text-[#e5a93c] font-semibold w-9 text-right text-[11px]">0%</span>
+    </div>
+  </div>
+
+  <!-- Bento Grid Track (Target of GSAP Scrubbing) -->
+  <div id="bento-grid" class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+    <!-- 01: Lead Flagship Bento (Span 7 cols) -->
+    {leadPost && (
+      <div class="bento-card bento-col-a md:col-span-7 group relative p-8 rounded-lg border border-[#262c3b] bg-gradient-to-br from-[#131722] to-[#0a0c10] hover:border-[#e5a93c]/60 transition-colors flex flex-col justify-between overflow-hidden">
+        <div class="space-y-4 relative z-10">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-xs font-bold text-[#e5a93c] px-2.5 py-1 rounded-xs bg-[#1f2533] border border-[#262c3b]">
+              [B.01 // LEAD ARTICLE]
+            </span>
+            <span class="font-mono text-xs text-[#64708a]">
+              {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(leadPost.data.pubDate)}
+            </span>
+          </div>
+
+          <div class="space-y-2">
+            <span class="font-mono text-xs text-[#9da7be] uppercase tracking-wider">
+              Category: {leadPost.data.category}
+            </span>
+            <h3 class="text-2xl sm:text-3xl font-bold text-white tracking-tight group-hover:text-[#e5a93c] transition-colors leading-snug">
+              <a href={`/blogs/${leadPost.id}`} class="focus:outline-none">
+                <span class="absolute inset-0" aria-hidden="true" />
+                {leadPost.data.title}
+              </a>
+            </h3>
+          </div>
+
+          <p class="text-sm text-[#9da7be] leading-relaxed line-clamp-3">
+            {leadPost.data.description}
+          </p>
+
+          <!-- Editorial Pull-Quote / Abstract Box -->
+          <div class="p-4 rounded-sm border-l-2 border-[#e5a93c] bg-[#181c25]/70 text-xs text-[#cad3e6] font-editorial-serif italic leading-relaxed">
+            "Authentic subject mastery emerges when a student treats code as an artifact of structured thought rather than mere syntax."
+          </div>
+        </div>
+
+        <div class="pt-6 border-t border-[#262c3b]/60 flex flex-wrap items-center justify-between gap-3 relative z-10 mt-6">
+          <div class="flex flex-wrap gap-1.5">
+            {leadPost.data.tags.map(tag => (
+              <span class="font-mono text-[10px] text-[#64708a] bg-[#0c0e14] px-2 py-0.5 rounded-xs border border-[#212634]">
+                #{tag}
+              </span>
+            ))}
+          </div>
+          <span class="font-mono text-xs text-[#e5a93c] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+            Read Full Essay →
+          </span>
+        </div>
+      </div>
+    )}
+
+    <!-- 02: Vertical Analytical Bento (Span 5 cols) -->
+    {secondaryPosts[0] && (
+      <div class="bento-card bento-col-b md:col-span-5 group relative p-7 rounded-lg border border-[#262c3b] bg-[#12151c] hover:border-[#3b445b] transition-colors flex flex-col justify-between overflow-hidden">
+        <div class="space-y-3 relative z-10">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-[#e5a93c] px-2 py-0.5 rounded-xs bg-[#181c25] border border-[#262c3b]">
+              [B.02 // APPLIED AI]
+            </span>
+            <span class="font-mono text-xs text-[#64708a]">
+              {secondaryPosts[0].data.category}
+            </span>
+          </div>
+
+          <h3 class="text-xl font-semibold text-white tracking-tight group-hover:text-[#e5a93c] transition-colors leading-snug">
+            <a href={`/blogs/${secondaryPosts[0].id}`}>
+              {secondaryPosts[0].data.title}
+            </a>
+          </h3>
+
+          <p class="text-xs text-[#9da7be] leading-relaxed">
+            {secondaryPosts[0].data.description}
+          </p>
+
+          <!-- Visual Telemetry / Diagram Motif -->
+          <div class="p-3 rounded-xs border border-[#262c3b] bg-[#0c0e14] font-mono text-[11px] text-[#64708a] space-y-1">
+            <div class="text-[#e5a93c] flex items-center justify-between">
+              <span>Framework: Socratic AI In Class</span>
+              <span>v1.2</span>
+            </div>
+            <div class="w-full bg-[#181c25] h-1 rounded-full overflow-hidden">
+              <div class="bg-emerald-500 h-full w-3/4"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-[#9da7be]">
+              <span>Inquiry Scaffolding</span>
+              <span>Learner Agency: 100%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-[#262c3b]/60 flex items-center justify-between relative z-10 mt-4">
+          <div class="flex flex-wrap gap-1">
+            {secondaryPosts[0].data.tags.slice(0, 2).map(tag => (
+              <span class="font-mono text-[10px] text-[#64708a] bg-[#0c0e14] px-1.5 py-0.5 rounded-xs border border-[#212634]">
+                #{tag}
+              </span>
+            ))}
+          </div>
+          <span class="font-mono text-xs text-[#e5a93c] group-hover:translate-x-1 transition-transform">
+            Read →
+          </span>
+        </div>
+      </div>
+    )}
+
+    <!-- 03: Public Policy & Governance Bento (Span 5 cols) -->
+    {secondaryPosts[1] && (
+      <div class="bento-card bento-col-a md:col-span-5 group relative p-7 rounded-lg border border-[#262c3b] bg-[#12151c] hover:border-[#3b445b] transition-colors flex flex-col justify-between overflow-hidden">
+        <div class="space-y-3 relative z-10">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-[#e5a93c] px-2 py-0.5 rounded-xs bg-[#181c25] border border-[#262c3b]">
+              [B.03 // PUBLIC POLICY]
+            </span>
+            <span class="font-mono text-[11px] text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-xs border border-emerald-500/20">
+              Takshashila Scholar
+            </span>
+          </div>
+
+          <h3 class="text-xl font-semibold text-white tracking-tight group-hover:text-[#e5a93c] transition-colors leading-snug">
+            <a href={`/blogs/${secondaryPosts[1].id}`}>
+              {secondaryPosts[1].data.title}
+            </a>
+          </h3>
+
+          <p class="text-xs text-[#9da7be] leading-relaxed">
+            {secondaryPosts[1].data.description}
+          </p>
+
+          <div class="p-3 rounded-xs border border-[#262c3b] bg-[#0c0e14] font-mono text-[11px] text-[#9da7be] flex items-center gap-2">
+            <span class="text-[#e5a93c]">⚖</span>
+            <span>Algorithmic Transparency & Civic Infrastructure</span>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-[#262c3b]/60 flex items-center justify-between relative z-10 mt-4">
+          <span class="font-mono text-xs text-[#64708a]">The Takshashila Institution</span>
+          <span class="font-mono text-xs text-[#e5a93c] group-hover:translate-x-1 transition-transform">
+            Read Briefing →
+          </span>
+        </div>
+      </div>
+    )}
+
+    <!-- 04: Pedagogical Systems & Thinking Bento (Span 7 cols) -->
+    {secondaryPosts[2] && (
+      <div class="bento-card bento-col-b md:col-span-7 group relative p-7 rounded-lg border border-[#262c3b] bg-gradient-to-bl from-[#151922] to-[#0c0e14] hover:border-[#e5a93c]/50 transition-colors flex flex-col justify-between overflow-hidden">
+        <div class="space-y-4 relative z-10">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-[#e5a93c] px-2.5 py-1 rounded-xs bg-[#181c25] border border-[#262c3b]">
+              [B.04 // LEARNING DESIGN]
+            </span>
+            <span class="font-mono text-xs text-[#64708a]">
+              Harvard Project Zero VTR
+            </span>
+          </div>
+
+          <h3 class="text-2xl font-bold text-white tracking-tight group-hover:text-[#e5a93c] transition-colors leading-snug">
+            <a href={`/blogs/${secondaryPosts[2].id}`}>
+              {secondaryPosts[2].data.title}
+            </a>
+          </h3>
+
+          <p class="text-sm text-[#9da7be] leading-relaxed">
+            {secondaryPosts[2].data.description}
+          </p>
+
+          <!-- 3-Pillar Matrix Graphic -->
+          <div class="grid grid-cols-3 gap-2 text-center font-mono text-[11px]">
+            <div class="p-2 rounded-xs bg-[#181c25] border border-[#262c3b]">
+              <span class="text-[#e5a93c] block font-bold">VTR</span>
+              <span class="text-[#64708a] text-[10px]">Thinking Visible</span>
+            </div>
+            <div class="p-2 rounded-xs bg-[#181c25] border border-[#262c3b]">
+              <span class="text-emerald-400 block font-bold">HOTS</span>
+              <span class="text-[#64708a] text-[10px]">Higher-Order</span>
+            </div>
+            <div class="p-2 rounded-xs bg-[#181c25] border border-[#262c3b]">
+              <span class="text-blue-400 block font-bold">100%</span>
+              <span class="text-[#64708a] text-[10px]">A Grades</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-[#262c3b]/60 flex items-center justify-between relative z-10 mt-4">
+          <div class="flex flex-wrap gap-1">
+            {secondaryPosts[2].data.tags.map(tag => (
+              <span class="font-mono text-[10px] text-[#64708a] bg-[#0c0e14] px-2 py-0.5 rounded-xs border border-[#212634]">
+                #{tag}
+              </span>
+            ))}
+          </div>
+          <span class="font-mono text-xs text-[#e5a93c] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+            Read Case Study →
+          </span>
+        </div>
+      </div>
+    )}
+
+    <!-- 05: Builder & Hackathons Bento (Span 12 cols / Panoramic Banner) -->
+    {secondaryPosts[3] && (
+      <div class="bento-card bento-col-a md:col-span-12 group relative p-8 rounded-lg border border-[#262c3b] bg-gradient-to-r from-[#11141c] via-[#161a25] to-[#0d1017] hover:border-[#3b445b] transition-colors flex flex-col md:flex-row items-start md:items-center justify-between gap-6 overflow-hidden">
+        <div class="space-y-2 max-w-2xl relative z-10">
+          <div class="flex items-center gap-3">
+            <span class="font-mono text-xs font-bold text-[#e5a93c] px-2.5 py-0.5 rounded-xs bg-[#181c25] border border-[#262c3b]">
+              [B.05 // MAKER PEDAGOGY]
+            </span>
+            <span class="font-mono text-xs text-[#64708a]">
+              Devfolio & MLH Facilitation
+            </span>
+          </div>
+
+          <h3 class="text-2xl font-bold text-white tracking-tight group-hover:text-[#e5a93c] transition-colors">
+            <a href={`/blogs/${secondaryPosts[3].id}`}>
+              {secondaryPosts[3].data.title}
+            </a>
+          </h3>
+
+          <p class="text-sm text-[#9da7be] leading-relaxed">
+            {secondaryPosts[3].data.description}
+          </p>
+        </div>
+
+        <div class="shrink-0 flex flex-col items-start md:items-end gap-3 relative z-10">
+          <div class="font-mono text-xs text-[#64708a]">
+            Partners: Google • People+AI • Sahamati
+          </div>
+          <a
+            href={`/blogs/${secondaryPosts[3].id}`}
+            class="px-5 py-2.5 rounded-xs bg-[#1f2533] hover:bg-[#e5a93c] text-white hover:text-black font-mono text-xs font-semibold transition-colors flex items-center gap-2 border border-[#262c3b]"
+          >
+            <span>Read Essay</span>
+            <span>→</span>
+          </a>
+        </div>
+      </div>
+    )}
+  </div>
+</div>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const container = document.getElementById('bento-scrub-container');
+  const scrubBar = document.getElementById('bento-scrub-bar');
+  const scrubPercent = document.getElementById('bento-scrub-percent');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (container && !prefersReducedMotion) {
+    const colACards = container.querySelectorAll('.bento-col-a');
+    const colBCards = container.querySelectorAll('.bento-col-b');
+
+    // Create a GSAP Scrubbed Timeline attached to the scroll port
+    const scrubTl = gsap.timeline({
+      scrollTrigger: {
+        trigger: container,
+        start: 'top 85%',
+        end: 'bottom 15%',
+        scrub: 1, // Smooth scrub momentum
+        onUpdate: (self) => {
+          const progress = Math.round(self.progress * 100);
+          if (scrubBar) {
+            scrubBar.style.width = `${progress}%`;
+          }
+          if (scrubPercent) {
+            scrubPercent.textContent = `${progress}%`;
+          }
+        },
+      },
+    });
+
+    // Column A scrub movement (differential positive Y translation with slight scale)
+    scrubTl.fromTo(
+      colACards,
+      { y: 35, opacity: 0.85, scale: 0.98 },
+      { y: -25, opacity: 1, scale: 1, ease: 'none', stagger: 0.05 },
+      0
+    );
+
+    // Column B scrub movement (counter-balanced differential negative Y translation)
+    scrubTl.fromTo(
+      colBCards,
+      { y: -30, opacity: 0.85, scale: 0.98 },
+      { y: 25, opacity: 1, scale: 1, ease: 'none', stagger: 0.05 },
+      0
+    );
+  }
+</script>
