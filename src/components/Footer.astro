@@ -5,25 +5,25 @@ const currentYear = new Date().getFullYear();
 ---
 
 <footer class="relative overflow-hidden w-full border-t border-[var(--border-color)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] mt-24">
-  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-    <!-- Fully Visible Transparent Watermark Logo in Background of Leftside (Angled like a Stamp) -->
-    <div
-      class="absolute left-6 sm:left-10 md:left-14 top-1/2 pointer-events-none select-none z-0 opacity-[0.11] dark:opacity-[0.16] transition-opacity"
-      style="transform: translateY(-50%) rotate(-12deg); transform-origin: center center;"
-    >
-      <img
-        src="/logo-watermark.svg"
-        alt=""
-        aria-hidden="true"
-        class="h-56 sm:h-64 md:h-72 w-auto object-contain max-h-[75%]"
-        width="388"
-        height="830"
-      />
-    </div>
+  <!-- Fully Visible Transparent Watermark Logo on Far Left Side of Footer (Angled like a Stamp) -->
+  <div
+    class="absolute left-2 sm:left-4 md:left-6 lg:left-8 xl:left-12 top-1/2 pointer-events-none select-none z-0 opacity-[0.08] dark:opacity-[0.11] transition-opacity"
+    style="transform: translateY(-50%) rotate(-12deg); transform-origin: center center;"
+  >
+    <img
+      src="/logo-watermark.svg"
+      alt=""
+      aria-hidden="true"
+      class="h-44 sm:h-52 md:h-64 lg:h-72 w-auto object-contain max-h-[75%]"
+      width="388"
+      height="830"
+    />
+  </div>
 
-    <div class="relative z-10 grid grid-cols-1 md:grid-cols-4 gap-10">
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
       <!-- Column 1: Identity -->
-      <div class="space-y-4 md:col-span-2">
+      <div class="space-y-4 md:col-span-2 md:pl-28 lg:pl-36 xl:pl-20 2xl:pl-0 transition-all">
         <div class="flex items-center gap-2.5">
           <img
             src="/logo.svg"
