@@ -17,7 +17,7 @@ const isTaxi = city.visualAesthetic.isTaxiTheme;
 
 <section
   id={`panel-${city.letter}`}
-  class="city-panel relative w-screen min-h-screen h-screen overflow-hidden flex flex-col justify-between p-6 sm:p-10 lg:p-14 select-none shrink-0"
+  class="city-panel relative w-full h-full min-h-[580px] overflow-hidden flex flex-col justify-between p-4 sm:p-7 lg:p-10 select-none shrink-0 transition-colors duration-500"
   style={`
     background-color: ${p.bg};
     color: ${p.primary};
@@ -48,7 +48,7 @@ const isTaxi = city.visualAesthetic.isTaxiTheme;
         {Array.from({ length: 48 }).map((_, i) => (
           <div
             class="flex-1 h-full"
-            style={`background-color: ${i % 2 === 0 ? '#111111' : '#F4C430'};`}
+            style={`background-color: ${i % 2 === 0 ? '#111111' : '#FFC000'};`}
           />
         ))}
       </div>
@@ -212,3 +212,4 @@ const isTaxi = city.visualAesthetic.isTaxiTheme;
     </div>
   </div>
 </section>
+

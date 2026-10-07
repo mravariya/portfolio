@@ -156,13 +156,13 @@ export const CITIES: CitySection[] = [
     tagline: 'Kali-Pili Metropolis & Victorian Gothic Modernism',
     theme: 'Kali-Pili Taxi, Yellow/Black Blocking, Meter Numerals, Route Stubs',
     palette: {
-      bg: '#F4C430',
-      primary: '#111111',
-      accent: '#1C1C1C',
-      secondary: '#F5E6A8',
-      surface: '#E5B422',
-      cardPaper: '#FFF9E6',
-      ticketPaper: '#FDF1C2',
+      bg: '#090A0D',
+      primary: '#FAF9F5',
+      accent: '#FFC000',
+      secondary: '#F4C430',
+      surface: '#121419',
+      cardPaper: '#FAF5E8',
+      ticketPaper: '#111111',
     },
     editorial: {
       indexNumber: '02',
@@ -1525,3 +1525,4 @@ export const CITIES: CitySection[] = [
     visualAesthetic: {},
   },
 ];
+

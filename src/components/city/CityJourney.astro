@@ -2,22 +2,18 @@
 import { CITIES } from '../../data/cities';
 import CityPanel from './CityPanel.astro';
 import AlphabetNav from './AlphabetNav.astro';
-import JourneyProgress from './JourneyProgress.astro';
 ---
 
-<div id="city-journey-root" class="relative w-full bg-[#111111]">
-  <!-- Floating Heads-Up Display: Brand + Active City -->
-  <JourneyProgress cities={CITIES} />
-
+<div id="city-journey-root" class="relative w-full bg-[var(--bg-canvas)] transition-colors duration-500">
   <!-- Floating Alphabet Navigator: A to Z -->
   <AlphabetNav cities={CITIES} />
 
-  <!-- Pinned Panels Container -->
-  <div id="journey-stage" class="relative w-full overflow-hidden">
+  <!-- Pinned Panels Stage Container -->
+  <div id="journey-stage" class="relative w-full h-[calc(100vh-4rem)] min-h-[580px] overflow-hidden">
     {CITIES.map((city, index) => (
       <div
         id={`panel-${city.letter}`}
-        class={`city-panel-wrapper w-full h-screen ${
+        class={`city-panel-wrapper w-full h-full ${
           index === 0 ? 'relative z-10' : 'absolute top-0 left-0 w-full h-full z-10'
         }`}
         data-letter={city.letter}
@@ -36,31 +32,47 @@ import JourneyProgress from './JourneyProgress.astro';
 
   gsap.registerPlugin(ScrollTrigger);
 
-  const root = document.getElementById('city-journey-root');
   const stage = document.getElementById('journey-stage');
   const panels = gsap.utils.toArray<HTMLElement>('.city-panel-wrapper');
   const navButtons = document.querySelectorAll<HTMLAnchorElement>('.alphabet-btn');
-  const hudCityName = document.getElementById('hud-city-name');
-  const hudLetterBadge = document.getElementById('hud-letter-badge');
-  const hudProgressCounter = document.getElementById('hud-progress-counter');
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let activeCityIndex = -1;
+
+  // Dynamically update the entire page color theme based on active city
+  // BOMBAY (Index 1) -> Mumbai Kali-Pili Taxi (Dark Black & Electric Yellow)
+  // Others -> Editorial Light Theme (Warm Terracotta / Vintage Print)
+  function applyCityTheme(index: number) {
+    if (index === activeCityIndex) return;
+    activeCityIndex = index;
+
+    if (index === 1) {
+      // BOMBAY: Entire page transforms into Mumbai Kali-Pili taxi night aesthetic
+      document.documentElement.setAttribute('data-palette', 'kali-pili');
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('palette', 'kali-pili');
+      localStorage.setItem('theme', 'dark');
+      window.dispatchEvent(new CustomEvent('palette-changed', { detail: { palette: 'kali-pili' } }));
+      window.dispatchEvent(new CustomEvent('theme-changed', { detail: { theme: 'dark' } }));
+    } else {
+      // Ahmedabad, Calcutta, and subsequent cities: Editorial Light Theme
+      document.documentElement.setAttribute('data-palette', 'vermilion');
+      document.documentElement.setAttribute('data-theme', 'light');
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('palette', 'vermilion');
+      localStorage.setItem('theme', 'light');
+      window.dispatchEvent(new CustomEvent('palette-changed', { detail: { palette: 'vermilion' } }));
+      window.dispatchEvent(new CustomEvent('theme-changed', { detail: { theme: 'light' } }));
+    }
+  }
 
   function updateActiveUI(index: number) {
     const currentPanel = panels[index];
     if (!currentPanel) return;
 
-    const letter = currentPanel.getAttribute('data-letter') || 'A';
-    const city = currentPanel.getAttribute('data-city') || '';
-    const formattedIndex = (index + 1).toString().padStart(2, '0');
-    const totalCount = panels.length.toString().padStart(2, '0');
-
-    // Update HUD display
-    if (hudCityName) hudCityName.textContent = city;
-    if (hudLetterBadge) hudLetterBadge.textContent = letter;
-    if (hudProgressCounter) hudProgressCounter.textContent = `[${formattedIndex} / ${totalCount}]`;
-
-    // Update Alphabet Navigator
+    // Update Alphabet Navigator active state
     navButtons.forEach((btn, i) => {
       const dot = btn.querySelector('.active-dot') as HTMLElement | null;
       if (i === index) {
@@ -95,16 +107,20 @@ import JourneyProgress from './JourneyProgress.astro';
         });
 
         if (i > 0) {
-          // Panels start below the viewport
+          // Panels start below viewport
           gsap.set(panel, { yPercent: 100 });
         }
       });
 
       // Master scrubbing timeline
-      const totalTransitions = panels.length - 1;
       const scrubTimeline = gsap.timeline({
         paused: true,
       });
+
+      // Label for Panel 0 (A — Ahmedabad)
+      scrubTimeline.addLabel('panel-0', 0);
+      // Breathing hold on panel 0
+      scrubTimeline.to({}, { duration: 0.5 });
 
       panels.forEach((panel, i) => {
         if (i === 0) return;
@@ -118,10 +134,9 @@ import JourneyProgress from './JourneyProgress.astro';
         const currentTicket = panel.querySelector('.layer-ticket');
         const currentHugeLetter = panel.querySelector('.layer-huge-letter');
 
-        // Segment label for direct navigation
-        scrubTimeline.addLabel(`panel-${i}`);
+        const transitionLabel = `transition-${i}`;
 
-        // Current panel slides in from bottom
+        // 1. Current incoming panel slides up from bottom: 100% -> 0%
         scrubTimeline.to(
           panel,
           {
@@ -129,32 +144,33 @@ import JourneyProgress from './JourneyProgress.astro';
             ease: 'none',
             duration: 1,
           },
-          `transition-${i}`
+          transitionLabel
         );
 
-        // Previous panel overscroll: subtle scale down and layered parallax shift
+        // 2. Previous panel overscroll: subtle scale down, dim, and vertical shift
         scrubTimeline.to(
           prevPanel,
           {
-            scale: 0.94,
-            opacity: 0.75,
-            yPercent: -10,
+            scale: 0.93,
+            opacity: 0.65,
+            yPercent: -12,
             ease: 'none',
             duration: 1,
           },
-          `transition-${i}`
+          transitionLabel
         );
 
+        // 3. Layered parallax shifts on previous elements
         if (prevPostcard) {
           scrubTimeline.to(
             prevPostcard,
             {
-              y: -30,
+              y: -35,
               rotate: '+=3',
               ease: 'none',
               duration: 1,
             },
-            `transition-${i}`
+            transitionLabel
           );
         }
 
@@ -162,12 +178,12 @@ import JourneyProgress from './JourneyProgress.astro';
           scrubTimeline.to(
             prevTicket,
             {
-              y: -50,
+              y: -55,
               rotate: '-=4',
               ease: 'none',
               duration: 1,
             },
-            `transition-${i}`
+            transitionLabel
           );
         }
 
@@ -180,21 +196,21 @@ import JourneyProgress from './JourneyProgress.astro';
               ease: 'none',
               duration: 1,
             },
-            `transition-${i}`
+            transitionLabel
           );
         }
 
-        // Current panel elements settle in with gentle parallax
+        // 4. Current panel elements settle in with subtle tactile parallax
         if (currentPostcard) {
           scrubTimeline.from(
             currentPostcard,
             {
-              y: 40,
-              rotate: -6,
+              y: 45,
+              rotate: -5,
               ease: 'none',
               duration: 0.8,
             },
-            `transition-${i}+=0.2`
+            `${transitionLabel}+=0.2`
           );
         }
 
@@ -202,12 +218,12 @@ import JourneyProgress from './JourneyProgress.astro';
           scrubTimeline.from(
             currentTicket,
             {
-              y: 60,
-              rotate: 8,
+              y: 65,
+              rotate: 7,
               ease: 'none',
               duration: 0.8,
             },
-            `transition-${i}+=0.2`
+            `${transitionLabel}+=0.2`
           );
         }
 
@@ -220,46 +236,75 @@ import JourneyProgress from './JourneyProgress.astro';
               ease: 'none',
               duration: 0.9,
             },
-            `transition-${i}+=0.1`
+            `${transitionLabel}+=0.1`
           );
         }
+
+        // Mark settled point for direct index navigation
+        scrubTimeline.addLabel(`panel-${i}`);
+
+        // Hold period so user can comfortably read each city before the next advances
+        scrubTimeline.to({}, { duration: 0.6 });
       });
 
-      // Pin the stage for the entire multi-panel scroll duration
+      const getHeaderOffset = () => document.querySelector('header')?.offsetHeight || 64;
+
+      // Pin the stage for the entire multi-panel scroll duration below the sticky header
       const scrollTrigger = ScrollTrigger.create({
         trigger: stage,
-        start: 'top top',
-        end: () => `+=${totalTransitions * 120}%`,
+        start: () => `top ${getHeaderOffset()}px`,
+        end: () => `+=${(panels.length - 1) * window.innerHeight * 1.2}px`,
         pin: true,
+        pinSpacing: true,
         scrub: 0.8,
         anticipatePin: 1,
         animation: scrubTimeline,
         onUpdate: (self) => {
           const progress = self.progress;
-          const currentIndex = Math.min(
-            panels.length - 1,
-            Math.round(progress * totalTransitions)
-          );
-          updateActiveUI(currentIndex);
+          const totalDuration = scrubTimeline.duration();
+          const currentTime = progress * totalDuration;
+
+          // Find closest panel based on label time
+          let closestIndex = 0;
+          let minDiff = Infinity;
+          panels.forEach((_, i) => {
+            const time = scrubTimeline.labels[`panel-${i}`] ?? 0;
+            const diff = Math.abs(currentTime - time);
+            if (diff < minDiff) {
+              minDiff = diff;
+              closestIndex = i;
+            }
+          });
+
+          updateActiveUI(closestIndex);
+          applyCityTheme(closestIndex);
         },
       });
 
-      // Alphabet Navigator click handling with smooth GSAP scroll
+      // Alphabet Navigator click handling with smooth GSAP / Lenis scroll
       navButtons.forEach((btn, index) => {
         btn.addEventListener('click', (e) => {
           e.preventDefault();
-          if (totalTransitions === 0) return;
-
-          const targetProgress = index / totalTransitions;
+          const targetTime = scrubTimeline.labels[`panel-${index}`] ?? 0;
+          const targetProgress = targetTime / scrubTimeline.duration();
           const scrollDistance = scrollTrigger.end - scrollTrigger.start;
           const targetScroll = scrollTrigger.start + targetProgress * scrollDistance;
 
-          window.scrollTo({
-            top: targetScroll,
-            behavior: 'smooth',
-          });
+          const lenisInstance = (window as any).lenis;
+          if (lenisInstance) {
+            lenisInstance.scrollTo(targetScroll);
+          } else {
+            window.scrollTo({
+              top: targetScroll,
+              behavior: 'smooth',
+            });
+          }
         });
       });
+
+      // Initialize on load
+      applyCityTheme(0);
+      updateActiveUI(0);
     } else {
       // -------------------------------------------------------------
       // Accessible Reduced Motion Fallback: Clean Natural Flow
@@ -267,11 +312,11 @@ import JourneyProgress from './JourneyProgress.astro';
       panels.forEach((panel) => {
         panel.style.position = 'relative';
         panel.style.height = 'auto';
-        panel.style.minHeight = '100vh';
+        panel.style.minHeight = 'calc(100vh - 4rem)';
         panel.style.transform = 'none';
       });
 
-      // IntersectionObserver for tracking active panel
+      // IntersectionObserver for tracking active panel in reduced motion
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -279,6 +324,7 @@ import JourneyProgress from './JourneyProgress.astro';
               const target = entry.target as HTMLElement;
               const index = parseInt(target.getAttribute('data-index') || '0', 10);
               updateActiveUI(index);
+              applyCityTheme(index);
             }
           });
         },

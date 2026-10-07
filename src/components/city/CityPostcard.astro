@@ -9,9 +9,10 @@ interface Props {
 
 const { city, class: className = '' } = Astro.props;
 const postcard = city.postcard;
+const isTaxi = city.visualAesthetic.isTaxiTheme;
 const paperBg = city.palette.cardPaper || '#FAF5EB';
-const inkColor = city.palette.primary;
-const accent = city.palette.accent;
+const inkColor = isTaxi ? '#1A1814' : city.palette.primary;
+const accent = isTaxi ? '#C87A00' : city.palette.accent;
 ---
 
 <div
@@ -142,3 +143,4 @@ const accent = city.palette.accent;
     </div>
   </div>
 </div>
+

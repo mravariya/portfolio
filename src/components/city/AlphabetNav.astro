@@ -13,10 +13,10 @@ const { cities, class: className = '' } = Astro.props;
 <nav
   id="alphabet-nav"
   aria-label="Alphabetical City Navigator"
-  class={`fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-50 pointer-events-auto select-none ${className}`}
+  class={`fixed right-2 sm:right-5 top-[calc(50%+1.5rem)] -translate-y-1/2 z-50 pointer-events-auto select-none ${className}`}
 >
   <div
-    class="flex flex-col items-center gap-0.5 sm:gap-1 p-1.5 sm:p-2 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)]/90 backdrop-blur-md shadow-lg text-[10px] sm:text-xs font-mono transition-colors max-h-[85vh] overflow-y-auto overflow-x-hidden no-scrollbar"
+    class="flex flex-col items-center gap-0.5 sm:gap-1 p-1.5 sm:p-2 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)]/90 backdrop-blur-md shadow-lg text-[10px] sm:text-xs font-mono transition-colors max-h-[75vh] overflow-y-auto overflow-x-hidden no-scrollbar"
   >
     <div class="text-[8px] font-bold opacity-40 uppercase tracking-widest pb-1 border-b border-current/20 mb-0.5">
       A–Z
@@ -64,3 +64,4 @@ const { cities, class: className = '' } = Astro.props;
     scrollbar-width: none;
   }
 </style>
+

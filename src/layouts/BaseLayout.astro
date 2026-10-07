@@ -102,7 +102,7 @@ const jsonLd = {
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
-  <body class="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased selection:bg-[var(--accent)]/20 transition-colors duration-200">
+  <body class="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased selection:bg-[var(--accent)]/20 transition-colors duration-500 ease-out">
     <!-- Skip to main content for accessibility (WCAG 2.2 AA) -->
     <a
       href="#main-content"
@@ -136,6 +136,8 @@ const jsonLd = {
           touchMultiplier: 1.2,
           infinite: false,
         });
+
+        (window as any).lenis = lenis;
 
         lenis.on('scroll', ScrollTrigger.update);
 

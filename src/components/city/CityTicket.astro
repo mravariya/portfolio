@@ -16,8 +16,8 @@ const isTaxi = city.visualAesthetic.isTaxiTheme;
     isTaxi ? 'rotate-2 sm:rotate-3' : '-rotate-2 sm:-rotate-3'
   } ${className}`}
   style={`
-    background-color: ${isTaxi ? '#1C1C1C' : (city.palette.ticketPaper || '#F5ECD9')};
-    color: ${isTaxi ? '#F4C430' : city.palette.primary};
+    background-color: ${isTaxi ? '#111111' : (city.palette.ticketPaper || '#F5ECD9')};
+    color: ${isTaxi ? '#FFC000' : city.palette.primary};
   `}
 >
   <!-- Perforated Edge Notches (Top & Bottom Left/Right) -->
@@ -27,7 +27,7 @@ const isTaxi = city.visualAesthetic.isTaxiTheme;
   <!-- Ticket Inner Border Frame -->
   <div
     class={`p-3.5 sm:p-4 border ${
-      isTaxi ? 'border-[#F4C430]/40' : 'border-current/25'
+      isTaxi ? 'border-[#FFC000]/40' : 'border-current/25'
     } flex flex-col justify-between relative`}
   >
     {/* Bombay Taxi Top Hazard Chevrons */}
@@ -36,7 +36,7 @@ const isTaxi = city.visualAesthetic.isTaxiTheme;
         {Array.from({ length: 16 }).map((_, i) => (
           <div
             class="flex-1 h-full"
-            style={`background-color: ${i % 2 === 0 ? '#F4C430' : '#111111'};`}
+            style={`background-color: ${i % 2 === 0 ? '#FFC000' : '#111111'};`}
           />
         ))}
       </div>
