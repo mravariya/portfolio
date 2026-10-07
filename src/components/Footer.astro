@@ -4,15 +4,29 @@ import { resume } from '../data/resume';
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="w-full border-t border-[var(--border-color)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] mt-24">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+<footer class="relative overflow-hidden w-full border-t border-[var(--border-color)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] mt-24">
+  <!-- Watermark Logo Background (Leftside, light, transparent, enlarged) -->
+  <div class="absolute -left-10 -bottom-14 md:-left-6 md:-bottom-10 pointer-events-none select-none z-0 opacity-[0.06] dark:opacity-[0.08] transition-opacity">
+    <img
+      src="/logo.svg"
+      alt=""
+      aria-hidden="true"
+      class="w-64 sm:w-80 md:w-96 lg:w-[380px] h-auto object-contain transform -rotate-6"
+    />
+  </div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
     <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
       <!-- Column 1: Identity -->
       <div class="space-y-4 md:col-span-2">
-        <div class="flex items-center gap-2">
-          <span class="font-mono text-xs font-bold text-white px-2 py-0.5 rounded-xs bg-[var(--accent)]">
-            MR
-          </span>
+        <div class="flex items-center gap-2.5">
+          <img
+            src="/logo.svg"
+            alt="Mahesh Ravariya"
+            class="h-8 w-auto object-contain rounded-xs border border-[var(--border-color)] shadow-2xs"
+            width="22"
+            height="32"
+          />
           <span class="text-base font-semibold text-[var(--text-primary)] tracking-tight">
             {resume.person.name}
           </span>
