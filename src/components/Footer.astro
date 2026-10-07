@@ -7,47 +7,50 @@ const currentYear = new Date().getFullYear();
 <footer class="relative overflow-hidden w-full border-t border-[var(--border-color)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] mt-24">
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
     <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
-      <!-- Column 1: Identity -->
-      <div class="relative space-y-4 md:col-span-2">
-        <!-- Transparent Watermark Stamp Logo positioned to the left below name -->
+      <!-- Column 1: Identity with Watermark on Left -->
+      <div class="md:col-span-2 flex items-center gap-5 sm:gap-7 lg:gap-8">
+        <!-- Large Transparent Watermark Logo on Left Side (Not covering content) -->
         <div
-          class="absolute left-0 sm:left-2 md:left-3 lg:left-4 top-12 sm:top-14 pointer-events-none select-none -z-10 opacity-[0.08] dark:opacity-[0.11] transition-opacity"
-          style="transform: rotate(-8deg); transform-origin: top left;"
+          class="shrink-0 pointer-events-none select-none opacity-[0.09] dark:opacity-[0.14] transition-opacity"
           aria-hidden="true"
         >
           <img
             src="/logo-watermark.svg"
             alt=""
-            class="h-56 sm:h-64 md:h-72 lg:h-80 w-auto object-contain"
+            class="h-44 sm:h-56 md:h-68 lg:h-80 w-auto object-contain"
+            style="transform: rotate(-8deg); transform-origin: center center;"
             width="388"
             height="830"
           />
         </div>
 
-        <div class="flex items-center gap-2.5">
-          <img
-            src="/logo.svg"
-            alt="Mahesh Ravariya"
-            class="h-8 w-auto object-contain rounded-xs border border-[var(--border-color)] shadow-2xs"
-            width="22"
-            height="32"
-          />
-          <span class="text-base font-semibold text-[var(--text-primary)] tracking-tight">
-            {resume.person.name}
-          </span>
-        </div>
-        <p class="text-sm text-[var(--text-secondary)] max-w-md leading-relaxed">
-          {resume.person.headline}. Dedicated to advancing computational thinking, inquiry-based learning, and responsible technological governance.
-        </p>
-        <div class="pt-2 flex flex-wrap gap-4 text-xs font-mono text-[var(--text-muted)]">
-          <span class="flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            Location: {resume.person.contact.location}
-          </span>
-          <span>•</span>
-          <span>Zero Trackers</span>
-          <span>•</span>
-          <span>Static Astro Build</span>
+        <!-- Identity Content (Completely Uncovered) -->
+        <div class="space-y-4 max-w-md">
+          <div class="flex items-center gap-2.5">
+            <img
+              src="/logo.svg"
+              alt="Mahesh Ravariya"
+              class="h-8 w-auto object-contain rounded-xs border border-[var(--border-color)] shadow-2xs"
+              width="22"
+              height="32"
+            />
+            <span class="text-base font-semibold text-[var(--text-primary)] tracking-tight">
+              {resume.person.name}
+            </span>
+          </div>
+          <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+            {resume.person.headline}. Dedicated to advancing computational thinking, inquiry-based learning, and responsible technological governance.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-4 text-xs font-mono text-[var(--text-muted)]">
+            <span class="flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Location: {resume.person.contact.location}
+            </span>
+            <span>•</span>
+            <span>Zero Trackers</span>
+            <span>•</span>
+            <span>Static Astro Build</span>
+          </div>
         </div>
       </div>
 
