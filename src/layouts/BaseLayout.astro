@@ -77,7 +77,8 @@ const jsonLd = {
           document.documentElement.classList.remove('dark');
         }
 
-        const storedPalette = localStorage.getItem('palette') || 'vermilion';
+        let storedPalette = localStorage.getItem('palette') || 'vermilion';
+        if (storedPalette === 'sand') storedPalette = 'kali-pili';
         document.documentElement.setAttribute('data-palette', storedPalette);
       })();
     </script>

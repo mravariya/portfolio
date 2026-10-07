@@ -52,9 +52,9 @@
   }
 
   /* Explicit Light Theme (Ink + Vermilion) */
-  html:not([data-palette="sand"])[data-theme="light"],
+  html:not([data-palette="kali-pili"]):not([data-palette="sand"])[data-theme="light"],
   html[data-palette="vermilion"][data-theme="light"],
-  html:not([data-palette="sand"]):not([data-theme="dark"]):not(.dark) {
+  html:not([data-palette="kali-pili"]):not([data-palette="sand"]):not([data-theme="dark"]):not(.dark) {
     --bg-canvas: var(--light-bg);
     --bg-surface: var(--light-surface);
     --bg-card: var(--light-card);
@@ -70,9 +70,9 @@
   }
 
   /* Explicit Dark Theme (Ink + Vermilion) */
-  html:not([data-palette="sand"])[data-theme="dark"],
+  html:not([data-palette="kali-pili"]):not([data-palette="sand"])[data-theme="dark"],
   html[data-palette="vermilion"][data-theme="dark"],
-  html:not([data-palette="sand"]).dark:not([data-theme="light"]) {
+  html:not([data-palette="kali-pili"]):not([data-palette="sand"]).dark:not([data-theme="light"]) {
     --bg-canvas: var(--dark-bg);
     --bg-surface: var(--dark-surface);
     --bg-card: var(--dark-card);
@@ -87,36 +87,40 @@
     color-scheme: dark;
   }
 
-  /* Palette 4: Sand + Ultramarine (Light) */
+  /* Palette 2: Mumbai Kali-Pili Taxi 🚕 (Light - Day Taxi Ivory & Amber Gold) */
+  html[data-palette="kali-pili"][data-theme="light"],
   html[data-palette="sand"][data-theme="light"],
+  html[data-palette="kali-pili"]:not([data-theme="dark"]):not(.dark),
   html[data-palette="sand"]:not([data-theme="dark"]):not(.dark) {
-    --bg-canvas: #F3EFE6; /* Sand */
-    --bg-surface: #E9E3D5;
-    --bg-card: #FCFAF5;
-    --bg-subtle: #DDD4C2;
-    --border-color: rgba(11, 25, 44, 0.12);
-    --border-hover: rgba(11, 25, 44, 0.28);
-    --text-primary: #0B192C; /* Deep blue */
-    --text-secondary: #334155;
-    --text-muted: #64748B;
-    --accent: #1D4ED8; /* Ultramarine */
+    --bg-canvas: #FAF8F2; /* Warm Taxi Ivory */
+    --bg-surface: #F3EEDB;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #E8E1CD;
+    --border-color: rgba(18, 18, 18, 0.12);
+    --border-hover: rgba(18, 18, 18, 0.28);
+    --text-primary: #121212; /* Kali Black */
+    --text-secondary: #484848;
+    --text-muted: #737373;
+    --accent: #C87A00; /* Pili Taxi Amber-Gold */
 
     color-scheme: light;
   }
 
-  /* Palette 4: Sand + Ultramarine (Dark) */
+  /* Palette 2: Mumbai Kali-Pili Taxi 🚕 (Dark - Night Marine Drive Kali Black & Pili Neon Yellow) */
+  html[data-palette="kali-pili"][data-theme="dark"],
   html[data-palette="sand"][data-theme="dark"],
+  html[data-palette="kali-pili"].dark:not([data-theme="light"]),
   html[data-palette="sand"].dark:not([data-theme="light"]) {
-    --bg-canvas: #070C16; /* Deep blue-black */
-    --bg-surface: #0E1628;
-    --bg-card: #131E35;
-    --bg-subtle: #1C2B4B;
-    --border-color: rgba(237, 232, 222, 0.12);
-    --border-hover: rgba(237, 232, 222, 0.28);
-    --text-primary: #EDE8DE; /* Sand */
-    --text-secondary: #CBD5E1;
-    --text-muted: #8191A6;
-    --accent: #3B82F6; /* Ultramarine */
+    --bg-canvas: #090A0D; /* Premier Padmini Kali Deep Black */
+    --bg-surface: #121419;
+    --bg-card: #181A22;
+    --bg-subtle: #222530;
+    --border-color: rgba(255, 192, 0, 0.16); /* Golden Taxi trim */
+    --border-hover: rgba(255, 192, 0, 0.38);
+    --text-primary: #FAF9F5; /* Taxi Chrome Cream */
+    --text-secondary: #AEB2BD;
+    --text-muted: #747784;
+    --accent: #FFC000; /* Iconic Electric Pili Taxi Yellow */
 
     color-scheme: dark;
   }

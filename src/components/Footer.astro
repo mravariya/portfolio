@@ -72,12 +72,12 @@ const currentYear = new Date().getFullYear();
       </div>
 
       <div class="flex items-center gap-3">
-        <!-- Palette Switcher: Ink+Vermilion vs Sand+Ultramarine -->
+        <!-- Palette Switcher: Ink+Vermilion vs Mumbai Kali-Pili Taxi -->
         <button
           id="footer-palette-toggle"
           type="button"
           class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--border-hover)] text-xs font-mono transition-colors focus:outline-none cursor-pointer"
-          title="Toggle between Ink + Vermilion and Sand + Ultramarine palettes"
+          title="Toggle between Ink + Vermilion and Mumbai Kali-Pili Taxi palettes"
           aria-label="Toggle palette"
         >
           <span id="footer-palette-dot" class="w-2 h-2 rounded-full bg-[var(--accent)]"></span>
@@ -157,18 +157,19 @@ const currentYear = new Date().getFullYear();
     }
   });
 
-  // Footer Palette Toggle Logic (Ink + Vermilion ⭐ vs Sand + Ultramarine)
+  // Footer Palette Toggle Logic (Ink + Vermilion ⭐ vs Mumbai Kali-Pili Taxi 🚕)
   const footerPaletteToggle = document.getElementById('footer-palette-toggle');
   const footerPaletteLabel = document.getElementById('footer-palette-label');
 
   function updateFooterPaletteUI(palette: string) {
     if (footerPaletteLabel) {
-      footerPaletteLabel.textContent = palette === 'sand' ? 'Ultramarine' : 'Vermilion';
+      footerPaletteLabel.textContent = palette === 'kali-pili' || palette === 'sand' ? 'Kali-Pili 🚕' : 'Vermilion';
     }
   }
 
   function getActivePalette(): string {
-    return document.documentElement.getAttribute('data-palette') || localStorage.getItem('palette') || 'vermilion';
+    const p = document.documentElement.getAttribute('data-palette') || localStorage.getItem('palette') || 'vermilion';
+    return p === 'sand' ? 'kali-pili' : p;
   }
 
   function applyPalette(palette: string) {
@@ -183,7 +184,7 @@ const currentYear = new Date().getFullYear();
   if (footerPaletteToggle) {
     footerPaletteToggle.addEventListener('click', () => {
       const current = getActivePalette();
-      const nextPalette = current === 'sand' ? 'vermilion' : 'sand';
+      const nextPalette = current === 'kali-pili' ? 'vermilion' : 'kali-pili';
       applyPalette(nextPalette);
     });
   }
