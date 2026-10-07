@@ -165,20 +165,37 @@ function isActive(href: string): boolean {
     }
   }
 
-  const currentTheme = document.documentElement.getAttribute('data-theme') || 
-    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  updateIcons(currentTheme === 'dark');
+  function getActiveTheme(): 'dark' | 'light' {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    if (document.documentElement.classList.contains('dark')) return 'dark';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function applyTheme(theme: 'dark' | 'light') {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    localStorage.setItem('theme', theme);
+    updateIcons(theme === 'dark');
+    window.dispatchEvent(new CustomEvent('theme-changed', { detail: { theme } }));
+  }
+
+  updateIcons(getActiveTheme() === 'dark');
 
   if (themeToggle) {
     themeToggle.addEventListener('click', () => {
-      const activeTheme = document.documentElement.getAttribute('data-theme');
-      const newTheme = activeTheme === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', newTheme);
-      localStorage.setItem('theme', newTheme);
-      updateIcons(newTheme === 'dark');
-      window.dispatchEvent(new CustomEvent('theme-changed', { detail: { theme: newTheme } }));
+      const current = getActiveTheme();
+      const nextTheme = current === 'dark' ? 'light' : 'dark';
+      applyTheme(nextTheme);
     });
   }
+
+  window.addEventListener('theme-changed', (e: Event) => {
+    const custom = e as CustomEvent<{ theme: 'dark' | 'light' }>;
+    if (custom.detail?.theme) {
+      updateIcons(custom.detail.theme === 'dark');
+    }
+  });
 
   // Palette Toggle Logic (Ink + Vermilion ⭐ vs Sand + Ultramarine)
   const paletteToggle = document.getElementById('palette-toggle');
@@ -190,17 +207,31 @@ function isActive(href: string): boolean {
     }
   }
 
-  const currentPalette = document.documentElement.getAttribute('data-palette') || 'vermilion';
-  updatePaletteUI(currentPalette);
+  function getActivePalette(): string {
+    return document.documentElement.getAttribute('data-palette') || localStorage.getItem('palette') || 'vermilion';
+  }
+
+  function applyPalette(palette: string) {
+    document.documentElement.setAttribute('data-palette', palette);
+    localStorage.setItem('palette', palette);
+    updatePaletteUI(palette);
+    window.dispatchEvent(new CustomEvent('palette-changed', { detail: { palette } }));
+  }
+
+  updatePaletteUI(getActivePalette());
 
   if (paletteToggle) {
     paletteToggle.addEventListener('click', () => {
-      const activePalette = document.documentElement.getAttribute('data-palette') || 'vermilion';
-      const newPalette = activePalette === 'sand' ? 'vermilion' : 'sand';
-      document.documentElement.setAttribute('data-palette', newPalette);
-      localStorage.setItem('palette', newPalette);
-      updatePaletteUI(newPalette);
-      window.dispatchEvent(new CustomEvent('palette-changed', { detail: { palette: newPalette } }));
+      const current = getActivePalette();
+      const nextPalette = current === 'sand' ? 'vermilion' : 'sand';
+      applyPalette(nextPalette);
     });
   }
+
+  window.addEventListener('palette-changed', (e: Event) => {
+    const custom = e as CustomEvent<{ palette: string }>;
+    if (custom.detail?.palette) {
+      updatePaletteUI(custom.detail.palette);
+    }
+  });
 </script>

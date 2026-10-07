@@ -10,7 +10,7 @@ interface Props {
 const { items, compact = false } = Astro.props;
 ---
 
-<div class="relative border-l border-[#262c3b] ml-3 sm:ml-4 pl-6 sm:pl-8 space-y-12">
+<div class="relative border-l border-[var(--border-color)] ml-3 sm:ml-4 pl-6 sm:pl-8 space-y-12">
   {items.map((exp) => {
     const dateStr = formatDateRange(exp.start, exp.end, exp.current);
     return (
@@ -18,37 +18,37 @@ const { items, compact = false } = Astro.props;
         <!-- Node indicator dot -->
         <div class={`absolute -left-[31px] sm:-left-[39px] top-1.5 w-3.5 h-3.5 rounded-full border-2 transition-colors ${
           exp.current 
-            ? 'border-[#e5a93c] bg-[#e5a93c]' 
-            : 'border-[#3b445b] bg-[#0a0c10] group-hover:border-[#e5a93c]'
+            ? 'border-[var(--accent)] bg-[var(--accent)]' 
+            : 'border-[var(--border-color)] bg-[var(--bg-canvas)] group-hover:border-[var(--accent)]'
         }`} />
 
         <div class="space-y-2">
           <!-- Meta Header -->
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-mono text-xs text-[#e5a93c] tracking-wide">
+            <span class="font-mono text-xs text-[var(--accent)] tracking-wide">
               {dateStr}
             </span>
-            <span class="font-mono text-[11px] text-[#64708a]">
+            <span class="font-mono text-[11px] text-[var(--text-muted)]">
               {exp.location}
             </span>
           </div>
 
           <!-- Role & Organization -->
           <div>
-            <h3 class="text-lg sm:text-xl font-semibold text-white tracking-tight">
+            <h3 class="text-lg sm:text-xl font-semibold text-[var(--text-primary)] tracking-tight font-display">
               {exp.role}
             </h3>
-            <div class="text-sm font-medium text-[#9da7be]">
+            <div class="text-sm font-medium text-[var(--text-secondary)]">
               {exp.organization}
             </div>
           </div>
 
           <!-- Highlights -->
           {!compact && (
-            <ul class="pt-2 space-y-2 text-sm text-[#9da7be] leading-relaxed">
+            <ul class="pt-2 space-y-2 text-sm text-[var(--text-secondary)] leading-relaxed">
               {exp.highlights.map((highlight) => (
                 <li class="flex items-start gap-2">
-                  <span class="text-[#e5a93c] mt-1 shrink-0 text-xs">▸</span>
+                  <span class="text-[var(--accent)] mt-1 shrink-0 text-xs">▸</span>
                   <span>{highlight}</span>
                 </li>
               ))}
@@ -56,7 +56,7 @@ const { items, compact = false } = Astro.props;
           )}
 
           {compact && exp.highlights.length > 0 && (
-            <p class="text-sm text-[#9da7be] line-clamp-2">
+            <p class="text-sm text-[var(--text-secondary)] line-clamp-2">
               {exp.highlights[0]}
             </p>
           )}
@@ -65,4 +65,3 @@ const { items, compact = false } = Astro.props;
     );
   })}
 </div>
-

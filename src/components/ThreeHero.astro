@@ -6,16 +6,16 @@ interface Props {
 const { className = "" } = Astro.props;
 ---
 
-<div class={`relative w-full h-[480px] md:h-[580px] overflow-hidden rounded-md border border-[#262c3b] bg-[#0c0e14] ${className}`}>
+<div class={`relative w-full h-[480px] md:h-[580px] overflow-hidden rounded-md border border-[var(--border-color)] bg-[var(--bg-canvas)] ${className}`}>
   <!-- WebGL Canvas Container -->
   <div id="three-canvas-container" class="absolute inset-0 w-full h-full"></div>
 
   <!-- Fallback / Static Overlay for No-WebGL or Reduced Motion -->
   <noscript>
-    <div class="absolute inset-0 flex items-center justify-center p-8 bg-[#0c0e14]">
+    <div class="absolute inset-0 flex items-center justify-center p-8 bg-[var(--bg-canvas)]">
       <div class="text-center space-y-4 max-w-md">
-        <div class="font-mono text-xs text-[#e5a93c] tracking-widest uppercase">Professional Evolution Matrix</div>
-        <p class="text-sm text-[#9da7be]">
+        <div class="font-mono text-xs text-[var(--accent)] tracking-widest uppercase">Professional Evolution Matrix</div>
+        <p class="text-sm text-[var(--text-secondary)]">
           Educator × Technologist × Designer × Builder × Policy Thinker
         </p>
       </div>
@@ -23,41 +23,41 @@ const { className = "" } = Astro.props;
   </noscript>
 
   <!-- Interactive Chapter Selector Controls -->
-  <div class="absolute bottom-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-2 p-2 rounded-sm bg-[#0a0c10]/90 backdrop-blur-md border border-[#262c3b]">
+  <div class="absolute bottom-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-2 p-2 rounded-sm bg-[var(--bg-card)]/90 backdrop-blur-md border border-[var(--border-color)]">
     <div class="flex items-center gap-1.5 overflow-x-auto py-1 px-1 text-[11px] font-mono">
-      <span class="text-[#64708a] pr-2 hidden sm:inline uppercase tracking-wider text-[10px]">Facets:</span>
-      <button data-facet="0" class="facet-btn active px-2.5 py-1 rounded-xs border border-[#3b445b] bg-[#181c25] text-white hover:border-[#e5a93c] transition-colors">
+      <span class="text-[var(--text-muted)] pr-2 hidden sm:inline uppercase tracking-wider text-[10px]">Facets:</span>
+      <button data-facet="0" class="facet-btn active px-2.5 py-1 rounded-xs border border-[var(--accent)] bg-[var(--bg-surface)] text-[var(--accent)] font-semibold transition-colors">
         01 Educator
       </button>
-      <button data-facet="1" class="facet-btn px-2.5 py-1 rounded-xs border border-transparent text-[#9da7be] hover:bg-[#12151c] hover:text-white transition-colors">
+      <button data-facet="1" class="facet-btn px-2.5 py-1 rounded-xs border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors">
         02 Technologist
       </button>
-      <button data-facet="2" class="facet-btn px-2.5 py-1 rounded-xs border border-transparent text-[#9da7be] hover:bg-[#12151c] hover:text-white transition-colors">
+      <button data-facet="2" class="facet-btn px-2.5 py-1 rounded-xs border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors">
         03 Designer
       </button>
-      <button data-facet="3" class="facet-btn px-2.5 py-1 rounded-xs border border-transparent text-[#9da7be] hover:bg-[#12151c] hover:text-white transition-colors">
+      <button data-facet="3" class="facet-btn px-2.5 py-1 rounded-xs border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors">
         04 Builder
       </button>
-      <button data-facet="4" class="facet-btn px-2.5 py-1 rounded-xs border border-transparent text-[#9da7be] hover:bg-[#12151c] hover:text-white transition-colors">
+      <button data-facet="4" class="facet-btn px-2.5 py-1 rounded-xs border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors">
         05 Policy Thinker
       </button>
     </div>
 
-    <div class="hidden md:flex items-center gap-2 text-[10px] font-mono text-[#64708a] px-2">
+    <div class="hidden md:flex items-center gap-2 text-[10px] font-mono text-[var(--text-muted)] px-2">
       <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
       <span>Three.js Spatial Core</span>
     </div>
   </div>
 
   <!-- Dynamic Facet Narrative Card in 3D scene -->
-  <div id="facet-narrative" class="absolute top-6 left-6 z-20 max-w-xs p-4 rounded-sm bg-[#0c0f16]/90 backdrop-blur-md border border-[#262c3b] shadow-xl transition-all">
-    <div id="facet-tag" class="font-mono text-[10px] text-[#e5a93c] uppercase tracking-widest mb-1">
+  <div id="facet-narrative" class="absolute top-6 left-6 z-20 max-w-xs p-4 rounded-sm bg-[var(--bg-card)]/95 backdrop-blur-md border border-[var(--border-color)] shadow-xl transition-all">
+    <div id="facet-tag" class="font-mono text-[10px] text-[var(--accent)] uppercase tracking-widest mb-1">
       Facet 01 // Cambridge CS
     </div>
-    <div id="facet-title" class="text-sm font-semibold text-white mb-1">
+    <div id="facet-title" class="text-sm font-semibold text-[var(--text-primary)] mb-1">
       Inquiry-Driven Pedagogy
     </div>
-    <div id="facet-desc" class="text-xs text-[#9da7be] leading-relaxed">
+    <div id="facet-desc" class="text-xs text-[var(--text-secondary)] leading-relaxed">
       Cambridge IGCSE & A Level Computer Science educator achieving 100% A grades and Country Top honors.
     </div>
   </div>
@@ -111,7 +111,16 @@ const { className = "" } = Astro.props;
   if (container && !prefersReducedMotion) {
     try {
       const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0x0c0e14, 0.04);
+      const isInitialDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+        (!document.documentElement.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      scene.fog = new THREE.FogExp2(isInitialDark ? 0x0c0e14 : 0xfbf9f4, 0.04);
+
+      window.addEventListener('theme-changed', (e: Event) => {
+        const custom = e as CustomEvent<{ theme: 'dark' | 'light' }>;
+        if (custom.detail?.theme && scene.fog) {
+          scene.fog.color.setHex(custom.detail.theme === 'dark' ? 0x0c0e14 : 0xfbf9f4);
+        }
+      });
 
       const camera = new THREE.PerspectiveCamera(
         45,
@@ -222,11 +231,11 @@ const { className = "" } = Astro.props;
 
         facetButtons.forEach((btn, i) => {
           if (i === index) {
-            btn.classList.add('active', 'border-[#3b445b]', 'bg-[#181c25]', 'text-white');
-            btn.classList.remove('border-transparent', 'text-[#9da7be]');
+            btn.classList.add('active', 'border-[var(--accent)]', 'bg-[var(--bg-surface)]', 'text-[var(--accent)]', 'font-semibold');
+            btn.classList.remove('border-transparent', 'text-[var(--text-secondary)]');
           } else {
-            btn.classList.remove('active', 'border-[#3b445b]', 'bg-[#181c25]', 'text-white');
-            btn.classList.add('border-transparent', 'text-[#9da7be]');
+            btn.classList.remove('active', 'border-[var(--accent)]', 'bg-[var(--bg-surface)]', 'text-[var(--accent)]', 'font-semibold');
+            btn.classList.add('border-transparent', 'text-[var(--text-secondary)]');
           }
         });
 

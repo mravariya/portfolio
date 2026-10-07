@@ -11,20 +11,19 @@ const { letter, section, title, subtitle } = Astro.props;
 
 <div class="mb-12">
   <div class="flex items-center gap-2 mb-2">
-    <span class="inline-flex items-center justify-center w-6 h-6 rounded-xs font-mono text-xs font-bold bg-[#e5a93c] text-black">
+    <span class="inline-flex items-center justify-center w-6 h-6 rounded-xs font-mono text-xs font-bold bg-[var(--accent)] text-white">
       {letter}
     </span>
-    <span class="font-mono text-xs text-[#e5a93c] uppercase tracking-widest">
+    <span class="font-mono text-xs text-[var(--accent)] uppercase tracking-widest">
       // {section}
     </span>
   </div>
-  <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-3">
+  <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)] mb-3 font-display">
     {title}
   </h2>
   {subtitle && (
-    <p class="text-base text-[#9da7be] max-w-2xl leading-relaxed font-sans">
+    <p class="text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed font-sans">
       {subtitle}
     </p>
   )}
 </div>
-

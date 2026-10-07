@@ -108,59 +108,90 @@ const currentYear = new Date().getFullYear();
 </footer>
 
 <script>
-  // Theme Toggle Logic
-  const themeToggle = document.getElementById('footer-theme-toggle');
-  const sunIcon = document.getElementById('footer-theme-sun-icon');
-  const moonIcon = document.getElementById('footer-theme-moon-icon');
+  // Footer Theme Toggle Logic
+  const footerThemeToggle = document.getElementById('footer-theme-toggle');
+  const footerSunIcon = document.getElementById('footer-theme-sun-icon');
+  const footerMoonIcon = document.getElementById('footer-theme-moon-icon');
 
-  function updateIcons(isDark: boolean) {
-    if (sunIcon && moonIcon) {
+  function updateFooterThemeIcons(isDark: boolean) {
+    if (footerSunIcon && footerMoonIcon) {
       if (isDark) {
-        sunIcon.classList.remove('hidden');
-        moonIcon.classList.add('hidden');
+        footerSunIcon.classList.remove('hidden');
+        footerMoonIcon.classList.add('hidden');
       } else {
-        sunIcon.classList.add('hidden');
-        moonIcon.classList.remove('hidden');
+        footerSunIcon.classList.add('hidden');
+        footerMoonIcon.classList.remove('hidden');
       }
     }
   }
 
-  const currentTheme = document.documentElement.getAttribute('data-theme') || 
-    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  updateIcons(currentTheme === 'dark');
+  function getActiveTheme(): 'dark' | 'light' {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+    if (document.documentElement.classList.contains('dark')) return 'dark';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
 
-  if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-      const activeTheme = document.documentElement.getAttribute('data-theme');
-      const newTheme = activeTheme === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', newTheme);
-      localStorage.setItem('theme', newTheme);
-      updateIcons(newTheme === 'dark');
-      window.dispatchEvent(new CustomEvent('theme-changed', { detail: { theme: newTheme } }));
+  function applyTheme(theme: 'dark' | 'light') {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    localStorage.setItem('theme', theme);
+    updateFooterThemeIcons(theme === 'dark');
+    window.dispatchEvent(new CustomEvent('theme-changed', { detail: { theme } }));
+  }
+
+  updateFooterThemeIcons(getActiveTheme() === 'dark');
+
+  if (footerThemeToggle) {
+    footerThemeToggle.addEventListener('click', () => {
+      const current = getActiveTheme();
+      const nextTheme = current === 'dark' ? 'light' : 'dark';
+      applyTheme(nextTheme);
     });
   }
 
-  // Palette Toggle Logic (Ink + Vermilion ⭐ vs Sand + Ultramarine)
-  const paletteToggle = document.getElementById('footer-palette-toggle');
-  const paletteLabel = document.getElementById('footer-palette-label');
+  window.addEventListener('theme-changed', (e: Event) => {
+    const custom = e as CustomEvent<{ theme: 'dark' | 'light' }>;
+    if (custom.detail?.theme) {
+      updateFooterThemeIcons(custom.detail.theme === 'dark');
+    }
+  });
 
-  function updatePaletteUI(palette: string) {
-    if (paletteLabel) {
-      paletteLabel.textContent = palette === 'sand' ? 'Ultramarine' : 'Vermilion';
+  // Footer Palette Toggle Logic (Ink + Vermilion ⭐ vs Sand + Ultramarine)
+  const footerPaletteToggle = document.getElementById('footer-palette-toggle');
+  const footerPaletteLabel = document.getElementById('footer-palette-label');
+
+  function updateFooterPaletteUI(palette: string) {
+    if (footerPaletteLabel) {
+      footerPaletteLabel.textContent = palette === 'sand' ? 'Ultramarine' : 'Vermilion';
     }
   }
 
-  const currentPalette = document.documentElement.getAttribute('data-palette') || 'vermilion';
-  updatePaletteUI(currentPalette);
+  function getActivePalette(): string {
+    return document.documentElement.getAttribute('data-palette') || localStorage.getItem('palette') || 'vermilion';
+  }
 
-  if (paletteToggle) {
-    paletteToggle.addEventListener('click', () => {
-      const activePalette = document.documentElement.getAttribute('data-palette') || 'vermilion';
-      const newPalette = activePalette === 'sand' ? 'vermilion' : 'sand';
-      document.documentElement.setAttribute('data-palette', newPalette);
-      localStorage.setItem('palette', newPalette);
-      updatePaletteUI(newPalette);
-      window.dispatchEvent(new CustomEvent('palette-changed', { detail: { palette: newPalette } }));
+  function applyPalette(palette: string) {
+    document.documentElement.setAttribute('data-palette', palette);
+    localStorage.setItem('palette', palette);
+    updateFooterPaletteUI(palette);
+    window.dispatchEvent(new CustomEvent('palette-changed', { detail: { palette } }));
+  }
+
+  updateFooterPaletteUI(getActivePalette());
+
+  if (footerPaletteToggle) {
+    footerPaletteToggle.addEventListener('click', () => {
+      const current = getActivePalette();
+      const nextPalette = current === 'sand' ? 'vermilion' : 'sand';
+      applyPalette(nextPalette);
     });
   }
+
+  window.addEventListener('palette-changed', (e: Event) => {
+    const custom = e as CustomEvent<{ palette: string }>;
+    if (custom.detail?.palette) {
+      updateFooterPaletteUI(custom.detail.palette);
+    }
+  });
 </script>
