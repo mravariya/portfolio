@@ -2,19 +2,22 @@
 const pathname = Astro.url.pathname;
 
 const navItems = [
-  { label: 'Analyse', href: '/analyse' },
-  { label: 'Blogs', href: '/blogs' },
+  { label: 'Articles', href: '/articles' },
+  { label: 'Books', href: '/books' },
   { label: 'Code', href: '/code' },
   { label: 'Design', href: '/design' },
-  { label: 'Educate', href: '/educate' },
-  { label: 'Fieldwork', href: '/fieldwork' },
+  { label: 'Education', href: '/education' },
+  { label: 'Findings', href: '/findings' },
   { label: 'Get in Touch', href: '/get-in-touch' },
 ];
 
 function isActive(href: string): boolean {
-  if (href === '/analyse' && (pathname === '/analyse' || pathname === '/about')) return true;
-  if (href === '/educate' && (pathname === '/educate' || pathname.startsWith('/education'))) return true;
-  if (href === '/fieldwork' && (pathname === '/fieldwork' || pathname === '/forge' || pathname === '/funish')) return true;
+  if (href === '/articles' && (pathname === '/articles' || pathname.startsWith('/articles') || pathname === '/analyse' || pathname === '/about')) return true;
+  if (href === '/books' && (pathname === '/books' || pathname.startsWith('/books') || pathname.startsWith('/blogs'))) return true;
+  if (href === '/code' && (pathname === '/code' || pathname.startsWith('/code'))) return true;
+  if (href === '/design' && (pathname === '/design' || pathname.startsWith('/design'))) return true;
+  if (href === '/education' && (pathname === '/education' || pathname.startsWith('/education') || pathname.startsWith('/educate'))) return true;
+  if (href === '/findings' && (pathname === '/findings' || pathname.startsWith('/findings') || pathname.startsWith('/fieldwork') || pathname.startsWith('/forge') || pathname.startsWith('/funish'))) return true;
   if (href === '/get-in-touch' && (pathname === '/get-in-touch' || pathname === '/gather' || pathname === '/contact')) return true;
   if (pathname === href || (href !== '/' && pathname.startsWith(href))) return true;
   return false;
@@ -37,7 +40,7 @@ function isActive(href: string): boolean {
       </span>
     </a>
 
-    <!-- Top Headers: Analyse, Blogs, Code, Design, Educate, Fieldwork, Get in Touch -->
+    <!-- Top Headers: Articles, Books, Code, Design, Education, Findings, Get in Touch -->
     <nav class="hidden lg:flex items-center gap-1" aria-label="Main Navigation">
       {navItems.map((item) => {
         const active = isActive(item.href);

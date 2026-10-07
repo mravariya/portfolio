@@ -1,0 +1,10 @@
+---
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const items = await getCollection('forge');
+  return items.map((item) => ({ params: { id: item.id } }));
+}
+
+return Astro.redirect('/#findings');
+---
