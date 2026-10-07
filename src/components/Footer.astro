@@ -4,7 +4,15 @@ import { resume } from '../data/resume';
 const currentYear = new Date().getFullYear();
 ---
 
-<footer id="site-footer" class="relative overflow-hidden w-full border-t border-[var(--border-color)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] mt-24">
+<footer id="site-footer" class="relative overflow-hidden w-full bg-[var(--bg-canvas)] text-[var(--text-secondary)] mt-24">
+  <!-- Repeating Indian Folk Art Border Strip at the Start of the Footer -->
+  <div
+    class="w-full h-3.5 sm:h-4.5 select-none overflow-hidden border-b border-[var(--border-color)]/20"
+    style="background-image: url('/footer-border.png'); background-repeat: repeat-x; background-position: center; background-size: auto 100%;"
+    role="presentation"
+    aria-hidden="true"
+  ></div>
+
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
     <div class="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-10 items-stretch">
       <!-- Column 1: Identity with Watermark on Left -->
