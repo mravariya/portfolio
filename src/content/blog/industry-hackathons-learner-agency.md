@@ -4,7 +4,7 @@ description: "Examining how high-velocity builder sprints cultivate technical gr
 pubDate: 2025-11-18
 category: "Education"
 subCategory: "Hackathons & Agency"
-image: "/images/blog/sample-tutorial.svg"
+image: "/images/blog/cambridge-cs.svg"
 imageAlt: "Applied Hackathon Learning Sprint Architecture"
 tags: ["Hackathons", "Devfolio", "MLH", "Learner Agency", "Maker Pedagogy"]
 featured: true
