@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import EducationCard from '../../components/EducationCard.astro';
+import { resume, getTeachingRoles } from '../../data/resume';
+import { getCollection } from 'astro:content';
+
+const teachingExperience = getTeachingRoles(resume.experience);
+const educationArticles = await getCollection('education');
+---
+
+<BaseLayout
+  title="E — Educate // Mahesh Ravariya"
+  description="Cambridge International Computer Science educator portfolio: IGCSE, AS & A Level pedagogy, 100% A grades, Teacher PD, and teaching diplomas."
+>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <SectionHeader
+      letter="E"
+      section="Educate & Pedagogy"
+      title="Cambridge International Teaching & Learning"
+      subtitle="Excellence across Cambridge IGCSE, AS & A Level Computer Science, inquiry-based pedagogical systems, and faculty professional development."
+    />
+
+    <!-- Verified Key Metrics Banner -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-16">
+      <div class="p-6 rounded-md border border-[#262c3b] bg-[#12151c] text-center space-y-2">
+        <div class="font-mono text-3xl font-bold text-white">100%</div>
+        <div class="text-sm font-semibold text-[#f0f3f8]">A Grades Track Record</div>
+        <div class="text-xs text-[#9da7be]">IGCSE, AS & A Level Computer Science</div>
+      </div>
+
+      <div class="p-6 rounded-md border border-[#262c3b] bg-[#12151c] text-center space-y-2">
+        <div class="font-mono text-3xl font-bold text-[#e5a93c]">Country Top</div>
+        <div class="text-sm font-semibold text-[#f0f3f8]">Cambridge Outstanding Learner</div>
+        <div class="text-xs text-[#9da7be]">National Top Ranker Mentorship</div>
+      </div>
+
+      <div class="p-6 rounded-md border border-[#262c3b] bg-[#12151c] text-center space-y-2">
+        <div class="font-mono text-3xl font-bold text-emerald-400">Dual CIE Diplomas</div>
+        <div class="text-sm font-semibold text-[#f0f3f8]">Teaching & Learning (2026)</div>
+        <div class="text-xs text-[#9da7be]">Certificate & Diploma Credentials</div>
+      </div>
+    </div>
+
+    <!-- Active Cambridge Roles -->
+    <div class="mb-16">
+      <h3 class="font-mono text-xs uppercase tracking-widest text-[#e5a93c] mb-6">
+        // Classroom Practice & School Leadership
+      </h3>
+
+      <div class="space-y-8">
+        {teachingExperience.map((exp) => (
+          <div class="p-8 rounded-lg border border-[#262c3b] bg-[#12151c] space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#262c3b]/60 pb-3">
+              <div>
+                <span class="text-xs font-mono text-[#e5a93c]">{exp.organization}</span>
+                <h4 class="text-xl font-bold text-white">{exp.role}</h4>
+              </div>
+              <div class="text-right">
+                <span class="font-mono text-xs text-[#9da7be]">{exp.start} — {exp.end ? exp.end : 'Present'}</span>
+                <div class="font-mono text-[11px] text-[#64708a]">{exp.location}</div>
+              </div>
+            </div>
+
+            <ul class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+              {exp.highlights.map((hl) => (
+                <li class="text-xs text-[#9da7be] leading-relaxed flex items-start gap-2">
+                  <span class="text-[#e5a93c] shrink-0 mt-0.5">▸</span>
+                  <span>{hl}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Pedagogical Pillars & Case Studies -->
+    <div class="mb-16">
+      <h3 class="font-mono text-xs uppercase tracking-widest text-[#e5a93c] mb-6">
+        // Curricular Frameworks & Strategies
+      </h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {educationArticles.map((article) => (
+          <div class="p-6 rounded-md border border-[#262c3b] bg-[#0c0e14] hover:border-[#3b445b] transition-all flex flex-col justify-between">
+            <div class="space-y-3">
+              <span class="font-mono text-xs text-[#e5a93c] bg-[#181c25] px-2 py-0.5 rounded-xs border border-[#262c3b]">
+                {article.data.curriculum}
+              </span>
+              <h4 class="text-lg font-semibold text-white">
+                <a href={`/education/${article.id}`} class="hover:text-[#e5a93c] transition-colors">
+                  {article.data.title}
+                </a>
+              </h4>
+              <p class="text-xs text-[#9da7be] leading-relaxed">
+                {article.data.description}
+              </p>
+            </div>
+            <div class="pt-4 border-t border-[#262c3b]/60 mt-4">
+              <a href={`/education/${article.id}`} class="font-mono text-xs text-[#e5a93c] hover:underline">
+                Read Pedagogical Case Study →
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Academic Degrees & Qualifications -->
+    <div>
+      <h3 class="font-mono text-xs uppercase tracking-widest text-[#e5a93c] mb-6">
+        // Academic Credentials
+      </h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {resume.education.map((edu) => (
+          <EducationCard item={edu} />
+        ))}
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+

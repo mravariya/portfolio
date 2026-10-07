@@ -2,20 +2,22 @@
 const pathname = Astro.url.pathname;
 
 const navItems = [
-  { letter: 'A', label: 'About', href: '/about', desc: 'Identity & Journey' },
+  { letter: 'A', label: 'Analyse', href: '/analyse', desc: 'Identity & Analysis' },
   { letter: 'B', label: 'Blogs', href: '/blogs', desc: 'Writing & Policy' },
   { letter: 'C', label: 'Code', href: '/code', desc: 'Systems & Software' },
-  { letter: 'D', label: 'Design', href: '/design', desc: 'Pedagogy & Spaces' },
-  { letter: 'E', label: 'Education', href: '/education', desc: 'Cambridge & Teaching' },
-  { letter: 'F', label: 'Funish', href: '/funish', desc: 'Experiments & Playground' },
-  { letter: 'G', label: 'Get in Touch', href: '/contact', desc: 'Direct Collaboration' },
+  { letter: 'D', label: 'Design', href: '/design', desc: 'Pedagogy & Systems' },
+  { letter: 'E', label: 'Educate', href: '/educate', desc: 'Cambridge & Pedagogy' },
+  { letter: 'F', label: 'Fieldwork', href: '/fieldwork', desc: 'Hackathons & Sprints' },
+  { letter: 'G', label: 'Gather', href: '/gather', desc: 'Connect & Inquiries' },
 ];
 
 function isActive(href: string): boolean {
   if (href === '/' && pathname === '/') return true;
+  if (href === '/analyse' && (pathname === '/analyse' || pathname === '/about')) return true;
+  if (href === '/educate' && (pathname === '/educate' || pathname.startsWith('/education'))) return true;
+  if (href === '/fieldwork' && (pathname === '/fieldwork' || pathname === '/funish' || pathname === '/forge')) return true;
+  if (href === '/gather' && (pathname === '/gather' || pathname === '/contact' || pathname === '/get-in-touch')) return true;
   if (href !== '/' && pathname.startsWith(href)) return true;
-  if (href === '/contact' && (pathname === '/contact' || pathname === '/get-in-touch')) return true;
-  if (href === '/funish' && (pathname === '/funish' || pathname === '/forge')) return true;
   return false;
 }
 ---
@@ -28,7 +30,7 @@ function isActive(href: string): boolean {
         MR
       </span>
       <div class="flex flex-col">
-        <span class="text-sm font-semibold tracking-tight text-[var(--text-primary)] transition-colors">
+        <span class="text-sm font-semibold tracking-tight text-[var(--text-primary)] transition-colors font-nav">
           Mahesh Ravariya
         </span>
         <span class="text-[10px] tracking-wide font-mono text-[var(--text-muted)] uppercase flex items-center gap-1.5">
@@ -47,7 +49,7 @@ function isActive(href: string): boolean {
             href={item.href}
             class={`relative group px-2.5 py-1.5 rounded-xs flex items-center gap-1.5 text-xs transition-all ${
               active
-                ? 'bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-color)] shadow-xs'
+                ? 'bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-color)] shadow-xs font-semibold'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]'
             }`}
             aria-current={active ? 'page' : undefined}
@@ -57,7 +59,7 @@ function isActive(href: string): boolean {
             }`}>
               {item.letter}
             </span>
-            <span class="font-medium tracking-tight">
+            <span class="font-nav tracking-tight">
               {item.label}
             </span>
           </a>
@@ -65,8 +67,20 @@ function isActive(href: string): boolean {
       })}
     </nav>
 
-    <!-- Theme Switcher & Mobile Menu Button -->
-    <div class="flex items-center gap-2">
+    <!-- Controls: Palette Switcher + Theme Toggle + Mobile Menu -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- Palette Switcher: Ink+Vermilion vs Sand+Ultramarine -->
+      <button
+        id="palette-toggle"
+        type="button"
+        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--border-hover)] text-xs font-nav font-medium transition-colors focus:outline-none cursor-pointer"
+        title="Toggle between Ink + Vermilion and Sand + Ultramarine palettes"
+        aria-label="Toggle palette"
+      >
+        <span id="palette-dot" class="w-2 h-2 rounded-full bg-[var(--accent)]"></span>
+        <span id="palette-label" class="hidden sm:inline font-mono text-[11px]">Vermilion</span>
+      </button>
+
       <!-- Accessible Light/Dark Theme Toggle Button -->
       <button
         id="theme-toggle"
@@ -113,7 +127,7 @@ function isActive(href: string): boolean {
             href={item.href}
             class={`flex items-center justify-between px-3 py-2.5 rounded-xs text-sm ${
               active
-                ? 'bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-color)]'
+                ? 'bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-color)] font-semibold'
                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -121,7 +135,7 @@ function isActive(href: string): boolean {
               <span class="font-mono text-xs px-1.5 py-0.5 rounded-xs font-bold bg-[var(--accent)] text-white">
                 {item.letter}
               </span>
-              <span class="font-medium">{item.label}</span>
+              <span class="font-nav">{item.label}</span>
             </div>
             <span class="font-mono text-[11px] text-[var(--text-muted)]">{item.desc}</span>
           </a>
@@ -177,6 +191,30 @@ function isActive(href: string): boolean {
       localStorage.setItem('theme', newTheme);
       updateIcons(newTheme === 'dark');
       window.dispatchEvent(new CustomEvent('theme-changed', { detail: { theme: newTheme } }));
+    });
+  }
+
+  // Palette Toggle Logic (Ink + Vermilion ⭐ vs Sand + Ultramarine)
+  const paletteToggle = document.getElementById('palette-toggle');
+  const paletteLabel = document.getElementById('palette-label');
+
+  function updatePaletteUI(palette: string) {
+    if (paletteLabel) {
+      paletteLabel.textContent = palette === 'sand' ? 'Ultramarine' : 'Vermilion';
+    }
+  }
+
+  const currentPalette = document.documentElement.getAttribute('data-palette') || 'vermilion';
+  updatePaletteUI(currentPalette);
+
+  if (paletteToggle) {
+    paletteToggle.addEventListener('click', () => {
+      const activePalette = document.documentElement.getAttribute('data-palette') || 'vermilion';
+      const newPalette = activePalette === 'sand' ? 'vermilion' : 'sand';
+      document.documentElement.setAttribute('data-palette', newPalette);
+      localStorage.setItem('palette', newPalette);
+      updatePaletteUI(newPalette);
+      window.dispatchEvent(new CustomEvent('palette-changed', { detail: { palette: newPalette } }));
     });
   }
 </script>

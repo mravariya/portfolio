@@ -13,13 +13,13 @@ const featuredProjects = (await getCollection('projects')).filter(p => p.data.fe
 const latestPosts = (await getCollection('blog')).filter(p => !p.data.draft).slice(0, 2);
 
 const alphabetNav = [
-  { letter: 'A', name: 'About', path: '/about', desc: 'Pedagogical identity, philosophy, and verified background.' },
+  { letter: 'A', name: 'Analyse', path: '/analyse', desc: 'Pedagogical identity, philosophy, and verified background.' },
   { letter: 'B', name: 'Blogs', path: '/blogs', desc: 'Writing on Cambridge CS, AI in education, and technical policy.' },
   { letter: 'C', name: 'Code', path: '/code', desc: 'Computational tools, algorithms, Python, and data automation.' },
   { letter: 'D', name: 'Design', path: '/design', desc: 'Learning experience architecture, makerspaces, and visual systems.' },
-  { letter: 'E', name: 'Education', path: '/education', desc: 'Cambridge IGCSE to A Levels, Teacher PD, and learner outcomes.' },
-  { letter: 'F', name: 'Funish', path: '/funish', desc: 'Devfolio hackathons, creative coding, and experimental playground.' },
-  { letter: 'G', name: 'Get in Touch', path: '/contact', desc: 'Direct dialogue for teaching leadership and tech collaboration.' },
+  { letter: 'E', name: 'Educate', path: '/educate', desc: 'Cambridge IGCSE to A Levels, Teacher PD, and learner outcomes.' },
+  { letter: 'F', name: 'Fieldwork', path: '/fieldwork', desc: 'Devfolio hackathons, creative coding, and experimental playground.' },
+  { letter: 'G', name: 'Gather', path: '/gather', desc: 'Direct dialogue for teaching leadership and tech collaboration.' },
 ];
 ---
 
@@ -54,16 +54,16 @@ const alphabetNav = [
         <!-- CTA Buttons -->
         <div class="pt-2 flex flex-wrap items-center gap-3">
           <a
-            href="/about"
-            class="px-5 py-2.5 rounded-sm bg-[#e5a93c] hover:bg-[#d4992b] text-black font-semibold text-xs tracking-wide uppercase transition-colors"
+            href="/analyse"
+            class="px-5 py-2.5 rounded-xs bg-[var(--accent)] hover:opacity-90 text-white font-semibold text-xs tracking-wide uppercase transition-all shadow-xs"
           >
             Explore Portfolio (A–G)
           </a>
           <a
-            href="/contact"
-            class="px-5 py-2.5 rounded-sm border border-[#262c3b] hover:border-[#3b445b] bg-[#12151c] text-[#f0f3f8] font-mono text-xs transition-colors"
+            href="/gather"
+            class="px-5 py-2.5 rounded-xs border border-[var(--border-color)] hover:border-[var(--border-hover)] bg-[var(--bg-card)] text-[var(--text-primary)] font-mono text-xs transition-colors"
           >
-            Initiate Contact →
+            Initiate Dialogue →
           </a>
         </div>
       </div>
@@ -292,8 +292,8 @@ const alphabetNav = [
       </p>
       <div class="pt-2 flex flex-wrap justify-center gap-4">
         <a
-          href="/contact"
-          class="px-6 py-3 rounded-sm bg-[#e5a93c] hover:bg-[#d4992b] text-black font-semibold text-xs tracking-wider uppercase transition-colors"
+          href="/gather"
+          class="px-6 py-3 rounded-xs bg-[var(--accent)] hover:opacity-90 text-white font-semibold text-xs tracking-wider uppercase transition-all shadow-xs"
         >
           Send a Message
         </a>

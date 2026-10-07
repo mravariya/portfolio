@@ -2,30 +2,45 @@
 
 @layer base {
   :root {
-    --font-display: "Cormorant Garamond", Georgia, serif;
-    --font-body: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-mono: "Jetbrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    /* Fonts as requested */
+    --font-display: "Source Serif 4", Georgia, serif;
+    --font-body: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-nav: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
 
-    /* Theme Tokens as requested */
-    --light-bg: #F5F3EE;
-    --light-text: #171717;
-    --light-accent: #A65D4E;
+    /* Palette 1: Ink + Vermilion ⭐ (Editorial, confident, human) */
+    --light-bg: #FBF9F4; /* Ivory */
+    --light-surface: #F2ECE1;
+    --light-card: #FFFFFF;
+    --light-subtle: #E7DFD0;
+    --light-border: rgba(19, 22, 26, 0.12);
+    --light-border-hover: rgba(19, 22, 26, 0.28);
+    --light-text: #13161A; /* Ink */
+    --light-text-secondary: #474D58;
+    --light-text-muted: #757B88;
+    --light-accent: #D9381E; /* Vermilion */
 
-    --dark-bg: #111211;
-    --dark-text: #E9E6DE;
-    --dark-accent: #C77A69;
+    --dark-bg: #0E1013; /* Near-black */
+    --dark-surface: #15181D;
+    --dark-card: #1A1E24;
+    --dark-subtle: #242932;
+    --dark-border: rgba(244, 241, 234, 0.12);
+    --dark-border-hover: rgba(244, 241, 234, 0.28);
+    --dark-text: #F4F1EA; /* Ivory */
+    --dark-text-secondary: #B5AFA5;
+    --dark-text-muted: #7E786E;
+    --dark-accent: #E84A35; /* Vermilion */
 
-    /* Active Theme Defaults (Light Theme) */
+    /* Active Theme Defaults (Light Theme - Ink + Vermilion) */
     --bg-canvas: var(--light-bg);
-    --bg-surface: #EDEAE1;
-    --bg-card: #FFFFFF;
-    --bg-subtle: #E3DFD5;
-    --border-color: rgba(23, 23, 23, 0.12);
-    --border-hover: rgba(23, 23, 23, 0.28);
-
+    --bg-surface: var(--light-surface);
+    --bg-card: var(--light-card);
+    --bg-subtle: var(--light-subtle);
+    --border-color: var(--light-border);
+    --border-hover: var(--light-border-hover);
     --text-primary: var(--light-text);
-    --text-secondary: #484641;
-    --text-muted: #7B7871;
+    --text-secondary: var(--light-text-secondary);
+    --text-muted: var(--light-text-muted);
     --accent: var(--light-accent);
 
     /* Spacing & Radii tokens */
@@ -36,36 +51,62 @@
     color-scheme: light;
   }
 
-  /* Dark Theme Activations */
+  /* Dark Theme Activations (Ink + Vermilion) */
   html[data-theme="dark"],
   html.dark {
     --bg-canvas: var(--dark-bg);
-    --bg-surface: #181918;
-    --bg-card: #1E201E;
-    --bg-subtle: #272A27;
-    --border-color: rgba(233, 230, 222, 0.12);
-    --border-hover: rgba(233, 230, 222, 0.28);
-
+    --bg-surface: var(--dark-surface);
+    --bg-card: var(--dark-card);
+    --bg-subtle: var(--dark-subtle);
+    --border-color: var(--dark-border);
+    --border-hover: var(--dark-border-hover);
     --text-primary: var(--dark-text);
-    --text-secondary: #AAA69D;
-    --text-muted: #75726B;
+    --text-secondary: var(--dark-text-secondary);
+    --text-muted: var(--dark-text-muted);
     --accent: var(--dark-accent);
 
     color-scheme: dark;
   }
 
+  /* Palette 4: Sand + Ultramarine (Premium, thoughtful) */
+  html[data-palette="sand"] {
+    --bg-canvas: #F3EFE6; /* Sand */
+    --bg-surface: #E9E3D5;
+    --bg-card: #FCFAF5;
+    --bg-subtle: #DDD4C2;
+    --border-color: rgba(11, 25, 44, 0.12);
+    --border-hover: rgba(11, 25, 44, 0.28);
+    --text-primary: #0B192C; /* Deep blue */
+    --text-secondary: #334155;
+    --text-muted: #64748B;
+    --accent: #1D4ED8; /* Ultramarine */
+  }
+
+  html[data-palette="sand"][data-theme="dark"],
+  html[data-palette="sand"].dark {
+    --bg-canvas: #070C16; /* Deep blue-black */
+    --bg-surface: #0E1628;
+    --bg-card: #131E35;
+    --bg-subtle: #1C2B4B;
+    --border-color: rgba(237, 232, 222, 0.12);
+    --border-hover: rgba(237, 232, 222, 0.28);
+    --text-primary: #EDE8DE; /* Sand */
+    --text-secondary: #CBD5E1;
+    --text-muted: #8191A6;
+    --accent: #3B82F6; /* Ultramarine */
+  }
+
   @media (prefers-color-scheme: dark) {
     html:not([data-theme="light"]):not([data-theme="dark"]) {
       --bg-canvas: var(--dark-bg);
-      --bg-surface: #181918;
-      --bg-card: #1E201E;
-      --bg-subtle: #272A27;
-      --border-color: rgba(233, 230, 222, 0.12);
-      --border-hover: rgba(233, 230, 222, 0.28);
-
+      --bg-surface: var(--dark-surface);
+      --bg-card: var(--dark-card);
+      --bg-subtle: var(--dark-subtle);
+      --border-color: var(--dark-border);
+      --border-hover: var(--dark-border-hover);
       --text-primary: var(--dark-text);
-      --text-secondary: #AAA69D;
-      --text-muted: #75726B;
+      --text-secondary: var(--dark-text-secondary);
+      --text-muted: var(--dark-text-muted);
       --accent: var(--dark-accent);
 
       color-scheme: dark;
@@ -98,7 +139,7 @@
 
     /* Aesthetic Paper Texture & Grain */
     background-image: 
-      radial-gradient(rgba(23, 23, 23, 0.02) 1px, transparent 1px),
+      radial-gradient(rgba(19, 22, 26, 0.025) 1px, transparent 1px),
       url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
     background-size: 24px 24px, 140px 140px;
   }
@@ -106,16 +147,23 @@
   html[data-theme="dark"] body,
   html.dark body {
     background-image: 
-      radial-gradient(rgba(233, 230, 222, 0.018) 1px, transparent 1px),
+      radial-gradient(rgba(244, 241, 234, 0.02) 1px, transparent 1px),
       url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.025'/%3E%3C/svg%3E");
     background-size: 24px 24px, 140px 140px;
   }
 
+  /* HEADLINES: Source Serif 4 */
   h1, h2, h3, h4, .font-display, .font-editorial-serif {
     font-family: var(--font-display);
     letter-spacing: -0.015em;
   }
 
+  /* NAVIGATION & LABELS: Source Sans 3 */
+  nav, header, [aria-label="Main Navigation"], .nav-link, label, .label {
+    font-family: var(--font-nav);
+  }
+
+  /* CODE: JetBrains Mono */
   code, pre, .font-mono, .font-editorial-mono, time, [data-mono] {
     font-family: var(--font-mono);
   }
@@ -128,13 +176,14 @@
 
   /* Selection styling */
   ::selection {
-    background-color: rgba(166, 93, 78, 0.25);
-    color: inherit;
+    background-color: var(--accent);
+    color: #FFFFFF;
   }
 
   html[data-theme="dark"] ::selection,
   html.dark ::selection {
-    background-color: rgba(199, 122, 105, 0.3);
+    background-color: var(--accent);
+    color: #FFFFFF;
   }
 }
 
@@ -169,7 +218,7 @@
   background: var(--border-hover);
 }
 
-/* Dynamic theme overrides mapping arbitrary dark classes across existing components */
+/* Component Overrides ensuring legacy hardcoded hex classes respect theme variables */
 .bg-\[\#0a0c10\], .bg-\[\#08090d\], .bg-\[\#0c0e14\], .bg-\[\#0d1017\], .bg-\[\#0c0f16\]\/90, .bg-\[\#0c0e14\]\/90, .bg-\[\#0c0e14\]\/60 {
   background-color: var(--bg-canvas) !important;
 }

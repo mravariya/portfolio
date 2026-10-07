@@ -1,0 +1,346 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AboutAvatarStage from '../components/AboutAvatarStage.astro';
+import { resume } from '../data/resume';
+---
+
+<BaseLayout
+  title="A — Analyse // Mahesh Ravariya"
+  description="Personal exhibition of Mahesh Ravariya: Cambridge Computer Science Educator, Technologist, and Policy Scholar."
+>
+  <!-- Tactile Paper Container with Deckle Borders and Watermark -->
+  <div class="relative w-full min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+    
+    <!-- Paper Watermark & Top Folio Header -->
+    <div class="max-w-7xl mx-auto mb-10 pb-4 border-b border-[var(--border-color)] flex items-center justify-between font-mono text-[11px] text-[var(--text-muted)]">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[var(--accent)]"></span>
+        <span>ARCHIVAL FOLIO A // ANALYSE</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span>MUMBAI, MAHARASHTRA</span>
+        <span class="hidden sm:inline">•</span>
+        <span class="hidden sm:inline">REF: CIE-2026-MR</span>
+      </div>
+    </div>
+
+    <!-- 1. HERO CONTENT (Name, Info, No Long Content, Call to Action to Get in Touch) -->
+    <section class="max-w-7xl mx-auto mb-16 pt-4 pb-12 border-b border-[var(--border-color)]">
+      <div class="max-w-3xl space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xs bg-[var(--bg-card)] border border-[var(--border-color)] font-mono text-xs text-[var(--accent)]">
+          <span>01 // THE MANIFESTO</span>
+        </div>
+
+        <h1 class="text-5xl sm:text-7xl lg:text-8xl font-bold tracking-tight text-[var(--text-primary)] leading-[0.95]">
+          Mahesh <br />
+          <span class="font-normal italic text-[var(--text-secondary)] font-editorial-serif">Ravariya</span>
+        </h1>
+
+        <!-- Info (No long paragraph) -->
+        <div class="space-y-2 pt-2">
+          <p class="font-mono text-sm sm:text-base text-[var(--text-primary)] tracking-wide uppercase">
+            ICT • Computer Science • Design Thinking Educator
+          </p>
+          <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--text-muted)]">
+            <span>Cambridge International (CIE)</span>
+            <span>•</span>
+            <span>Devfolio &amp; MLH Trainer</span>
+            <span>•</span>
+            <span>Takshashila Policy Scholar</span>
+            <span>•</span>
+            <span>IIT Guwahati &amp; IGNOU</span>
+          </div>
+        </div>
+
+        <!-- Prominent Call to Action Button taking visitor to Get in Touch -->
+        <div class="pt-4 flex flex-wrap items-center gap-4">
+          <a
+            href="/gather"
+            class="px-8 py-4 rounded-xs bg-[var(--accent)] text-white hover:opacity-90 font-mono text-xs uppercase tracking-widest font-bold shadow-md transition-all flex items-center gap-3 group"
+          >
+            <span>Proceed to G — Gather</span>
+            <span class="group-hover:translate-x-1 transition-transform">→</span>
+          </a>
+          <a
+            href="#journey-scroll"
+            class="px-6 py-4 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] font-mono text-xs transition-colors"
+          >
+            Scroll Evolution ↓
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SCROLLING TRANSFORMATION EXHIBITION (Left Avatar Stage + Right Role Chapters) -->
+    <div id="journey-scroll" class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        
+        <!-- Left Side: Sticky Avatar Stage (Changes clothes, accessories, and background via GSAP) -->
+        <div class="lg:col-span-5 lg:sticky lg:top-24">
+          <AboutAvatarStage />
+          <div class="mt-3 p-3 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] text-center font-mono text-[10px] text-[var(--text-muted)]">
+            Scroll down on the right to witness Apple-style role &amp; attire transformations
+          </div>
+        </div>
+
+        <!-- Right Side: Scrolling Professional Role Chapters -->
+        <div class="lg:col-span-7 space-y-24 py-4">
+          
+          <!-- CHAPTER 1: LATEST JOB AS TEACHER (Cambridge International Educator) -->
+          <section id="chapter-0" class="role-chapter-section p-8 sm:p-10 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] space-y-6 shadow-sm">
+            <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-4">
+              <span class="font-mono text-xs font-bold text-blue-500 bg-blue-500/10 px-2.5 py-1 rounded-xs border border-blue-500/20">
+                CHAPTER 01 // LATEST ROLE
+              </span>
+              <span class="font-mono text-xs text-[var(--text-muted)]">
+                Jun 2025 — Present
+              </span>
+            </div>
+
+            <div class="space-y-2">
+              <h2 class="text-3xl sm:text-4xl font-bold text-[var(--text-primary)] tracking-tight">
+                Cambridge Computer Science Educator
+              </h2>
+              <div class="font-mono text-sm text-[var(--accent)] font-semibold">
+                Ryan Global School &amp; Thakur School of Global Education • Mumbai, India
+              </div>
+            </div>
+
+            <!-- Authentic Classroom Metrics from Resume -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 rounded-xs border border-[var(--border-color)] bg-[var(--bg-canvas)] font-mono text-xs">
+              <div>
+                <div class="text-lg font-bold text-[var(--text-primary)]">100%</div>
+                <div class="text-[10px] text-[var(--text-muted)]">A Grades in CIE CS</div>
+              </div>
+              <div>
+                <div class="text-lg font-bold text-blue-500">Country Top</div>
+                <div class="text-[10px] text-[var(--text-muted)]">Cambridge Learner Award</div>
+              </div>
+              <div class="col-span-2 sm:col-span-1">
+                <div class="text-lg font-bold text-[var(--text-primary)]">Dual CIE</div>
+                <div class="text-[10px] text-[var(--text-muted)]">Teaching Diplomas 2026</div>
+              </div>
+            </div>
+
+            <div class="space-y-3 text-sm text-[var(--text-secondary)] leading-relaxed">
+              <p>
+                Teach Computing, Computer Science, ICT and IT across IGCSE to A Levels, adhering strictly to Cambridge International curriculum and assessment standards.
+              </p>
+              <p>
+                Design inquiry-driven learning in Python, algorithms, networking, and emerging AI technologies, with a continuous emphasis on computational thinking and problem-solving.
+              </p>
+              <p>
+                Conduct faculty professional development workshops on AI in education, accessibility tools, and digital pedagogy, integrating platforms like Toddle and Google Workspace.
+              </p>
+            </div>
+
+            <div class="pt-4 border-t border-[var(--border-color)] flex flex-wrap gap-2 font-mono text-xs text-[var(--text-muted)]">
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">Visible Thinking Routines</span>
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">HOTS</span>
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">Python</span>
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">Toddle LMS</span>
+            </div>
+          </section>
+
+          <!-- CHAPTER 2: HACKATHONS & TRAINING (Devfolio & Major League Hacking) -->
+          <section id="chapter-1" class="role-chapter-section p-8 sm:p-10 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] space-y-6 shadow-sm">
+            <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-4">
+              <span class="font-mono text-xs font-bold text-amber-500 bg-amber-500/10 px-2.5 py-1 rounded-xs border border-amber-500/20">
+                CHAPTER 02 // MAKER ARENA
+              </span>
+              <span class="font-mono text-xs text-[var(--text-muted)]">
+                2021 — 2024
+              </span>
+            </div>
+
+            <div class="space-y-2">
+              <h2 class="text-3xl sm:text-4xl font-bold text-[var(--text-primary)] tracking-tight">
+                Operations Lead Trainer &amp; Technical Facilitator
+              </h2>
+              <div class="font-mono text-sm text-[var(--accent)] font-semibold">
+                Devfolio &amp; Major League Hacking (MLH)
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xs border border-amber-500/30 bg-amber-500/5 font-mono text-xs text-amber-300">
+              Collaborated with technology industry leaders including <span class="font-bold underline">Google</span>, <span class="font-bold underline">People+AI</span>, and <span class="font-bold underline">Sahamati</span> to deliver immersive builder hackathons.
+            </div>
+
+            <div class="space-y-3 text-sm text-[var(--text-secondary)] leading-relaxed">
+              <p>
+                Delivered live, hands-on technical workshops and guided student engineering teams through prototyping, toolchains, APIs, and project architecture under rapid sprint conditions.
+              </p>
+              <p>
+                Mentored hundreds of builder teams from initial ideation and problem formulation to pitching before technical judges and enterprise partners.
+              </p>
+              <p>
+                Created reusable workshop frameworks and facilitator guides ensuring standardized execution across nationwide university and community ecosystems.
+              </p>
+            </div>
+
+            <div class="pt-4 border-t border-[var(--border-color)] flex flex-wrap gap-2 font-mono text-xs text-[var(--text-muted)]">
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">Rapid Prototyping</span>
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">Maker Workshops</span>
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">Live Coding</span>
+            </div>
+          </section>
+
+          <!-- CHAPTER 3: OPERATIONS & QUALITY AUTOMATION (DHL Global Forwarding) -->
+          <section id="chapter-2" class="role-chapter-section p-8 sm:p-10 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] space-y-6 shadow-sm">
+            <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-4">
+              <span class="font-mono text-xs font-bold text-emerald-500 bg-emerald-500/10 px-2.5 py-1 rounded-xs border border-emerald-500/20">
+                CHAPTER 03 // SYSTEMS &amp; SCALE
+              </span>
+              <span class="font-mono text-xs text-[var(--text-muted)]">
+                Dec 2018 — Aug 2021
+              </span>
+            </div>
+
+            <div class="space-y-2">
+              <h2 class="text-3xl sm:text-4xl font-bold text-[var(--text-primary)] tracking-tight">
+                Senior Quality Analyst &amp; Process Associate
+              </h2>
+              <div class="font-mono text-sm text-[var(--accent)] font-semibold">
+                DHL Global Forwarding • Mumbai, India
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xs border border-emerald-500/30 bg-emerald-500/5 font-mono text-xs text-emerald-300">
+              <span class="text-base font-bold">65% Error Reduction:</span> Automated execution workflows, eliminating manual error vectors and scaling operational reliability across international air hubs.
+            </div>
+
+            <div class="space-y-3 text-sm text-[var(--text-secondary)] leading-relaxed">
+              <p>
+                Managed and mentored cross-functional operations teams of 20+ specialists, ensuring high quality, throughput, and procedural compliance.
+              </p>
+              <p>
+                Formulated comprehensive Standard Operating Procedures (SOPs), onboarding documentation, and live training decks to accelerate team adoption during major process migrations.
+              </p>
+            </div>
+
+            <div class="pt-4 border-t border-[var(--border-color)] flex flex-wrap gap-2 font-mono text-xs text-[var(--text-muted)]">
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">Workflow Automation</span>
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">Quality Engineering</span>
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">SOP Systems</span>
+            </div>
+          </section>
+
+          <!-- CHAPTER 4: TECHNICAL PUBLIC POLICY (The Takshashila Institution) -->
+          <section id="chapter-3" class="role-chapter-section p-8 sm:p-10 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] space-y-6 shadow-sm">
+            <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-4">
+              <span class="font-mono text-xs font-bold text-purple-500 bg-purple-500/10 px-2.5 py-1 rounded-xs border border-purple-500/20">
+                CHAPTER 04 // GOVERNANCE &amp; POLICY
+              </span>
+              <span class="font-mono text-xs text-[var(--text-muted)]">
+                Jan 2025 — May 2025
+              </span>
+            </div>
+
+            <div class="space-y-2">
+              <h2 class="text-3xl sm:text-4xl font-bold text-[var(--text-primary)] tracking-tight">
+                Graduate Certificate in Technical Policy
+              </h2>
+              <div class="font-mono text-sm text-[var(--accent)] font-semibold">
+                The Takshashila Institution • Overall Grade: A
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xs border border-purple-500/30 bg-purple-500/5 font-mono text-xs text-purple-300">
+              Awarded <span class="font-bold">A+ in Quizzes &amp; Public Engagement</span>. Researched algorithmic transparency, AI ethics, and responsible technological governance.
+            </div>
+
+            <div class="space-y-3 text-sm text-[var(--text-secondary)] leading-relaxed">
+              <p>
+                Examined the intersection of computational code and constitutional governance: when automated software dictates access to critical services, software architecture becomes de facto public policy.
+              </p>
+              <p>
+                Formulated policy briefings evaluating systemic risk in generative AI deployments, data protection standards, and institutional frameworks for civic engagement.
+              </p>
+            </div>
+
+            <div class="pt-4 border-t border-[var(--border-color)] flex flex-wrap gap-2 font-mono text-xs text-[var(--text-muted)]">
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">Algorithmic Accountability</span>
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">Tech Policy</span>
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">AI Ethics</span>
+            </div>
+          </section>
+
+          <!-- CHAPTER 5: DATA SCIENCE & AI ACADEMICS (IGNOU, IIT Guwahati, TCET) -->
+          <section id="chapter-4" class="role-chapter-section p-8 sm:p-10 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] space-y-6 shadow-sm">
+            <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-4">
+              <span class="font-mono text-xs font-bold text-rose-500 bg-rose-500/10 px-2.5 py-1 rounded-xs border border-rose-500/20">
+                CHAPTER 05 // ADVANCED ACADEMICS
+              </span>
+              <span class="font-mono text-xs text-[var(--text-muted)]">
+                2021 — 2026+
+              </span>
+            </div>
+
+            <div class="space-y-2">
+              <h2 class="text-3xl sm:text-4xl font-bold text-[var(--text-primary)] tracking-tight">
+                Applied AI &amp; Data Science Rigour
+              </h2>
+              <div class="font-mono text-sm text-[var(--accent)] font-semibold">
+                IGNOU • IIT Guwahati • Thakur College of Engineering &amp; Technology
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <div class="p-4 rounded-xs border border-[var(--border-color)] bg-[var(--bg-canvas)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="text-sm font-bold text-[var(--text-primary)]">M.Sc. Data Science and Analytics</div>
+                  <div class="text-xs text-[var(--text-muted)]">Indira Gandhi National Open University (IGNOU)</div>
+                </div>
+                <span class="font-mono text-xs text-[var(--accent)]">Jan 2026 — Present</span>
+              </div>
+
+              <div class="p-4 rounded-xs border border-[var(--border-color)] bg-[var(--bg-canvas)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="text-sm font-bold text-[var(--text-primary)]">Credit-Linked Program, Data Science</div>
+                  <div class="text-xs text-[var(--text-muted)]">Indian Institute of Technology Guwahati</div>
+                </div>
+                <span class="font-mono text-xs font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-xs">9.3 / 10 GPA</span>
+              </div>
+
+              <div class="p-4 rounded-xs border border-[var(--border-color)] bg-[var(--bg-canvas)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="text-sm font-bold text-[var(--text-primary)]">B.Voc. Artificial Intelligence &amp; Data Science</div>
+                  <div class="text-xs text-[var(--text-muted)]">Thakur College of Engineering and Technology (TCET)</div>
+                  <div class="text-[11px] text-[var(--accent)] mt-0.5">★ Best Outgoing Performing Student • Teaching Assistant</div>
+                </div>
+                <span class="font-mono text-xs font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-xs">9.48 / 10 GPA</span>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-[var(--border-color)] flex flex-wrap gap-2 font-mono text-xs text-[var(--text-muted)]">
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">Machine Learning</span>
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">Neural Networks</span>
+              <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] border border-[var(--border-color)]">Data Analytics</span>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. FINAL CALL TO ACTION AT THE END OF THE FOLIO -->
+    <div class="max-w-4xl mx-auto mt-24 pt-12 border-t border-[var(--border-color)] text-center space-y-6">
+      <h3 class="text-3xl sm:text-4xl font-bold text-[var(--text-primary)] tracking-tight">
+        Ready to collaborate on Cambridge/IB education or technical innovation?
+      </h3>
+      <p class="font-mono text-xs text-[var(--text-muted)] max-w-lg mx-auto">
+        Reach out directly via email or the structured inquiry channel.
+      </p>
+      <div>
+        <a
+          href="/gather"
+          class="inline-flex items-center gap-2 px-8 py-4 rounded-xs bg-[var(--accent)] text-white hover:opacity-90 font-mono text-xs uppercase tracking-widest font-bold shadow-md transition-all"
+        >
+          <span>Proceed to G — Gather</span>
+          <span>→</span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</BaseLayout>

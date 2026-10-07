@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import { getCollection } from 'astro:content';
+
+const fieldworkItems = (await getCollection('forge'))
+  .sort((a, b) => (b.data.year || 0) - (a.data.year || 0));
+---
+
+<BaseLayout
+  title="F — Fieldwork // Mahesh Ravariya"
+  description="Field execution & rapid prototyping laboratory: Devfolio hackathons, MLH sprints, physical computing, and engineering experiments."
+>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-10">
+    <SectionHeader
+      letter="F"
+      section="Fieldwork & Hackathons"
+      title="Fieldwork, Hackathons & Rapid Prototyping"
+      subtitle="Hands-on field execution: Devfolio hackathons, maker bootcamps, rapid prototyping, and engineering sprints in the field."
+    />
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {fieldworkItems.map((item) => (
+        <article class="p-6 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:border-[var(--accent)]/50 transition-all flex flex-col justify-between shadow-xs">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs px-2 py-0.5 rounded-xs bg-[var(--bg-subtle)] text-[var(--accent)] border border-[var(--border-color)] font-semibold">
+                {item.data.kind}
+              </span>
+              <span class="font-mono text-[11px] text-[var(--text-muted)]">
+                {item.data.status}
+              </span>
+            </div>
+
+            <h3 class="text-lg font-bold text-[var(--text-primary)] tracking-tight">
+              <a href={`/fieldwork/${item.id}`} class="hover:text-[var(--accent)] transition-colors">
+                {item.data.title}
+              </a>
+            </h3>
+
+            <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+              {item.data.description}
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-[var(--border-color)] flex items-center justify-between mt-6">
+            {item.data.partner ? (
+              <span class="font-mono text-[10px] text-[var(--text-muted)]">
+                Partner: {item.data.partner}
+              </span>
+            ) : (
+              <span class="font-mono text-[10px] text-[var(--text-muted)]">Fieldwork</span>
+            )}
+
+            <a href={`/fieldwork/${item.id}`} class="font-mono text-xs text-[var(--accent)] font-semibold hover:underline">
+              Inspect →
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

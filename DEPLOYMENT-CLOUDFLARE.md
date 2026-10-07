@@ -92,3 +92,4 @@ Every time you want to publish a new blog post:
    git push
    ```
 4. Cloudflare Pages automatically detects the push and publishes your post live to `mravariya.pw` in seconds!
+
