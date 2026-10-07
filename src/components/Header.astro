@@ -1,20 +1,30 @@
 ---
+const pathname = Astro.url.pathname;
+
 const navItems = [
-  { letter: 'A', label: 'Analyse', href: '/#analyse', desc: 'Hero manifesto, 3D scene & benchmarks' },
-  { letter: 'Index', label: 'A–G Index', href: '/#index', desc: 'Alphabetical exhibition directory' },
-  { letter: 'E', label: 'Educate', href: '/#educate', desc: 'Cambridge experience & academics' },
-  { letter: 'C', label: 'Code', href: '/#code', desc: 'Computational tools & engineering labs' },
-  { letter: 'B', label: 'Blogs', href: '/#blogs', desc: 'Cambridge CS & policy essays' },
-  { letter: 'D', label: 'Design', href: '/#design', desc: 'Learning systems & makerspace blueprint' },
-  { letter: 'F', label: 'Fieldwork', href: '/#fieldwork', desc: 'Devfolio & MLH hackathon sprints' },
-  { letter: 'G', label: 'Gather', href: '/#gather', desc: 'Direct dialogue & contact' },
+  { label: 'Analyse', href: '/analyse' },
+  { label: 'Blogs', href: '/blogs' },
+  { label: 'Code', href: '/code' },
+  { label: 'Design', href: '/design' },
+  { label: 'Educate', href: '/educate' },
+  { label: 'Fieldwork', href: '/fieldwork' },
+  { label: 'Get in Touch', href: '/get-in-touch' },
 ];
+
+function isActive(href: string): boolean {
+  if (href === '/analyse' && (pathname === '/analyse' || pathname === '/about')) return true;
+  if (href === '/educate' && (pathname === '/educate' || pathname.startsWith('/education'))) return true;
+  if (href === '/fieldwork' && (pathname === '/fieldwork' || pathname === '/forge' || pathname === '/funish')) return true;
+  if (href === '/get-in-touch' && (pathname === '/get-in-touch' || pathname === '/gather' || pathname === '/contact')) return true;
+  if (pathname === href || (href !== '/' && pathname.startsWith(href))) return true;
+  return false;
+}
 ---
 
 <header class="sticky top-0 z-40 w-full border-b border-[var(--border-color)] bg-[var(--bg-canvas)]/90 backdrop-blur-md transition-colors">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 lg:gap-4">
-    <!-- Logo & Brand (Links to #analyse) -->
-    <a href="/#analyse" class="group flex items-center gap-2.5 text-inherit no-underline shrink-0" aria-label="Mahesh Ravariya Home">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+    <!-- Brand / Logo (Links to Home) -->
+    <a href="/" class="group flex items-center gap-2.5 text-inherit no-underline shrink-0" aria-label="Mahesh Ravariya Home">
       <span class="flex items-center justify-center w-8 h-8 rounded-xs bg-[var(--bg-card)] border border-[var(--border-color)] font-mono text-xs font-semibold text-[var(--accent)] transition-colors group-hover:border-[var(--accent)]">
         MR
       </span>
@@ -29,22 +39,24 @@ const navItems = [
       </div>
     </a>
 
-    <!-- Top Level Desktop Navigation (Smooth Scroll Anchor Headers) -->
-    <nav class="hidden xl:flex items-center gap-1" aria-label="Section Navigation">
-      {navItems.map((item) => (
-        <a
-          href={item.href}
-          data-nav-href={item.href}
-          class="nav-link relative group px-2 py-1.5 rounded-xs flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] transition-all font-nav tracking-tight"
-        >
-          <span class="font-mono text-[10px] px-1 py-0.5 rounded-xs font-bold bg-[var(--bg-subtle)] text-[var(--accent)] group-hover:bg-[var(--accent)] group-hover:text-white transition-colors">
-            {item.letter}
-          </span>
-          <span class="whitespace-nowrap font-medium">
+    <!-- Top Headers: Analyse, Blogs, Code, Design, Educate, Fieldwork, Get in Touch -->
+    <nav class="hidden lg:flex items-center gap-1" aria-label="Main Navigation">
+      {navItems.map((item) => {
+        const active = isActive(item.href);
+        return (
+          <a
+            href={item.href}
+            class={`px-3 py-1.5 rounded-xs text-xs font-nav font-medium transition-all ${
+              active
+                ? 'bg-[var(--bg-card)] text-[var(--accent)] border border-[var(--border-color)] shadow-xs font-semibold'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]'
+            }`}
+            aria-current={active ? 'page' : undefined}
+          >
             {item.label}
-          </span>
-        </a>
-      ))}
+          </a>
+        );
+      })}
     </nav>
 
     <!-- Controls: Palette Switcher + Theme Toggle + Mobile Menu -->
@@ -80,10 +92,10 @@ const navItems = [
         </svg>
       </button>
 
-      <!-- Mobile Menu Button (visible on < xl screens) -->
+      <!-- Mobile Menu Toggle Button -->
       <button
         id="mobile-menu-toggle"
-        class="xl:hidden p-2 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus:outline-none cursor-pointer"
+        class="lg:hidden p-2 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus:outline-none cursor-pointer"
         aria-expanded="false"
         aria-label="Toggle navigation menu"
       >
@@ -98,22 +110,23 @@ const navItems = [
   </div>
 
   <!-- Mobile Drawer -->
-  <div id="mobile-menu" class="hidden xl:hidden border-t border-[var(--border-color)] bg-[var(--bg-canvas)] px-4 pt-3 pb-6 max-h-[80vh] overflow-y-auto">
+  <div id="mobile-menu" class="hidden lg:hidden border-t border-[var(--border-color)] bg-[var(--bg-canvas)] px-4 pt-3 pb-6">
     <div class="space-y-1">
-      {navItems.map((item) => (
-        <a
-          href={item.href}
-          class="mobile-nav-link flex items-center justify-between px-3 py-2.5 rounded-xs text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)] transition-colors"
-        >
-          <div class="flex items-center gap-3">
-            <span class="font-mono text-xs px-1.5 py-0.5 rounded-xs font-bold bg-[var(--accent)] text-white">
-              {item.letter}
-            </span>
-            <span class="font-nav font-medium">{item.label}</span>
-          </div>
-          <span class="font-mono text-[10px] text-[var(--text-muted)] truncate max-w-[180px]">{item.desc}</span>
-        </a>
-      ))}
+      {navItems.map((item) => {
+        const active = isActive(item.href);
+        return (
+          <a
+            href={item.href}
+            class={`flex items-center justify-between px-3.5 py-2.5 rounded-xs text-sm font-nav transition-colors ${
+              active
+                ? 'bg-[var(--bg-card)] text-[var(--accent)] border border-[var(--border-color)] font-semibold'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            {item.label}
+          </a>
+        );
+      })}
     </div>
   </div>
 </header>
@@ -125,15 +138,6 @@ const navItems = [
   const menuIcon = document.getElementById('menu-icon');
   const closeIcon = document.getElementById('close-icon');
 
-  function closeMobileMenu() {
-    if (toggleBtn && mobileMenu && menuIcon && closeIcon) {
-      toggleBtn.setAttribute('aria-expanded', 'false');
-      mobileMenu.classList.add('hidden');
-      menuIcon.classList.remove('hidden');
-      closeIcon.classList.add('hidden');
-    }
-  }
-
   if (toggleBtn && mobileMenu && menuIcon && closeIcon) {
     toggleBtn.addEventListener('click', () => {
       const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
@@ -142,42 +146,7 @@ const navItems = [
       menuIcon.classList.toggle('hidden');
       closeIcon.classList.toggle('hidden');
     });
-
-    // Close mobile drawer when an anchor link is clicked
-    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
-      link.addEventListener('click', closeMobileMenu);
-    });
   }
-
-  // Active section indicator via IntersectionObserver
-  const sectionIds = ['analyse', 'index', 'educate', 'code', 'blogs', 'design', 'fieldwork', 'gather'];
-  const navLinks = document.querySelectorAll<HTMLAnchorElement>('.nav-link');
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const id = entry.target.id;
-          navLinks.forEach((link) => {
-            const href = link.getAttribute('data-nav-href');
-            if (href === `/#${id}` || href === `#${id}`) {
-              link.classList.add('bg-[var(--bg-card)]', 'text-[var(--text-primary)]', 'border', 'border-[var(--border-color)]', 'shadow-xs');
-              link.classList.remove('text-[var(--text-secondary)]');
-            } else {
-              link.classList.remove('bg-[var(--bg-card)]', 'text-[var(--text-primary)]', 'border', 'border-[var(--border-color)]', 'shadow-xs');
-              link.classList.add('text-[var(--text-secondary)]');
-            }
-          });
-        }
-      });
-    },
-    { rootMargin: '-20% 0px -60% 0px', threshold: 0.1 }
-  );
-
-  sectionIds.forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) observer.observe(el);
-  });
 
   // Theme Toggle Logic
   const themeToggle = document.getElementById('theme-toggle');

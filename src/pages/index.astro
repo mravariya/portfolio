@@ -14,14 +14,13 @@ const featuredDesign = (await getCollection('design')).slice(0, 2);
 const featuredForge = (await getCollection('forge')).slice(0, 2);
 
 const alphabetNav = [
-  { letter: 'A', name: 'Analyse', path: '#analyse', desc: 'Pedagogical identity, philosophy, and verified background.' },
-  { letter: 'Index', name: 'A–G Index', path: '#index', desc: 'Alphabetical exhibition directory across all dimensions.' },
-  { letter: 'E', name: 'Educate', path: '#educate', desc: 'Cambridge IGCSE to A Levels, Teacher PD, and learner outcomes.' },
-  { letter: 'C', name: 'Code', path: '#code', desc: 'Computational tools, algorithms, Python, and data automation.' },
-  { letter: 'B', name: 'Blogs', path: '#blogs', desc: 'Writing on Cambridge CS, AI in education, and technical policy.' },
-  { letter: 'D', name: 'Design', path: '#design', desc: 'Learning experience architecture, makerspaces, and visual systems.' },
-  { letter: 'F', name: 'Fieldwork', path: '#fieldwork', desc: 'Devfolio hackathons, creative coding, and experimental playground.' },
-  { letter: 'G', name: 'Gather', path: '#gather', desc: 'Direct dialogue for teaching leadership and tech collaboration.' },
+  { letter: 'A', name: 'Analyse', path: '/analyse', desc: 'Pedagogical identity, philosophy, and verified background.' },
+  { letter: 'B', name: 'Blogs', path: '/blogs', desc: 'Writing on Cambridge CS, AI in education, and technical policy.' },
+  { letter: 'C', name: 'Code', path: '/code', desc: 'Computational tools, algorithms, Python, and data automation.' },
+  { letter: 'D', name: 'Design', path: '/design', desc: 'Learning experience architecture, makerspaces, and visual systems.' },
+  { letter: 'E', name: 'Educate', path: '/educate', desc: 'Cambridge IGCSE to A Levels, Teacher PD, and learner outcomes.' },
+  { letter: 'F', name: 'Fieldwork', path: '/fieldwork', desc: 'Devfolio hackathons, creative coding, and experimental playground.' },
+  { letter: 'G', name: 'Get in Touch', path: '/get-in-touch', desc: 'Direct dialogue for teaching leadership and tech collaboration.' },
 ];
 ---
 
@@ -371,16 +370,10 @@ const alphabetNav = [
       </p>
       <div class="pt-2 flex flex-wrap justify-center gap-4">
         <a
-          href={`mailto:${resume.person.contact.email}`}
+          href="/get-in-touch"
           class="px-6 py-3 rounded-xs bg-[var(--accent)] hover:opacity-90 text-white font-semibold text-xs tracking-wider uppercase transition-all shadow-xs"
         >
-          Send an Email ({resume.person.contact.email})
-        </a>
-        <a
-          href={`tel:${resume.person.contact.phone}`}
-          class="px-6 py-3 rounded-xs border border-[var(--border-color)] hover:border-[var(--accent)] bg-[var(--bg-subtle)] text-[var(--text-primary)] font-mono text-xs transition-colors"
-        >
-          Call: {resume.person.contact.phone}
+          Send an Inquiry →
         </a>
       </div>
     </div>
