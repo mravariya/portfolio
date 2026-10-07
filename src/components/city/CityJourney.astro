@@ -1,0 +1,298 @@
+---
+import { CITIES } from '../../data/cities';
+import CityPanel from './CityPanel.astro';
+import AlphabetNav from './AlphabetNav.astro';
+import JourneyProgress from './JourneyProgress.astro';
+---
+
+<div id="city-journey-root" class="relative w-full bg-[#111111]">
+  <!-- Floating Heads-Up Display: Brand + Active City -->
+  <JourneyProgress cities={CITIES} />
+
+  <!-- Floating Alphabet Navigator: A to Z -->
+  <AlphabetNav cities={CITIES} />
+
+  <!-- Pinned Panels Container -->
+  <div id="journey-stage" class="relative w-full overflow-hidden">
+    {CITIES.map((city, index) => (
+      <div
+        id={`panel-${city.letter}`}
+        class={`city-panel-wrapper w-full h-screen ${
+          index === 0 ? 'relative z-10' : 'absolute top-0 left-0 w-full h-full z-10'
+        }`}
+        data-letter={city.letter}
+        data-city={city.city}
+        data-index={index}
+      >
+        <CityPanel city={city} index={index} total={CITIES.length} />
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const root = document.getElementById('city-journey-root');
+  const stage = document.getElementById('journey-stage');
+  const panels = gsap.utils.toArray<HTMLElement>('.city-panel-wrapper');
+  const navButtons = document.querySelectorAll<HTMLAnchorElement>('.alphabet-btn');
+  const hudCityName = document.getElementById('hud-city-name');
+  const hudLetterBadge = document.getElementById('hud-letter-badge');
+  const hudProgressCounter = document.getElementById('hud-progress-counter');
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function updateActiveUI(index: number) {
+    const currentPanel = panels[index];
+    if (!currentPanel) return;
+
+    const letter = currentPanel.getAttribute('data-letter') || 'A';
+    const city = currentPanel.getAttribute('data-city') || '';
+    const formattedIndex = (index + 1).toString().padStart(2, '0');
+    const totalCount = panels.length.toString().padStart(2, '0');
+
+    // Update HUD display
+    if (hudCityName) hudCityName.textContent = city;
+    if (hudLetterBadge) hudLetterBadge.textContent = letter;
+    if (hudProgressCounter) hudProgressCounter.textContent = `[${formattedIndex} / ${totalCount}]`;
+
+    // Update Alphabet Navigator
+    navButtons.forEach((btn, i) => {
+      const dot = btn.querySelector('.active-dot') as HTMLElement | null;
+      if (i === index) {
+        btn.classList.add('active', 'font-bold', 'text-[var(--accent)]', 'bg-[var(--accent)]/15', 'scale-110');
+        btn.classList.remove('text-[var(--text-secondary)]');
+        if (dot) dot.style.opacity = '1';
+        btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        btn.classList.remove('active', 'font-bold', 'text-[var(--accent)]', 'bg-[var(--accent)]/15', 'scale-110');
+        btn.classList.add('text-[var(--text-secondary)]');
+        if (dot) dot.style.opacity = '0';
+      }
+    });
+  }
+
+  if (stage && panels.length > 0) {
+    if (!prefersReducedMotion) {
+      // -------------------------------------------------------------
+      // GSAP Pinned Panels with Overscroll Architecture
+      // Reference: https://demos.gsap.com/demo/pinned-panels-with-overscroll/
+      // -------------------------------------------------------------
+
+      // Set initial stacking context for panels
+      panels.forEach((panel, i) => {
+        gsap.set(panel, {
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          zIndex: i + 1,
+        });
+
+        if (i > 0) {
+          // Panels start below the viewport
+          gsap.set(panel, { yPercent: 100 });
+        }
+      });
+
+      // Master scrubbing timeline
+      const totalTransitions = panels.length - 1;
+      const scrubTimeline = gsap.timeline({
+        paused: true,
+      });
+
+      panels.forEach((panel, i) => {
+        if (i === 0) return;
+
+        const prevPanel = panels[i - 1];
+        const prevPostcard = prevPanel.querySelector('.layer-postcard');
+        const prevTicket = prevPanel.querySelector('.layer-ticket');
+        const prevHugeLetter = prevPanel.querySelector('.layer-huge-letter');
+
+        const currentPostcard = panel.querySelector('.layer-postcard');
+        const currentTicket = panel.querySelector('.layer-ticket');
+        const currentHugeLetter = panel.querySelector('.layer-huge-letter');
+
+        // Segment label for direct navigation
+        scrubTimeline.addLabel(`panel-${i}`);
+
+        // Current panel slides in from bottom
+        scrubTimeline.to(
+          panel,
+          {
+            yPercent: 0,
+            ease: 'none',
+            duration: 1,
+          },
+          `transition-${i}`
+        );
+
+        // Previous panel overscroll: subtle scale down and layered parallax shift
+        scrubTimeline.to(
+          prevPanel,
+          {
+            scale: 0.94,
+            opacity: 0.75,
+            yPercent: -10,
+            ease: 'none',
+            duration: 1,
+          },
+          `transition-${i}`
+        );
+
+        if (prevPostcard) {
+          scrubTimeline.to(
+            prevPostcard,
+            {
+              y: -30,
+              rotate: '+=3',
+              ease: 'none',
+              duration: 1,
+            },
+            `transition-${i}`
+          );
+        }
+
+        if (prevTicket) {
+          scrubTimeline.to(
+            prevTicket,
+            {
+              y: -50,
+              rotate: '-=4',
+              ease: 'none',
+              duration: 1,
+            },
+            `transition-${i}`
+          );
+        }
+
+        if (prevHugeLetter) {
+          scrubTimeline.to(
+            prevHugeLetter,
+            {
+              y: -40,
+              scale: 0.9,
+              ease: 'none',
+              duration: 1,
+            },
+            `transition-${i}`
+          );
+        }
+
+        // Current panel elements settle in with gentle parallax
+        if (currentPostcard) {
+          scrubTimeline.from(
+            currentPostcard,
+            {
+              y: 40,
+              rotate: -6,
+              ease: 'none',
+              duration: 0.8,
+            },
+            `transition-${i}+=0.2`
+          );
+        }
+
+        if (currentTicket) {
+          scrubTimeline.from(
+            currentTicket,
+            {
+              y: 60,
+              rotate: 8,
+              ease: 'none',
+              duration: 0.8,
+            },
+            `transition-${i}+=0.2`
+          );
+        }
+
+        if (currentHugeLetter) {
+          scrubTimeline.from(
+            currentHugeLetter,
+            {
+              y: 50,
+              scale: 1.15,
+              ease: 'none',
+              duration: 0.9,
+            },
+            `transition-${i}+=0.1`
+          );
+        }
+      });
+
+      // Pin the stage for the entire multi-panel scroll duration
+      const scrollTrigger = ScrollTrigger.create({
+        trigger: stage,
+        start: 'top top',
+        end: () => `+=${totalTransitions * 120}%`,
+        pin: true,
+        scrub: 0.8,
+        anticipatePin: 1,
+        animation: scrubTimeline,
+        onUpdate: (self) => {
+          const progress = self.progress;
+          const currentIndex = Math.min(
+            panels.length - 1,
+            Math.round(progress * totalTransitions)
+          );
+          updateActiveUI(currentIndex);
+        },
+      });
+
+      // Alphabet Navigator click handling with smooth GSAP scroll
+      navButtons.forEach((btn, index) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          if (totalTransitions === 0) return;
+
+          const targetProgress = index / totalTransitions;
+          const scrollDistance = scrollTrigger.end - scrollTrigger.start;
+          const targetScroll = scrollTrigger.start + targetProgress * scrollDistance;
+
+          window.scrollTo({
+            top: targetScroll,
+            behavior: 'smooth',
+          });
+        });
+      });
+    } else {
+      // -------------------------------------------------------------
+      // Accessible Reduced Motion Fallback: Clean Natural Flow
+      // -------------------------------------------------------------
+      panels.forEach((panel) => {
+        panel.style.position = 'relative';
+        panel.style.height = 'auto';
+        panel.style.minHeight = '100vh';
+        panel.style.transform = 'none';
+      });
+
+      // IntersectionObserver for tracking active panel
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const target = entry.target as HTMLElement;
+              const index = parseInt(target.getAttribute('data-index') || '0', 10);
+              updateActiveUI(index);
+            }
+          });
+        },
+        { threshold: 0.5 }
+      );
+
+      panels.forEach((p) => observer.observe(p));
+    }
+  }
+</script>
+
+<style>
+  /* Ensure smooth rendering and hardware acceleration on panel layers */
+  .city-panel-wrapper {
+    will-change: transform, opacity;
+  }
+</style>

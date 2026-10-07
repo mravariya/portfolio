@@ -1,0 +1,144 @@
+---
+import type { CitySection } from '../../data/cities';
+import CityStamp from './CityStamp.astro';
+
+interface Props {
+  city: CitySection;
+  class?: string;
+}
+
+const { city, class: className = '' } = Astro.props;
+const postcard = city.postcard;
+const paperBg = city.palette.cardPaper || '#FAF5EB';
+const inkColor = city.palette.primary;
+const accent = city.palette.accent;
+---
+
+<div
+  class={`city-postcard relative select-none rounded-xs shadow-2xl transition-transform duration-700 ease-out transform hover:scale-[1.02] ${className}`}
+  style={`
+    background-color: ${paperBg};
+    color: ${inkColor};
+    box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.08);
+  `}
+>
+  <!-- Fine Aged Border & Paper Grain -->
+  <div class="relative p-5 sm:p-7 border border-current/20 m-1.5 sm:m-2">
+    <!-- Top Bar: Vintage Indian Postcard Heading -->
+    <div class="flex items-start justify-between border-b border-current/25 pb-3 mb-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-serif text-xs sm:text-sm font-bold tracking-widest uppercase">
+            POST CARD
+          </span>
+          <span class="text-[10px] font-mono text-current/60">
+            • डाक पत्र
+          </span>
+        </div>
+        <span class="block text-[9px] font-mono tracking-wider opacity-60 uppercase pt-0.5">
+          INDIAN POSTAL ARCHIVE • SERIES {city.editorial.indexNumber}
+        </span>
+      </div>
+
+      <!-- Postage Stamp Box (Top-Right) -->
+      <div class="relative">
+        <div
+          class="w-12 h-14 sm:w-14 sm:h-16 border-2 border-dashed border-current/40 bg-current/5 flex flex-col items-center justify-between p-1 text-center shadow-xs"
+        >
+          <span class="font-mono text-[7px] tracking-wider opacity-60 font-semibold">INDIA</span>
+          <div class="font-serif text-xs sm:text-sm font-bold" style={`color: ${accent};`}>
+            {postcard.postageValue}
+          </div>
+          <span class="font-mono text-[7px] tracking-widest opacity-60">POSTAGE</span>
+        </div>
+
+        <!-- Overlapping Cancellation Mark -->
+        <div class="absolute -top-3 -right-4 pointer-events-none scale-75 origin-top-right">
+          <CityStamp city={city} />
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Area: Split into Postcard Image Placeholder & Message -->
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-6 items-center">
+      <!-- Left (or Top on mobile): City Image Placeholder -->
+      <div class="sm:col-span-6 bg-current/5 border border-current/20 p-4 sm:p-5 flex flex-col justify-between min-h-[160px] sm:min-h-[190px] relative overflow-hidden">
+        <!-- Subtle Corner Registration Marks -->
+        <span class="absolute top-1 left-1 font-mono text-[8px] opacity-40">+</span>
+        <span class="absolute top-1 right-1 font-mono text-[8px] opacity-40">+</span>
+        <span class="absolute bottom-1 left-1 font-mono text-[8px] opacity-40">+</span>
+        <span class="absolute bottom-1 right-1 font-mono text-[8px] opacity-40">+</span>
+
+        <!-- City Monogram Motif / Abstract Print Lines -->
+        <div class="space-y-1">
+          <span class="font-mono text-[9px] tracking-widest uppercase opacity-60 block">
+            {postcard.title}
+          </span>
+          <h4 class="font-serif text-lg sm:text-xl font-bold tracking-tight" style={`color: ${accent};`}>
+            {city.city}
+          </h4>
+        </div>
+
+        <!-- Center Image Graphic Placeholder -->
+        <div class="py-4 my-auto text-center border-y border-dashed border-current/15">
+          <div class="font-serif italic text-xs sm:text-sm font-medium tracking-wide opacity-80">
+            {postcard.caption}
+          </div>
+          <div class="font-mono text-[8px] tracking-widest opacity-50 mt-1">
+            ARCHIVE PHOTOGRAM • {city.coordinates}
+          </div>
+        </div>
+
+        <!-- Bottom Location Label -->
+        <div class="flex items-center justify-between text-[9px] font-mono opacity-70 pt-1">
+          <span>{postcard.subtitle}</span>
+          <span class="font-bold">{city.letter} / {city.editorial.indexNumber}</span>
+        </div>
+      </div>
+
+      <!-- Right (or Bottom on mobile): Postcard Message & Address Field -->
+      <div class="sm:col-span-6 flex flex-col justify-between space-y-3.5 sm:border-l sm:border-current/20 sm:pl-5">
+        <!-- Handwritten / Letterpress Note -->
+        <div class="space-y-1.5">
+          <span class="font-mono text-[8px] tracking-widest opacity-50 uppercase">DISPATCH NOTE</span>
+          <p class="font-serif text-xs sm:text-sm leading-relaxed opacity-85 italic">
+            "{postcard.note}"
+          </p>
+        </div>
+
+        <!-- Address Lines Section -->
+        <div class="space-y-2 pt-2 border-t border-current/15">
+          <div class="space-y-2">
+            <div class="h-4 border-b border-current/20 flex items-center justify-between text-[9px] font-mono opacity-60">
+              <span>TO: ARCHIVE COLLECTOR</span>
+            </div>
+            <div class="h-4 border-b border-current/20 flex items-center text-[9px] font-mono opacity-60">
+              <span>JOURNEY ROUTE: LETTER {city.letter}</span>
+            </div>
+            <div class="h-4 border-b border-current/20 flex items-center justify-between text-[9px] font-mono opacity-60">
+              <span>{postcard.location}</span>
+            </div>
+          </div>
+
+          <!-- Official Indian PIN Code Boxes -->
+          <div class="pt-2 flex items-center justify-between">
+            <span class="font-mono text-[8px] tracking-wider opacity-60 font-semibold">PIN CODE</span>
+            <div class="flex gap-1 font-mono text-xs font-bold">
+              {city.pinCode.replace(/\s/g, '').split('').map((char) => (
+                <span class="w-4 h-5 border border-current/40 flex items-center justify-center bg-current/5">
+                  {char}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Postcard Bottom Caption -->
+    <div class="mt-4 pt-2.5 border-t border-current/15 flex flex-wrap items-center justify-between text-[8px] sm:text-[9px] font-mono opacity-60">
+      <span>{city.city} CENTRAL DISPATCH • {postcard.postmarkDate}</span>
+      <span>EST. HERITAGE REPRINT • ARCHIVE SERIES</span>
+    </div>
+  </div>
+</div>

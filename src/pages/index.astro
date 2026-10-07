@@ -1,11 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CityJourney from '../components/city/CityJourney.astro';
 ---
 
 <BaseLayout
-  title="Mahesh Ravariya — Educator × Technologist × Designer × Builder"
-  description="Personal portfolio of Mahesh Ravariya: Cambridge Computer Science Educator, Technologist, Design Thinker, and Public Policy Scholar."
+  title="An Indian Journey Told Through Cities — Mahesh Ravariya"
+  description="An editorial, cinematic personal portfolio website and digital archive exploring an Indian journey told through cities: Ahmedabad, Bombay, Calcutta, and beyond."
+  hideHeader={true}
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 min-h-[60vh]">
-  </div>
+  <CityJourney />
 </BaseLayout>
