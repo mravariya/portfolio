@@ -14,13 +14,14 @@ const featuredDesign = (await getCollection('design')).slice(0, 2);
 const featuredForge = (await getCollection('forge')).slice(0, 2);
 
 const alphabetNav = [
-  { letter: 'A', name: 'Analyse', path: '#analyse', subpath: '/analyse', desc: 'Pedagogical identity, philosophy, and verified background.' },
-  { letter: 'B', name: 'Blogs', path: '#blogs', subpath: '/blogs', desc: 'Writing on Cambridge CS, AI in education, and technical policy.' },
-  { letter: 'C', name: 'Code', path: '#code', subpath: '/code', desc: 'Computational tools, algorithms, Python, and data automation.' },
-  { letter: 'D', name: 'Design', path: '#design', subpath: '/design', desc: 'Learning experience architecture, makerspaces, and visual systems.' },
-  { letter: 'E', name: 'Educate', path: '#educate', subpath: '/educate', desc: 'Cambridge IGCSE to A Levels, Teacher PD, and learner outcomes.' },
-  { letter: 'F', name: 'Fieldwork', path: '#fieldwork', subpath: '/fieldwork', desc: 'Devfolio hackathons, creative coding, and experimental playground.' },
-  { letter: 'G', name: 'Gather', path: '#gather', subpath: '/gather', desc: 'Direct dialogue for teaching leadership and tech collaboration.' },
+  { letter: 'A', name: 'Analyse', path: '#analyse', desc: 'Pedagogical identity, philosophy, and verified background.' },
+  { letter: 'Index', name: 'A–G Index', path: '#index', desc: 'Alphabetical exhibition directory across all dimensions.' },
+  { letter: 'E', name: 'Educate', path: '#educate', desc: 'Cambridge IGCSE to A Levels, Teacher PD, and learner outcomes.' },
+  { letter: 'C', name: 'Code', path: '#code', desc: 'Computational tools, algorithms, Python, and data automation.' },
+  { letter: 'B', name: 'Blogs', path: '#blogs', desc: 'Writing on Cambridge CS, AI in education, and technical policy.' },
+  { letter: 'D', name: 'Design', path: '#design', desc: 'Learning experience architecture, makerspaces, and visual systems.' },
+  { letter: 'F', name: 'Fieldwork', path: '#fieldwork', desc: 'Devfolio hackathons, creative coding, and experimental playground.' },
+  { letter: 'G', name: 'Gather', path: '#gather', desc: 'Direct dialogue for teaching leadership and tech collaboration.' },
 ];
 ---
 
@@ -28,8 +29,8 @@ const alphabetNav = [
   title="Mahesh Ravariya — Educator × Technologist × Designer × Builder"
   description="Personal portfolio of Mahesh Ravariya: Cambridge Computer Science Educator, Technologist, Design Thinker, and Public Policy Scholar."
 >
-  <!-- HERO SECTION (A — ANALYSE) -->
-  <section id="analyse" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-12">
+  <!-- 1. A — ANALYSE: HERO MANIFESTO, 3D SCENE & BENCHMARKS -->
+  <section id="analyse" class="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-12">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
       <!-- Hero Narrative (Col 1-5) -->
       <div class="lg:col-span-5 space-y-6">
@@ -58,7 +59,7 @@ const alphabetNav = [
             href="#index"
             class="px-5 py-2.5 rounded-xs bg-[var(--accent)] hover:opacity-90 text-white font-semibold text-xs tracking-wide uppercase transition-all shadow-xs"
           >
-            Explore Portfolio (A–G)
+            Explore Exhibition (A–G)
           </a>
           <a
             href="#gather"
@@ -107,16 +108,16 @@ const alphabetNav = [
     </div>
   </section>
 
-  <!-- ALPHABETICAL ARCHITECTURE INDEX (A–G) -->
-  <section id="index" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+  <!-- 2. A–G EXHIBITION INDEX (#index) -->
+  <section id="index" class="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
     <SectionHeader
       letter="INDEX"
       section="Information Architecture"
-      title="Alphabetical Exhibition (A–G)"
+      title="A–G Exhibition Index"
       subtitle="The website is organized as an intentional alphabetical index, systematically cataloguing identity, writing, engineering, pedagogical design, hackathons, and contact."
     />
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {alphabetNav.map((item) => (
         <a
           href={item.path}
@@ -124,7 +125,7 @@ const alphabetNav = [
         >
           <div>
             <div class="flex items-center justify-between mb-3">
-              <span class="font-mono text-sm font-bold w-7 h-7 rounded-xs flex items-center justify-center bg-[var(--bg-subtle)] text-[var(--accent)] group-hover:bg-[var(--accent)] group-hover:text-white transition-colors">
+              <span class="font-mono text-xs font-bold px-2 py-1 rounded-xs flex items-center justify-center bg-[var(--bg-subtle)] text-[var(--accent)] group-hover:bg-[var(--accent)] group-hover:text-white transition-colors">
                 {item.letter}
               </span>
               <span class="font-mono text-xs text-[var(--text-muted)] group-hover:text-[var(--accent)] transition-colors">
@@ -143,8 +144,8 @@ const alphabetNav = [
     </div>
   </section>
 
-  <!-- E — EDUCATE // PROFESSIONAL TIMELINE -->
-  <section id="educate" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-[var(--border-color)]">
+  <!-- 3. E — EDUCATE: CAMBRIDGE EXPERIENCE & ACADEMICS (#educate) -->
+  <section id="educate" class="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-[var(--border-color)]">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
       <div class="lg:col-span-4">
         <SectionHeader
@@ -163,26 +164,26 @@ const alphabetNav = [
         <ExperienceTimeline items={resume.experience} />
       </div>
     </div>
-  </section>
 
-  <!-- ACADEMIC & QUALIFICATIONS -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-[var(--border-color)]">
-    <SectionHeader
-      letter="A"
-      section="Academics & Certifications"
-      title="Academic Rigour & Continuing Education"
-      subtitle="Combining advanced study in Data Science, Artificial Intelligence, and Technical Public Policy with formal Cambridge International teaching diplomas."
-    />
+    <!-- Academic Rigour & Certifications -->
+    <div class="mt-16 pt-12 border-t border-[var(--border-color)]">
+      <SectionHeader
+        letter="E.02"
+        section="Academics & Certifications"
+        title="Academic Rigour & Continuing Education"
+        subtitle="Combining advanced study in Data Science, Artificial Intelligence, and Technical Public Policy with formal Cambridge International teaching diplomas."
+      />
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {resume.education.map((edu) => (
-        <EducationCard item={edu} />
-      ))}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {resume.education.map((edu) => (
+          <EducationCard item={edu} />
+        ))}
+      </div>
     </div>
   </section>
 
-  <!-- C — SELECTED PROJECTS / CODE -->
-  <section id="code" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-[var(--border-color)]">
+  <!-- 4. C — CODE: ENGINEERING TOOLS & COMPUTATIONAL LABS (#code) -->
+  <section id="code" class="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-[var(--border-color)]">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
       <div>
         <div class="flex items-center gap-2 mb-1">
@@ -191,9 +192,9 @@ const alphabetNav = [
         </div>
         <h2 class="text-3xl font-semibold tracking-tight text-[var(--text-primary)] font-display">Engineering & Computational Tools</h2>
       </div>
-      <a href="/code" class="font-mono text-xs text-[var(--accent)] hover:underline shrink-0">
-        View All Projects (C — Code) →
-      </a>
+      <span class="font-mono text-xs text-[var(--text-muted)] shrink-0">
+        Verified Open Source & Curriculum Systems
+      </span>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -203,15 +204,15 @@ const alphabetNav = [
           description={project.data.description}
           category={project.data.category}
           technologies={project.data.technologies}
-          href={`/code/${project.id}`}
+          githubUrl={project.data.githubUrl}
           year={project.data.year}
         />
       ))}
     </div>
   </section>
 
-  <!-- B — LATEST ARTICLES / WRITING -->
-  <section id="blogs" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-[var(--border-color)]">
+  <!-- 5. B — BLOGS: CAMBRIDGE CS & POLICY ESSAYS (#blogs) -->
+  <section id="blogs" class="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-[var(--border-color)]">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
       <div>
         <div class="flex items-center gap-2 mb-1">
@@ -220,9 +221,9 @@ const alphabetNav = [
         </div>
         <h2 class="text-3xl font-semibold tracking-tight text-[var(--text-primary)] font-display">Thought Leadership & Policy</h2>
       </div>
-      <a href="/blogs" class="font-mono text-xs text-[var(--accent)] hover:underline shrink-0">
-        Launch Scrubbed Bento Gallery (B — Blogs) →
-      </a>
+      <span class="font-mono text-xs text-[var(--text-muted)] shrink-0">
+        Published Essays on CS & Pedagogy
+      </span>
     </div>
 
     <!-- Asymmetrical Bento Showcase on Homepage -->
@@ -236,10 +237,8 @@ const alphabetNav = [
               </span>
               <span class="font-mono text-xs text-[var(--text-muted)]">{latestPosts[0].data.category}</span>
             </div>
-            <h3 class="text-2xl font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-snug font-display">
-              <a href={`/blogs/${latestPosts[0].id}`}>
-                {latestPosts[0].data.title}
-              </a>
+            <h3 class="text-2xl font-bold text-[var(--text-primary)] transition-colors leading-snug font-display">
+              {latestPosts[0].data.title}
             </h3>
             <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
               {latestPosts[0].data.description}
@@ -247,7 +246,7 @@ const alphabetNav = [
           </div>
           <div class="pt-4 border-t border-[var(--border-color)]/60 flex items-center justify-between mt-4">
             <span class="font-mono text-xs text-[var(--text-muted)]">Cambridge International CS</span>
-            <a href={`/blogs/${latestPosts[0].id}`} class="font-mono text-xs text-[var(--accent)] hover:underline">Read Essay →</a>
+            <span class="font-mono text-xs text-[var(--accent)] font-semibold">Featured Essay</span>
           </div>
         </div>
       )}
@@ -261,10 +260,8 @@ const alphabetNav = [
               </span>
               <span class="font-mono text-xs text-[var(--text-muted)]">{latestPosts[1].data.category}</span>
             </div>
-            <h3 class="text-xl font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-snug font-display">
-              <a href={`/blogs/${latestPosts[1].id}`}>
-                {latestPosts[1].data.title}
-              </a>
+            <h3 class="text-xl font-semibold text-[var(--text-primary)] transition-colors leading-snug font-display">
+              {latestPosts[1].data.title}
             </h3>
             <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
               {latestPosts[1].data.description}
@@ -272,15 +269,15 @@ const alphabetNav = [
           </div>
           <div class="pt-4 border-t border-[var(--border-color)]/60 flex items-center justify-between mt-4">
             <span class="font-mono text-xs text-[var(--text-muted)]">Pedagogical Frameworks</span>
-            <a href={`/blogs/${latestPosts[1].id}`} class="font-mono text-xs text-[var(--accent)] hover:underline">Read Essay →</a>
+            <span class="font-mono text-xs text-[var(--accent)] font-semibold">Featured Essay</span>
           </div>
         </div>
       )}
     </div>
   </section>
 
-  <!-- D — DESIGN & LEARNING ARCHITECTURE -->
-  <section id="design" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-[var(--border-color)]">
+  <!-- 6. D — DESIGN: LEARNING SYSTEMS & MAKERSPACE BLUEPRINTS (#design) -->
+  <section id="design" class="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-[var(--border-color)]">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
       <div>
         <div class="flex items-center gap-2 mb-1">
@@ -289,9 +286,9 @@ const alphabetNav = [
         </div>
         <h2 class="text-3xl font-semibold tracking-tight text-[var(--text-primary)] font-display">Learning Systems & Space Architecture</h2>
       </div>
-      <a href="/design" class="font-mono text-xs text-[var(--accent)] hover:underline shrink-0">
-        View All Design Systems (D — Design) →
-      </a>
+      <span class="font-mono text-xs text-[var(--text-muted)] shrink-0">
+        Physical & Curricular Environments
+      </span>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -303,9 +300,7 @@ const alphabetNav = [
               {item.data.year && <span class="font-mono text-xs text-[var(--text-muted)]">{item.data.year}</span>}
             </div>
             <h3 class="text-xl font-bold text-[var(--text-primary)] font-display">
-              <a href={`/design/${item.id}`} class="hover:text-[var(--accent)] transition-colors">
-                {item.data.title}
-              </a>
+              {item.data.title}
             </h3>
             <p class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
               {item.data.description}
@@ -323,8 +318,8 @@ const alphabetNav = [
     </div>
   </section>
 
-  <!-- F — FIELDWORK & HACKATHONS -->
-  <section id="fieldwork" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-[var(--border-color)]">
+  <!-- 7. F — FIELDWORK: HACKATHONS & MAKER SPRINTS (#fieldwork) -->
+  <section id="fieldwork" class="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-[var(--border-color)]">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
       <div>
         <div class="flex items-center gap-2 mb-1">
@@ -333,9 +328,9 @@ const alphabetNav = [
         </div>
         <h2 class="text-3xl font-semibold tracking-tight text-[var(--text-primary)] font-display">Hackathons & Maker Sprints</h2>
       </div>
-      <a href="/fieldwork" class="font-mono text-xs text-[var(--accent)] hover:underline shrink-0">
-        View All Fieldwork (F — Fieldwork) →
-      </a>
+      <span class="font-mono text-xs text-[var(--text-muted)] shrink-0">
+        Devfolio & Major League Hacking (MLH)
+      </span>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -347,9 +342,7 @@ const alphabetNav = [
               {item.data.partner && <span class="font-mono text-xs text-[var(--text-muted)]">{item.data.partner}</span>}
             </div>
             <h3 class="text-xl font-bold text-[var(--text-primary)] font-display">
-              <a href={`/fieldwork/${item.id}`} class="hover:text-[var(--accent)] transition-colors">
-                {item.data.title}
-              </a>
+              {item.data.title}
             </h3>
             <p class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
               {item.data.description}
@@ -357,15 +350,15 @@ const alphabetNav = [
           </div>
           <div class="mt-4 pt-4 border-t border-[var(--border-color)] flex items-center justify-between">
             <span class="font-mono text-xs text-[var(--text-muted)]">Status: {item.data.status}</span>
-            <a href={`/fieldwork/${item.id}`} class="font-mono text-xs text-[var(--accent)] hover:underline">Explore Sprint →</a>
+            <span class="font-mono text-xs text-[var(--accent)]">Applied Sprints</span>
           </div>
         </div>
       ))}
     </div>
   </section>
 
-  <!-- G — GATHER // COLLABORATION CTA -->
-  <section id="gather" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+  <!-- 8. G — GATHER: DIRECT DIALOGUE & CONTACT (#gather) -->
+  <section id="gather" class="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
     <div class="p-8 sm:p-12 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-center max-w-3xl mx-auto space-y-6">
       <div class="inline-flex items-center gap-2 font-mono text-xs text-[var(--accent)] uppercase tracking-widest">
         <span>G // Gather & Direct Connect</span>
@@ -384,10 +377,10 @@ const alphabetNav = [
           Send an Email ({resume.person.contact.email})
         </a>
         <a
-          href="/gather"
+          href={`tel:${resume.person.contact.phone}`}
           class="px-6 py-3 rounded-xs border border-[var(--border-color)] hover:border-[var(--accent)] bg-[var(--bg-subtle)] text-[var(--text-primary)] font-mono text-xs transition-colors"
         >
-          Full Inquiry Form →
+          Call: {resume.person.contact.phone}
         </a>
       </div>
     </div>

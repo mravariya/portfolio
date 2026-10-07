@@ -1,64 +1,10 @@
 ---
-import { getCollection, render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
-  const designs = await getCollection('design');
-  return designs.map(item => ({
-    params: { id: item.id },
-    props: { item },
-  }));
+  const items = await getCollection('design');
+  return items.map((item) => ({ params: { id: item.id } }));
 }
 
-const { item } = Astro.props;
-const { Content } = await render(item);
+return Astro.redirect('/#design');
 ---
-
-<BaseLayout
-  title={`${item.data.title} // Design // Mahesh Ravariya`}
-  description={item.data.description}
->
-  <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-    <div class="mb-8">
-      <a
-        href="/design"
-        class="inline-flex items-center gap-2 font-mono text-xs text-[#9da7be] hover:text-[#e5a93c] transition-colors"
-      >
-        <span>←</span>
-        <span>Back to D — Design</span>
-      </a>
-    </div>
-
-    <header class="space-y-4 pb-8 mb-10 border-b border-[#262c3b]">
-      <div class="flex items-center gap-3">
-        <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded-xs bg-[#e5a93c]/20 text-[#e5a93c] border border-[#e5a93c]/30">
-          {item.data.category}
-        </span>
-        {item.data.year && (
-          <span class="font-mono text-xs text-[#64708a]">{item.data.year}</span>
-        )}
-      </div>
-
-      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
-        {item.data.title}
-      </h1>
-
-      <p class="text-lg text-[#9da7be] font-light leading-relaxed">
-        {item.data.description}
-      </p>
-
-      <div class="flex flex-wrap gap-2 pt-2">
-        {item.data.tools.map(tool => (
-          <span class="font-mono text-xs text-[#9da7be] bg-[#12151c] px-2.5 py-1 rounded-xs border border-[#212634]">
-            {tool}
-          </span>
-        ))}
-      </div>
-    </header>
-
-    <div class="prose prose-invert max-w-none space-y-6 text-[#d0d7e5] leading-relaxed text-base">
-      <Content />
-    </div>
-  </article>
-</BaseLayout>
-

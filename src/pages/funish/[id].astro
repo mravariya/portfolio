@@ -1,82 +1,10 @@
 ---
-import { getCollection, render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
-  const funishItems = await getCollection('forge');
-  return funishItems.map(item => ({
-    params: { id: item.id },
-    props: { item },
-  }));
+  const items = await getCollection('forge');
+  return items.map((item) => ({ params: { id: item.id } }));
 }
 
-const { item } = Astro.props;
-const { Content } = await render(item);
+return Astro.redirect('/#fieldwork');
 ---
-
-<BaseLayout
-  title={`${item.data.title} // Funish // Mahesh Ravariya`}
-  description={item.data.description}
->
-  <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-    <div class="mb-8">
-      <a
-        href="/funish"
-        class="inline-flex items-center gap-2 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors"
-      >
-        <span>←</span>
-        <span>Back to F — Funish</span>
-      </a>
-    </div>
-
-    <header class="space-y-4 pb-8 mb-10 border-b border-[var(--border-color)]">
-      <div class="flex items-center gap-3">
-        <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded-xs bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30">
-          {item.data.kind}
-        </span>
-        <span class="font-mono text-xs text-[var(--text-muted)]">
-          Status: {item.data.status}
-        </span>
-        {item.data.year && (
-          <span class="font-mono text-xs text-[var(--text-muted)]">
-            • {item.data.year}
-          </span>
-        )}
-      </div>
-
-      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
-        {item.data.title}
-      </h1>
-
-      <p class="text-lg text-[var(--text-secondary)] font-light leading-relaxed">
-        {item.data.description}
-      </p>
-
-      {item.data.partner && (
-        <div class="pt-2 text-xs font-mono text-[var(--accent)]">
-          Collaborators & Ecosystem Partners: {item.data.partner}
-        </div>
-      )}
-    </header>
-
-    <div class="prose max-w-none space-y-6 text-[var(--text-secondary)] leading-relaxed text-base">
-      <Content />
-    </div>
-
-    <footer class="mt-16 pt-8 border-t border-[var(--border-color)] flex items-center justify-between">
-      <a
-        href="/funish"
-        class="font-mono text-xs text-[var(--accent)] hover:underline"
-      >
-        ← Explore more in Funish
-      </a>
-      <a
-        href="/gather"
-        class="px-4 py-2 rounded-xs bg-[var(--accent)] text-white text-xs font-mono font-bold hover:opacity-90 transition-opacity"
-      >
-        Collaborate on Ideas →
-      </a>
-    </footer>
-  </article>
-</BaseLayout>
-

@@ -1,56 +1,10 @@
 ---
-import { getCollection, render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
-  const articles = await getCollection('education');
-  return articles.map(article => ({
-    params: { id: article.id },
-    props: { article },
-  }));
+  const items = await getCollection('education');
+  return items.map((item) => ({ params: { id: item.id } }));
 }
 
-const { article } = Astro.props;
-const { Content } = await render(article);
+return Astro.redirect('/#educate');
 ---
-
-<BaseLayout
-  title={`${article.data.title} // Education // Mahesh Ravariya`}
-  description={article.data.description}
->
-  <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-    <div class="mb-8">
-      <a
-        href="/education"
-        class="inline-flex items-center gap-2 font-mono text-xs text-[#9da7be] hover:text-[#e5a93c] transition-colors"
-      >
-        <span>←</span>
-        <span>Back to E — Education</span>
-      </a>
-    </div>
-
-    <header class="space-y-4 pb-8 mb-10 border-b border-[#262c3b]">
-      <div class="flex items-center gap-3">
-        <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded-xs bg-[#e5a93c]/20 text-[#e5a93c] border border-[#e5a93c]/30">
-          {article.data.curriculum}
-        </span>
-        <span class="font-mono text-xs text-[#64708a]">
-          Focus: {article.data.focusArea}
-        </span>
-      </div>
-
-      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
-        {article.data.title}
-      </h1>
-
-      <p class="text-lg text-[#9da7be] font-light leading-relaxed">
-        {article.data.description}
-      </p>
-    </header>
-
-    <div class="prose prose-invert max-w-none space-y-6 text-[#d0d7e5] leading-relaxed text-base">
-      <Content />
-    </div>
-  </article>
-</BaseLayout>
-
