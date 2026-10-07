@@ -8,14 +8,17 @@ import AlphabetNav from './AlphabetNav.astro';
   <!-- Floating Alphabet Navigator: A to Z -->
   <AlphabetNav cities={CITIES} />
 
-  <!-- Pinned Panels Stage Container -->
-  <div id="journey-stage" class="relative w-full h-[calc(100vh-4rem)] min-h-[580px] overflow-hidden">
+  <!-- Full Display City Stage Container -->
+  <div id="journey-stage" class="relative w-full h-[calc(100vh-4rem)] min-h-[580px] overflow-hidden select-none">
     {CITIES.map((city, index) => (
       <div
-        id={`panel-${city.letter}`}
-        class={`city-panel-wrapper w-full h-full ${
-          index === 0 ? 'relative z-10' : 'absolute top-0 left-0 w-full h-full z-10'
+        id={`panel-wrapper-${city.letter}`}
+        class={`city-panel-wrapper w-full h-full absolute inset-0 transition-opacity duration-300 ${
+          index === 0
+            ? 'z-20 opacity-100 visible'
+            : 'z-10 opacity-0 invisible pointer-events-none'
         }`}
+        style={index === 0 ? '' : 'transform: translateY(100%);'}
         data-letter={city.letter}
         data-city={city.city}
         data-index={index}
@@ -24,21 +27,68 @@ import AlphabetNav from './AlphabetNav.astro';
       </div>
     ))}
   </div>
+
+  <!-- Floating Jump Navigator (Hero & Footer) -->
+  <div
+    id="stage-jump-controls"
+    class="fixed right-3 sm:right-6 bottom-5 sm:bottom-6 z-50 flex flex-col items-center gap-2 select-none pointer-events-auto"
+    aria-label="Section Navigation"
+  >
+    <!-- Go to HERO Button (Top Arrow: ↑) -->
+    <button
+      id="btn-goto-hero"
+      type="button"
+      class="jump-btn group relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)]/90 hover:bg-[var(--accent)] hover:text-white hover:border-[var(--accent)] text-[var(--text-primary)] backdrop-blur-md shadow-md transition-all duration-300 cursor-pointer opacity-0 pointer-events-none scale-75 -translate-y-2"
+      aria-label="Go to Hero (Ahmedabad • A)"
+      title="Go to Hero (A — Ahmedabad)"
+    >
+      <svg class="w-4 h-4 transition-transform group-hover:-translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+      </svg>
+      <!-- Tooltip -->
+      <span class="absolute right-full mr-2.5 px-2 py-0.5 rounded-xs font-mono text-[10px] font-bold uppercase tracking-wider bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-color)] shadow-md opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap">
+        HERO (A)
+      </span>
+    </button>
+
+    <!-- Go to FOOTER Button (Bottom Arrow: ↓) -->
+    <button
+      id="btn-goto-footer"
+      type="button"
+      class="jump-btn group relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)]/90 hover:bg-[var(--accent)] hover:text-white hover:border-[var(--accent)] text-[var(--text-primary)] backdrop-blur-md shadow-md transition-all duration-300 cursor-pointer opacity-100 pointer-events-auto scale-100 translate-y-0"
+      aria-label="Go to Footer"
+      title="Go to Footer"
+    >
+      <svg class="w-4 h-4 transition-transform group-hover:translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+      </svg>
+      <!-- Tooltip -->
+      <span class="absolute right-full mr-2.5 px-2 py-0.5 rounded-xs font-mono text-[10px] font-bold uppercase tracking-wider bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-color)] shadow-md opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap">
+        FOOTER
+      </span>
+    </button>
+  </div>
 </div>
 
 <script>
   import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { Observer } from 'gsap/Observer';
 
-  gsap.registerPlugin(ScrollTrigger);
+  gsap.registerPlugin(Observer);
 
   const stage = document.getElementById('journey-stage');
   const panels = gsap.utils.toArray<HTMLElement>('.city-panel-wrapper');
   const navButtons = document.querySelectorAll<HTMLAnchorElement>('.alphabet-btn');
+  const btnHero = document.getElementById('btn-goto-hero');
+  const btnFooter = document.getElementById('btn-goto-footer');
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  let currentIndex = 0;
+  let isAnimating = false;
+  let isAtFooter = false;
   let activeCityIndex = -1;
+  let observer: Observer | null = null;
 
   // Dynamically update the entire page color theme based on active city
   // BOMBAY (Index 1) -> Mumbai Kali-Pili Taxi (Dark Black & Electric Yellow)
@@ -68,11 +118,8 @@ import AlphabetNav from './AlphabetNav.astro';
     }
   }
 
+  // Update Alphabet Navigator active state & scroll active button into view
   function updateActiveUI(index: number) {
-    const currentPanel = panels[index];
-    if (!currentPanel) return;
-
-    // Update Alphabet Navigator active state
     navButtons.forEach((btn, i) => {
       const dot = btn.querySelector('.active-dot') as HTMLElement | null;
       if (i === index) {
@@ -88,256 +135,421 @@ import AlphabetNav from './AlphabetNav.astro';
     });
   }
 
-  if (stage && panels.length > 0) {
-    if (!prefersReducedMotion) {
-      // -------------------------------------------------------------
-      // GSAP Pinned Panels with Overscroll Architecture
-      // Reference: https://demos.gsap.com/demo/pinned-panels-with-overscroll/
-      // -------------------------------------------------------------
+  // Update floating Jump Arrow Buttons visibility:
+  // - On HERO: Up arrow is hidden, Down arrow is visible
+  // - In between (Panels B through Z): Both Up and Down arrows are visible
+  // - On FOOTER: Down arrow is hidden, Up arrow is visible
+  function updateArrowButtons() {
+    if (!btnHero || !btnFooter) return;
 
-      // Set initial stacking context for panels
-      panels.forEach((panel, i) => {
-        gsap.set(panel, {
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          zIndex: i + 1,
+    if (isAtFooter) {
+      // ON FOOTER: Down arrow goes away, Up arrow is visible
+      btnHero.classList.remove('opacity-0', 'pointer-events-none', 'scale-75', '-translate-y-2');
+      btnHero.classList.add('opacity-100', 'pointer-events-auto', 'scale-100', 'translate-y-0');
+
+      btnFooter.classList.remove('opacity-100', 'pointer-events-auto', 'scale-100', 'translate-y-0');
+      btnFooter.classList.add('opacity-0', 'pointer-events-none', 'scale-75', 'translate-y-2');
+    } else if (currentIndex === 0) {
+      // ON HERO (Ahmedabad): Up arrow goes away, Down arrow is visible
+      btnHero.classList.remove('opacity-100', 'pointer-events-auto', 'scale-100', 'translate-y-0');
+      btnHero.classList.add('opacity-0', 'pointer-events-none', 'scale-75', '-translate-y-2');
+
+      btnFooter.classList.remove('opacity-0', 'pointer-events-none', 'scale-75', 'translate-y-2');
+      btnFooter.classList.add('opacity-100', 'pointer-events-auto', 'scale-100', 'translate-y-0');
+    } else {
+      // IN BETWEEN (Panels B through Z): Both Up and Down arrows are visible
+      btnHero.classList.remove('opacity-0', 'pointer-events-none', 'scale-75', '-translate-y-2');
+      btnHero.classList.add('opacity-100', 'pointer-events-auto', 'scale-100', 'translate-y-0');
+
+      btnFooter.classList.remove('opacity-0', 'pointer-events-none', 'scale-75', 'translate-y-2');
+      btnFooter.classList.add('opacity-100', 'pointer-events-auto', 'scale-100', 'translate-y-0');
+    }
+  }
+
+  // Transition smoothly between city panels with tactile overscroll and parallax
+  function gotoCity(targetIndex: number, forcedDirection?: number) {
+    if (targetIndex === currentIndex || targetIndex < 0 || targetIndex >= panels.length) {
+      return;
+    }
+    if (isAnimating) return;
+
+    isAnimating = true;
+    const direction = forcedDirection !== undefined 
+      ? forcedDirection 
+      : (targetIndex > currentIndex ? 1 : -1);
+
+    const currentPanel = panels[currentIndex];
+    const nextPanel = panels[targetIndex];
+
+    // Immediately reflect visual theme and navigator dot
+    applyCityTheme(targetIndex);
+    updateActiveUI(targetIndex);
+
+    const nextPostcard = nextPanel.querySelector('.layer-postcard');
+    const nextTicket = nextPanel.querySelector('.layer-ticket');
+    const nextHugeLetter = nextPanel.querySelector('.layer-huge-letter');
+
+    const currentPostcard = currentPanel.querySelector('.layer-postcard');
+    const currentTicket = currentPanel.querySelector('.layer-ticket');
+    const currentHugeLetter = currentPanel.querySelector('.layer-huge-letter');
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'power3.out' },
+      onComplete: () => {
+        // Clean up outgoing panel
+        gsap.set(currentPanel, {
+          visibility: 'hidden',
+          pointerEvents: 'none',
+          zIndex: 10,
+          opacity: 0,
         });
 
-        if (i > 0) {
-          // Panels start below viewport
-          gsap.set(panel, { yPercent: 100 });
-        }
+        currentIndex = targetIndex;
+        updateArrowButtons();
+
+        // Small cooldown to prevent trackpad inertial fling skipping panels
+        setTimeout(() => {
+          isAnimating = false;
+        }, 120);
+      }
+    });
+
+    if (direction > 0) {
+      // FORWARD (A -> B, B -> C, etc.)
+      gsap.set(nextPanel, {
+        yPercent: 100,
+        scale: 1,
+        opacity: 1,
+        visibility: 'visible',
+        zIndex: 25,
+        pointerEvents: 'auto',
       });
+      gsap.set(currentPanel, { zIndex: 20 });
 
-      // Master scrubbing timeline
-      const scrubTimeline = gsap.timeline({
-        paused: true,
-      });
+      // Outgoing panel overscroll: subtle shrink, dim, move up
+      tl.to(currentPanel, {
+        yPercent: -15,
+        scale: 0.94,
+        opacity: 0.4,
+        duration: 0.75,
+      }, 0);
 
-      // Label for Panel 0 (A — Ahmedabad)
-      scrubTimeline.addLabel('panel-0', 0);
-      // Breathing hold on panel 0
-      scrubTimeline.to({}, { duration: 0.5 });
+      if (currentPostcard) {
+        tl.to(currentPostcard, { y: -30, rotate: '+=3', duration: 0.65 }, 0);
+      }
+      if (currentTicket) {
+        tl.to(currentTicket, { y: -45, rotate: '-=4', duration: 0.65 }, 0);
+      }
+      if (currentHugeLetter) {
+        tl.to(currentHugeLetter, { y: -35, scale: 0.9, duration: 0.65 }, 0);
+      }
 
-      panels.forEach((panel, i) => {
-        if (i === 0) return;
+      // Incoming panel slides up from bottom: 100% -> 0%
+      tl.to(nextPanel, {
+        yPercent: 0,
+        duration: 0.75,
+      }, 0);
 
-        const prevPanel = panels[i - 1];
-        const prevPostcard = prevPanel.querySelector('.layer-postcard');
-        const prevTicket = prevPanel.querySelector('.layer-ticket');
-        const prevHugeLetter = prevPanel.querySelector('.layer-huge-letter');
-
-        const currentPostcard = panel.querySelector('.layer-postcard');
-        const currentTicket = panel.querySelector('.layer-ticket');
-        const currentHugeLetter = panel.querySelector('.layer-huge-letter');
-
-        const transitionLabel = `transition-${i}`;
-
-        // 1. Current incoming panel slides up from bottom: 100% -> 0%
-        scrubTimeline.to(
-          panel,
-          {
-            yPercent: 0,
-            ease: 'none',
-            duration: 1,
-          },
-          transitionLabel
+      // Incoming elements tactile parallax reveal
+      if (nextHugeLetter) {
+        tl.fromTo(
+          nextHugeLetter,
+          { y: 50, scale: 1.15, opacity: 0.05 },
+          { y: 0, scale: 1, opacity: 0.2, duration: 0.7 },
+          0.1
         );
-
-        // 2. Previous panel overscroll: subtle scale down, dim, and vertical shift
-        scrubTimeline.to(
-          prevPanel,
-          {
-            scale: 0.93,
-            opacity: 0.65,
-            yPercent: -12,
-            ease: 'none',
-            duration: 1,
-          },
-          transitionLabel
+      }
+      if (nextPostcard) {
+        tl.fromTo(
+          nextPostcard,
+          { y: 40, rotate: -4, opacity: 0.7 },
+          { y: 0, rotate: 0, opacity: 1, duration: 0.7, ease: 'back.out(1.1)' },
+          0.12
         );
-
-        // 3. Layered parallax shifts on previous elements
-        if (prevPostcard) {
-          scrubTimeline.to(
-            prevPostcard,
-            {
-              y: -35,
-              rotate: '+=3',
-              ease: 'none',
-              duration: 1,
-            },
-            transitionLabel
-          );
-        }
-
-        if (prevTicket) {
-          scrubTimeline.to(
-            prevTicket,
-            {
-              y: -55,
-              rotate: '-=4',
-              ease: 'none',
-              duration: 1,
-            },
-            transitionLabel
-          );
-        }
-
-        if (prevHugeLetter) {
-          scrubTimeline.to(
-            prevHugeLetter,
-            {
-              y: -40,
-              scale: 0.9,
-              ease: 'none',
-              duration: 1,
-            },
-            transitionLabel
-          );
-        }
-
-        // 4. Current panel elements settle in with subtle tactile parallax
-        if (currentPostcard) {
-          scrubTimeline.from(
-            currentPostcard,
-            {
-              y: 45,
-              rotate: -5,
-              ease: 'none',
-              duration: 0.8,
-            },
-            `${transitionLabel}+=0.2`
-          );
-        }
-
-        if (currentTicket) {
-          scrubTimeline.from(
-            currentTicket,
-            {
-              y: 65,
-              rotate: 7,
-              ease: 'none',
-              duration: 0.8,
-            },
-            `${transitionLabel}+=0.2`
-          );
-        }
-
-        if (currentHugeLetter) {
-          scrubTimeline.from(
-            currentHugeLetter,
-            {
-              y: 50,
-              scale: 1.15,
-              ease: 'none',
-              duration: 0.9,
-            },
-            `${transitionLabel}+=0.1`
-          );
-        }
-
-        // Mark settled point for direct index navigation
-        scrubTimeline.addLabel(`panel-${i}`);
-
-        // Hold period so user can comfortably read each city before the next advances
-        scrubTimeline.to({}, { duration: 0.6 });
+      }
+      if (nextTicket) {
+        tl.fromTo(
+          nextTicket,
+          { y: 55, rotate: 6, opacity: 0.7 },
+          { y: 0, rotate: 0, opacity: 1, duration: 0.7, ease: 'back.out(1.1)' },
+          0.16
+        );
+      }
+    } else {
+      // BACKWARD (B -> A, C -> B, etc.)
+      gsap.set(nextPanel, {
+        yPercent: -15,
+        scale: 0.94,
+        opacity: 0.4,
+        visibility: 'visible',
+        zIndex: 20,
+        pointerEvents: 'auto',
       });
+      gsap.set(currentPanel, { zIndex: 25 });
 
-      const getHeaderOffset = () => document.querySelector('header')?.offsetHeight || 64;
+      // Outgoing panel slides down out of view
+      tl.to(currentPanel, {
+        yPercent: 100,
+        opacity: 0.8,
+        duration: 0.75,
+      }, 0);
 
-      // Pin the stage for the entire multi-panel scroll duration below the sticky header
-      const scrollTrigger = ScrollTrigger.create({
-        trigger: stage,
-        start: () => `top ${getHeaderOffset()}px`,
-        end: () => `+=${(panels.length - 1) * window.innerHeight * 1.2}px`,
-        pin: true,
-        pinSpacing: true,
-        scrub: 0.8,
-        anticipatePin: 1,
-        animation: scrubTimeline,
-        onUpdate: (self) => {
-          const progress = self.progress;
-          const totalDuration = scrubTimeline.duration();
-          const currentTime = progress * totalDuration;
+      // Incoming panel returns to 0% and full scale
+      tl.to(nextPanel, {
+        yPercent: 0,
+        scale: 1,
+        opacity: 1,
+        duration: 0.75,
+      }, 0);
 
-          // Find closest panel based on label time
-          let closestIndex = 0;
-          let minDiff = Infinity;
-          panels.forEach((_, i) => {
-            const time = scrubTimeline.labels[`panel-${i}`] ?? 0;
-            const diff = Math.abs(currentTime - time);
-            if (diff < minDiff) {
-              minDiff = diff;
-              closestIndex = i;
-            }
-          });
+      if (nextPostcard) {
+        tl.fromTo(nextPostcard, { y: -30 }, { y: 0, duration: 0.65, ease: 'power2.out' }, 0.1);
+      }
+      if (nextTicket) {
+        tl.fromTo(nextTicket, { y: -40 }, { y: 0, duration: 0.65, ease: 'power2.out' }, 0.1);
+      }
+      if (nextHugeLetter) {
+        tl.fromTo(nextHugeLetter, { scale: 0.9 }, { scale: 1, duration: 0.65, ease: 'power2.out' }, 0.1);
+      }
+    }
+  }
 
-          updateActiveUI(closestIndex);
-          applyCityTheme(closestIndex);
+  // Smoothly scroll down into the footer
+  function goToFooter() {
+    if (isAnimating) return;
+    isAnimating = true;
+    isAtFooter = true;
+    observer?.disable();
+    updateArrowButtons();
+
+    const footer = document.getElementById('site-footer');
+    const lenis = (window as any).lenis;
+    if (footer) {
+      if (lenis) {
+        lenis.start();
+        lenis.scrollTo(footer, {
+          duration: 1.1,
+          onComplete: () => {
+            isAnimating = false;
+            updateArrowButtons();
+          }
+        });
+      } else {
+        footer.scrollIntoView({ behavior: 'smooth' });
+        setTimeout(() => {
+          isAnimating = false;
+          updateArrowButtons();
+        }, 700);
+      }
+    } else {
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      setTimeout(() => {
+        isAnimating = false;
+        updateArrowButtons();
+      }, 700);
+    }
+  }
+
+  // Smoothly return from footer back to city stage
+  function returnFromFooterToCity(targetIndex = 25) {
+    if (isAnimating) return;
+    isAnimating = true;
+
+    const lenis = (window as any).lenis;
+    const finishReturn = () => {
+      isAtFooter = false;
+      isAnimating = false;
+      observer?.enable();
+      lenis?.stop();
+      gotoCity(targetIndex, -1);
+      updateArrowButtons();
+    };
+
+    if (lenis) {
+      lenis.scrollTo(0, {
+        duration: 0.8,
+        onComplete: finishReturn
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(finishReturn, 500);
+    }
+  }
+
+  // Jump to HERO (Ahmedabad, Index 0)
+  function goToHero() {
+    if (isAnimating) return;
+    if (isAtFooter) {
+      returnFromFooterToCity(0);
+    } else {
+      gotoCity(0, -1);
+    }
+  }
+
+  // Initialize on load
+  if (stage && panels.length > 0) {
+    // Reset browser scroll to top on homepage load
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
+
+    const lenis = (window as any).lenis;
+    lenis?.stop();
+
+    if (!prefersReducedMotion) {
+      // -------------------------------------------------------------
+      // GSAP Observer: Discrete Single-Step Full Display Navigation
+      // -------------------------------------------------------------
+      observer = Observer.create({
+        target: window,
+        type: 'wheel,touch,pointer',
+        wheelSpeed: -1,
+        tolerance: 10,
+        preventDefault: true,
+        onUp: () => {
+          // Wheel DOWN or Swipe UP -> Go to NEXT city
+          if (isAtFooter) return;
+          if (isAnimating) return;
+
+          if (currentIndex < panels.length - 1) {
+            gotoCity(currentIndex + 1, 1);
+          } else if (currentIndex === panels.length - 1) {
+            // After Z (Ziro): advance to Footer!
+            goToFooter();
+          }
+        },
+        onDown: () => {
+          // Wheel UP or Swipe DOWN -> Go to PREVIOUS city
+          if (isAtFooter) return;
+          if (isAnimating) return;
+
+          if (currentIndex > 0) {
+            gotoCity(currentIndex - 1, -1);
+          }
         },
       });
 
-      // Alphabet Navigator click handling with smooth GSAP / Lenis scroll
+      // Listen for scroll up at top of footer to transition back to Z
+      window.addEventListener('wheel', (e) => {
+        if (isAtFooter && window.scrollY <= 10 && e.deltaY < -15 && !isAnimating) {
+          returnFromFooterToCity(panels.length - 1);
+        }
+      }, { passive: true });
+
+      // Track window scroll position to sync arrow buttons if scrolled manually
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 80 && !isAtFooter) {
+          isAtFooter = true;
+          updateArrowButtons();
+        } else if (window.scrollY <= 10 && isAtFooter && !isAnimating) {
+          updateArrowButtons();
+        }
+      }, { passive: true });
+
+      // Keyboard navigation (Arrow keys, PageUp/PageDown, Home, End)
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+          e.preventDefault();
+          if (!isAtFooter) {
+            if (currentIndex < panels.length - 1) {
+              gotoCity(currentIndex + 1, 1);
+            } else {
+              goToFooter();
+            }
+          }
+        } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+          e.preventDefault();
+          if (!isAtFooter) {
+            if (currentIndex > 0) {
+              gotoCity(currentIndex - 1, -1);
+            }
+          } else if (window.scrollY <= 10) {
+            returnFromFooterToCity(panels.length - 1);
+          }
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goToHero();
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goToFooter();
+        }
+      });
+
+      // Alphabet Navigator click handling
       navButtons.forEach((btn, index) => {
         btn.addEventListener('click', (e) => {
           e.preventDefault();
-          const targetTime = scrubTimeline.labels[`panel-${index}`] ?? 0;
-          const targetProgress = targetTime / scrubTimeline.duration();
-          const scrollDistance = scrollTrigger.end - scrollTrigger.start;
-          const targetScroll = scrollTrigger.start + targetProgress * scrollDistance;
-
-          const lenisInstance = (window as any).lenis;
-          if (lenisInstance) {
-            lenisInstance.scrollTo(targetScroll);
-          } else {
-            window.scrollTo({
-              top: targetScroll,
-              behavior: 'smooth',
-            });
+          if (isAtFooter) {
+            isAtFooter = false;
+            observer?.enable();
+            if (lenis) {
+              lenis.scrollTo(0, { duration: 0.6 });
+              lenis.stop();
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
           }
+          gotoCity(index);
         });
       });
 
-      // Initialize on load
+      // Floating Jump Button click handlers
+      btnHero?.addEventListener('click', goToHero);
+      btnFooter?.addEventListener('click', goToFooter);
+
+      // Initial visual states
       applyCityTheme(0);
       updateActiveUI(0);
+      updateArrowButtons();
     } else {
       // -------------------------------------------------------------
-      // Accessible Reduced Motion Fallback: Clean Natural Flow
+      // Reduced Motion Fallback: Natural Document Flow
       // -------------------------------------------------------------
       panels.forEach((panel) => {
         panel.style.position = 'relative';
         panel.style.height = 'auto';
         panel.style.minHeight = 'calc(100vh - 4rem)';
         panel.style.transform = 'none';
+        panel.style.opacity = '1';
+        panel.style.visibility = 'visible';
+        panel.style.pointerEvents = 'auto';
       });
 
-      // IntersectionObserver for tracking active panel in reduced motion
-      const observer = new IntersectionObserver(
+      const reducedObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
               const target = entry.target as HTMLElement;
               const index = parseInt(target.getAttribute('data-index') || '0', 10);
+              currentIndex = index;
               updateActiveUI(index);
               applyCityTheme(index);
+              updateArrowButtons();
             }
           });
         },
         { threshold: 0.5 }
       );
 
-      panels.forEach((p) => observer.observe(p));
+      panels.forEach((p) => reducedObserver.observe(p));
+
+      btnHero?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      btnFooter?.addEventListener('click', () => {
+        document.getElementById('site-footer')?.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      applyCityTheme(0);
+      updateActiveUI(0);
+      updateArrowButtons();
     }
   }
 </script>
 
 <style>
-  /* Ensure smooth rendering and hardware acceleration on panel layers */
+  /* Ensure hardware acceleration on panel layers */
   .city-panel-wrapper {
     will-change: transform, opacity;
   }
