@@ -24,19 +24,19 @@ const currentYear = new Date().getFullYear();
     <div class="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-10 items-stretch">
       <!-- Column 1: Identity with Watermark Overlapping on Left -->
       <div class="md:col-span-2 relative flex items-start h-full">
-        <!-- Large Transparent Straight Logo.png Watermark Overlapping Content -->
+        <!-- Transparent Straight Logo.png Watermark Reaching Just Above Social Icons -->
         <div
-          class="absolute -left-6 sm:-left-10 lg:-left-12 -top-4 sm:-top-8 pointer-events-none select-none opacity-[0.06] dark:opacity-[0.09] transition-opacity duration-300 z-0"
+          class="absolute -left-10 sm:-left-14 lg:-left-16 -top-2 sm:-top-3 pointer-events-none select-none opacity-[0.06] dark:opacity-[0.09] transition-opacity duration-300 z-0"
           aria-hidden="true"
         >
           <img
             src="/logo.png"
             alt=""
             id="footer-watermark-logo"
-            class="site-theme-logo h-64 sm:h-72 md:h-80 lg:h-96 w-auto object-contain"
+            class="site-theme-logo h-36 sm:h-40 md:h-44 w-auto object-contain"
             loading="lazy"
-            width="600"
-            height="423"
+            width="320"
+            height="225"
           />
         </div>
 
@@ -226,9 +226,9 @@ const currentYear = new Date().getFullYear();
               <img
                 src="/bappa.png"
                 alt="Shree Ganesha (Bappa)"
-                class="w-36 sm:w-44 md:w-52 h-auto object-contain rounded-xs shadow-md border border-[var(--border-color)]/50 transition-transform hover:scale-105"
-                width="200"
-                height="140"
+                class="w-48 sm:w-56 md:w-64 lg:w-72 max-w-full h-auto object-contain transition-transform hover:scale-105 select-none"
+                width="288"
+                height="200"
                 loading="lazy"
               />
               <h4 class="font-mono text-xs uppercase tracking-wider text-[var(--accent)] font-bold">
