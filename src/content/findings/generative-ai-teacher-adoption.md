@@ -20,3 +20,4 @@ Teacher professional development workshops across multiple secondary schools hig
 - **Initial Skepticism**: Fear of homework integrity disruption.
 - **Pedagogical Pivot**: Transitioning from policing text to using AI as an adversarial code tester that generates subtle student bugs for analysis.
 - **Workflow Efficiency**: 65% reduction in lesson planning administrative overhead when using structured prompt scaffolding.
+

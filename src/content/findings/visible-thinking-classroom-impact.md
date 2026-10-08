@@ -19,3 +19,4 @@ Observing students during live pair-programming revealed that externalizing thou
 
 1. **Reduced Cognitive Load**: Physical routine cards anchored the conversation to structural invariants rather than personal ego.
 2. **Accelerated Unblocking**: Learners spent an average of 4.2 fewer minutes stalled before formulating a targeted debugging hypothesis.
+

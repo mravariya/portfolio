@@ -19,3 +19,4 @@ When artificial intelligence produces instant syntactic solutions, learner strug
 1. Never supplying a complete code block unprompted.
 2. Asking counter-questions that expose logical omissions.
 3. Prompting the student to explain the error in their own natural words before suggesting repairs.
+

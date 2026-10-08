@@ -24,3 +24,4 @@ Secondary learners often feel intimidated by bare breadboards, loose jumper wire
 - **Magnetic Interconnects**: Modular sensor modules snapping securely to microcontroller bus bars.
 - **Color-Coded Data Paths**: Clear separation of analog signal lines, digital communications (I2C/SPI), and power buses.
 - **Laser-Cut Acrylic Chassis**: Rugged, portable, and transparent—enabling students to visually inspect electrical traces without risk of bending fragile pins.
+

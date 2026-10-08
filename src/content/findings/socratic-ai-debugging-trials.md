@@ -20,3 +20,4 @@ In an A/B classroom testing cohort:
 - Group B interacted with a Socratic scaffold that only asked targeted invariant questions.
 
 While Group A completed initial lab exercises 22% faster, Group B scored **54% higher** on independent follow-up transfer assessments administered without AI assistance.
+

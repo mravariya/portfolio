@@ -20,3 +20,4 @@ Computing is too often pigeonholed into business accounting and database queries
 - Polar coordinate rose curves and harmonic oscillations.
 - Agent-based particle collisions modeling flocking behaviors.
 - Recursive fractal branching simulating botanical growth patterns.
+

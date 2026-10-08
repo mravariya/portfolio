@@ -23,3 +23,4 @@ Teaching programming as mere syntactic repetition ignores the central cognitive 
 3. **Evaluation Phase**: Comparing the computational efficiency against alternative approaches.
 
 Students trained with explicit metacognitive prompts demonstrated significantly deeper problem decomposition during formal Cambridge examinations.
+

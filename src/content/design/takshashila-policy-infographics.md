@@ -22,3 +22,4 @@ At The Takshashila Institution, we developed an information architecture system 
 1. **System Archetypes**: Visualizing automated decision loops and feedback distortions in public services.
 2. **Accountability Matrices**: Clear mapping of algorithmic liability between model providers, infrastructure hosts, and government deployers.
 3. **Data Flow Topologies**: Mapping cross-border telemetry, data localization corridors, and cryptographic audit trails.
+

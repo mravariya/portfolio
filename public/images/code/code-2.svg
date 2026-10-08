@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="100%" height="100%">
+  <defs>
+    <radialGradient id="grad2" cx="45%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#4a4a4a"/>
+      <stop offset="50%" stop-color="#222222"/>
+      <stop offset="100%" stop-color="#050505"/>
+    </radialGradient>
+    <linearGradient id="lips2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cccccc"/>
+      <stop offset="50%" stop-color="#666666"/>
+      <stop offset="100%" stop-color="#111111"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="320" fill="url(#grad2)"/>
+  <!-- Close up smile / lips silhouette (Reference Paquete 2) -->
+  <path d="M70 190 Q200 130 330 190 Q200 280 70 190 Z" fill="url(#lips2)" opacity="0.9"/>
+  <!-- Teeth / highlight -->
+  <path d="M120 185 Q200 165 280 185 Q200 220 120 185 Z" fill="#e5e5e5" opacity="0.95"/>
+  <line x1="160" y1="180" x2="160" y2="200" stroke="#737373" stroke-width="2"/>
+  <line x1="200" y1="175" x2="200" y2="205" stroke="#737373" stroke-width="2"/>
+  <line x1="240" y1="180" x2="240" y2="200" stroke="#737373" stroke-width="2"/>
+  <ellipse cx="200" cy="110" rx="35" ry="25" fill="#262626" opacity="0.7"/>
+</svg>

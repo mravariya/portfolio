@@ -7,3 +7,4 @@
   <circle cx="440" cy="220" r="40" fill="#f4ede2" filter="drop-shadow(0 8px 12px rgba(0,0,0,0.08))"/>
   <ellipse cx="440" cy="420" rx="240" ry="20" fill="#000000" opacity="0.08"/>
 </svg>
+

@@ -1,0 +1,135 @@
+---
+interface Props {
+  variant?: number;
+  class?: string;
+}
+
+const { variant = 1, class: className = '' } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 240 200"
+  class={`w-full h-full ${className}`}
+  fill="none"
+  stroke="#facc15"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  {/* Variant 1: Concentric vertical ovals (Reference Paquete 1 "Rocket Man") */}
+  {variant === 1 && (
+    <g>
+      <ellipse cx="120" cy="100" rx="30" ry="45" opacity="0.9" />
+      <ellipse cx="120" cy="100" rx="48" ry="68" opacity="0.9" />
+      <ellipse cx="120" cy="100" rx="66" ry="90" opacity="0.85" />
+      <ellipse cx="120" cy="100" rx="84" ry="110" opacity="0.8" />
+      <ellipse cx="120" cy="100" rx="102" ry="130" opacity="0.7" />
+      <ellipse cx="120" cy="100" rx="120" ry="150" opacity="0.6" />
+      <line x1="120" y1="20" x2="120" y2="180" stroke-dasharray="2 4" opacity="0.5" />
+    </g>
+  )}
+
+  {/* Variant 2: Intersecting circular ripples / cluster (Reference Paquete 2 "Man on the Moon") */}
+  {variant === 2 && (
+    <g>
+      <circle cx="105" cy="85" r="16" />
+      <circle cx="135" cy="85" r="16" />
+      <circle cx="90" cy="115" r="16" />
+      <circle cx="120" cy="115" r="16" />
+      <circle cx="150" cy="115" r="16" />
+      <circle cx="105" cy="145" r="16" />
+      <circle cx="135" cy="145" r="16" />
+      <circle cx="120" cy="115" r="32" opacity="0.75" />
+      <circle cx="120" cy="115" r="48" opacity="0.55" />
+    </g>
+  )}
+
+  {/* Variant 3: Concentric radial sonar rings (Reference Paquete 3 "Big Bang") */}
+  {variant === 3 && (
+    <g>
+      <circle cx="120" cy="95" r="12" />
+      <circle cx="120" cy="95" r="26" />
+      <circle cx="120" cy="95" r="42" />
+      <circle cx="120" cy="95" r="58" />
+      <circle cx="120" cy="95" r="74" />
+      <circle cx="120" cy="95" r="92" opacity="0.8" />
+      <circle cx="120" cy="95" r="110" opacity="0.6" />
+      <circle cx="120" cy="95" r="130" opacity="0.4" />
+      <line x1="120" y1="5" x2="120" y2="185" stroke-dasharray="3 3" opacity="0.4" />
+      <line x1="10" y1="95" x2="230" y2="95" stroke-dasharray="3 3" opacity="0.4" />
+    </g>
+  )}
+
+  {/* Variant 4: Topographic elevation contours */}
+  {variant === 4 && (
+    <g>
+      <path d="M60 100 C60 60 180 60 180 100 C180 140 60 140 60 100 Z" opacity="0.9" />
+      <path d="M45 100 C45 45 195 45 195 100 C195 155 45 155 45 100 Z" opacity="0.8" />
+      <path d="M30 100 C30 30 210 30 210 100 C210 170 30 170 30 100 Z" opacity="0.7" />
+      <path d="M15 100 C15 15 225 15 225 100 C225 185 15 185 15 100 Z" opacity="0.6" />
+      <path d="M80 100 C80 80 160 80 160 100 C160 120 80 120 80 100 Z" opacity="0.95" />
+    </g>
+  )}
+
+  {/* Variant 5: Radar sweep and calibration arcs */}
+  {variant === 5 && (
+    <g>
+      <circle cx="120" cy="100" r="18" />
+      <circle cx="120" cy="100" r="45" stroke-dasharray="8 4" />
+      <circle cx="120" cy="100" r="75" />
+      <circle cx="120" cy="100" r="105" opacity="0.6" stroke-dasharray="12 6" />
+      <path d="M120 100 L195 45" stroke-width="2" />
+      <line x1="15" y1="100" x2="225" y2="100" opacity="0.4" />
+      <line x1="120" y1="10" x2="120" y2="190" opacity="0.4" />
+    </g>
+  )}
+
+  {/* Variant 6: Isometric contour terraces */}
+  {variant === 6 && (
+    <g>
+      <path d="M120 40 L190 75 L120 110 L50 75 Z" opacity="0.95" />
+      <path d="M120 60 L180 90 L120 120 L60 90 Z" opacity="0.85" />
+      <path d="M120 80 L170 105 L120 130 L70 105 Z" opacity="0.75" />
+      <path d="M120 100 L160 120 L120 140 L80 120 Z" opacity="0.65" />
+      <path d="M120 20 L210 65 L120 110 L30 65 Z" opacity="0.5" />
+    </g>
+  )}
+
+  {/* Variant 7: Lissajous & frequency harmonic loops */}
+  {variant === 7 && (
+    <g>
+      <ellipse cx="120" cy="100" rx="70" ry="35" transform="rotate(-25 120 100)" opacity="0.9" />
+      <ellipse cx="120" cy="100" rx="70" ry="35" transform="rotate(25 120 100)" opacity="0.9" />
+      <circle cx="120" cy="100" r="45" opacity="0.8" />
+      <circle cx="120" cy="100" r="22" opacity="0.95" />
+      <ellipse cx="120" cy="100" rx="95" ry="48" transform="rotate(-25 120 100)" opacity="0.5" />
+      <ellipse cx="120" cy="100" rx="95" ry="48" transform="rotate(25 120 100)" opacity="0.5" />
+    </g>
+  )}
+
+  {/* Variant 8: Concentric rounded-rect circuit bus contours */}
+  {variant === 8 && (
+    <g>
+      <rect x="90" y="70" width="60" height="60" rx="12" opacity="0.95" />
+      <rect x="75" y="55" width="90" height="90" rx="20" opacity="0.85" />
+      <rect x="58" y="38" width="124" height="124" rx="28" opacity="0.7" />
+      <rect x="40" y="20" width="160" height="160" rx="36" opacity="0.5" />
+      <line x1="120" y1="10" x2="120" y2="190" stroke-dasharray="4 4" opacity="0.4" />
+    </g>
+  )}
+
+  {/* Variant 9: Dual-focus elliptical lens contours */}
+  {variant === 9 && (
+    <g>
+      <ellipse cx="90" cy="100" rx="40" ry="60" opacity="0.85" />
+      <ellipse cx="150" cy="100" rx="40" ry="60" opacity="0.85" />
+      <ellipse cx="120" cy="100" rx="65" ry="80" opacity="0.7" />
+      <circle cx="90" cy="100" r="15" opacity="0.95" />
+      <circle cx="150" cy="100" r="15" opacity="0.95" />
+      <circle cx="120" cy="100" r="8" opacity="1" fill="#facc15" />
+      <line x1="20" y1="100" x2="220" y2="100" opacity="0.4" stroke-dasharray="3 3" />
+    </g>
+  )}
+</svg>

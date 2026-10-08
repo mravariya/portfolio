@@ -19,3 +19,4 @@ Deploying scaffolded inquiry routines across secondary classrooms yielded substa
 
 - **Decomposition Accuracy**: 38% increase in students correctly breaking down recursive algorithms into discrete state machines.
 - **Trace Table Verification**: Errors in trace execution dropped by over half when students marked loop invariants beforehand.
+

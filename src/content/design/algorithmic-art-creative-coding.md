@@ -22,3 +22,4 @@ In this curriculum framework, students explore core mathematical paradigms throu
 - **Vectors & Particle Systems**: Simulating flocking algorithms (Boids), gravitational attraction, and fluid motion.
 - **Trigonometric Waveforms**: Generating kaleidoscopic organic blooms and Lissajous harmonographs.
 - **Recursive Branching**: Fractal canopies, L-systems, and botanical growth rules.
+

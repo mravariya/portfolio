@@ -21,3 +21,4 @@ Digital Public Infrastructure (DPI) represents a fundamental paradigm shift away
 1. **Protocol, Not Platform**: Open protocol specifications decoupling user-facing providers from shared transaction clearing houses.
 2. **Minimalist Data Envelopes**: Minimizing centralized data collection while enabling cryptographic zero-knowledge verification.
 3. **Regulatory Accountability**: Ensuring code choices adhere to public law, privacy doctrine, and competitive fairness.
+

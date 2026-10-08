@@ -1,11 +1,470 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContourOverlay from '../../components/ContourOverlay.astro';
+
+// Fetch all projects from collection
+const allProjectsRaw = await getCollection('projects');
+
+// Extract pinned projects (Top 3)
+const pinnedProjects = allProjectsRaw
+  .filter((p) => p.data.pinned)
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+  .slice(0, 3);
+
+// Remaining projects ordered newest to oldest
+const unpinnedProjects = allProjectsRaw
+  .filter((p) => !pinnedProjects.some((pinned) => pinned.id === p.id))
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+// While fewer than 3 pinned, fill from newest
+while (pinnedProjects.length < 3 && unpinnedProjects.length > 0) {
+  pinnedProjects.push(unpinnedProjects.shift()!);
+}
+
+// Helper to parse metric into big value and small unit
+function parseMetric(metricStr: string = '15 MIN') {
+  const parts = metricStr.trim().split(/\s+/);
+  if (parts.length > 1) {
+    return { val: parts[0], unit: parts.slice(1).join(' ') };
+  }
+  return { val: metricStr, unit: 'METRIC' };
+}
+
+// Helper to parse intensity into primary word and secondary label
+function parseIntensity(intensityStr: string = 'HIGH INTENSITY') {
+  const parts = intensityStr.trim().split(/\s+/);
+  if (parts.length > 1) {
+    return { main: parts[0], sub: parts.slice(1).join(' ') };
+  }
+  return { main: intensityStr, sub: 'INTENSITY' };
+}
+
+// Card image mapping for the 9 packages
+const imageMap: Record<number, string> = {
+  1: '/images/code/code-1.svg',
+  2: '/images/code/code-2.svg',
+  3: '/images/code/code-3.svg',
+  4: '/images/code/code-4.svg',
+  5: '/images/code/code-5.svg',
+  6: '/images/code/code-6.svg',
+  7: '/images/code/code-7.svg',
+  8: '/images/code/code-8.svg',
+  9: '/images/code/code-9.svg',
+};
 ---
 
 <BaseLayout
-  title="Code — Mahesh Ravariya"
-  description="Code section of Mahesh Ravariya."
+  title="Code & Architecture — Repositories | Mahesh Ravariya"
+  description="Swiss-brutalist repository catalog, computational modules, and open-source system architectures."
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 min-h-[60vh]">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-16">
+    <!-- ========================================================================= -->
+    <!-- RETRO-EDITORIAL BROWSER / OS WINDOW CONTAINER (FACER® Brutalist Aesthetic) -->
+    <!-- ========================================================================= -->
+    <div class="rounded-xl border border-black dark:border-white/20 bg-[#ededeb] dark:bg-[#131419] shadow-2xl overflow-hidden text-neutral-900 dark:text-neutral-100 transition-colors">
+      
+      <!-- 1. OS Window Titlebar with 3 Control Dots -->
+      <div class="px-4 sm:px-6 py-3 border-b border-black dark:border-white/20 flex items-center justify-between bg-[#e5e3df] dark:bg-[#0e0f13]">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full border border-black/60 dark:border-white/40 bg-transparent inline-block"></span>
+          <span class="w-3 h-3 rounded-full border border-black/60 dark:border-white/40 bg-transparent inline-block"></span>
+          <span class="w-3 h-3 rounded-full border border-black/60 dark:border-white/40 bg-transparent inline-block"></span>
+        </div>
+        <div class="font-mono text-[11px] text-neutral-500 tracking-widest uppercase">
+          SYS://REPOSITORIES/CODE.SYS • RUNTIME OK
+        </div>
+        <div class="w-12"></div>
+      </div>
+
+      <!-- 2. Brand & Navigation Bar -->
+      <div class="px-4 sm:px-8 py-4 border-b border-black dark:border-white/20 flex flex-wrap items-center justify-between gap-4 bg-[#ededeb] dark:bg-[#131419]">
+        <!-- Brand Mark -->
+        <a href="/" class="flex items-center gap-3 group">
+          <div class="w-8 h-8 rounded-xs bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-mono font-black text-sm tracking-tighter shadow-xs">
+            MR
+          </div>
+          <span class="font-sans font-black text-lg tracking-tight uppercase group-hover:text-[var(--accent)] transition-colors">
+            MAHESH<span class="text-xs font-mono font-bold align-top">®</span>
+          </span>
+        </a>
+
+        <!-- Retro Nav Links -->
+        <nav class="flex items-center gap-6 sm:gap-8 font-mono text-xs font-bold tracking-widest uppercase text-neutral-600 dark:text-neutral-400">
+          <a href="/" class="hover:text-black dark:hover:text-white transition-colors">INICIO</a>
+          <a href="/articles" class="hover:text-black dark:hover:text-white transition-colors">ARTICLES</a>
+          <a href="/code" class="text-black dark:text-white relative flex flex-col items-center">
+            <span>WORKOUTS</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-black dark:bg-white mt-0.5"></span>
+          </a>
+          <a href="/contact" class="hover:text-black dark:hover:text-white transition-colors">CONTACTOS</a>
+        </nav>
+      </div>
+
+      <!-- 3. Giant Display Headline -->
+      <div class="px-4 sm:px-8 pt-8 sm:pt-12 pb-6 sm:pb-8">
+        <h1 class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-sans font-normal tracking-tight uppercase leading-[0.92] text-neutral-900 dark:text-neutral-100">
+          CHOOSE YOUR<br />
+          REPOSITORY
+        </h1>
+      </div>
+
+      <!-- 4. Hairline Filter Bar (Matching Reference Layout) -->
+      <div class="border-y border-black dark:border-white/20 px-4 sm:px-8 py-2.5 sm:py-3 bg-[#e8e6e1] dark:bg-[#101116] flex flex-wrap items-center justify-between gap-3 text-xs font-mono font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300">
+        <div class="flex items-center gap-2 sm:gap-4 flex-wrap">
+          <span class="text-neutral-500 text-[11px]">FILTER BY</span>
+          <button data-tech="all" class="code-filter-btn active-filter px-2.5 py-1 bg-black text-white dark:bg-white dark:text-black rounded-xs transition-all cursor-pointer">
+            ALL
+          </button>
+          <button data-tech="Python" class="code-filter-btn px-2.5 py-1 hover:bg-black/10 dark:hover:bg-white/10 rounded-xs transition-all cursor-pointer">
+            PYTHON
+          </button>
+          <button data-tech="TypeScript" class="code-filter-btn px-2.5 py-1 hover:bg-black/10 dark:hover:bg-white/10 rounded-xs transition-all cursor-pointer">
+            TYPESCRIPT
+          </button>
+          <button data-tech="Rust" class="code-filter-btn px-2.5 py-1 hover:bg-black/10 dark:hover:bg-white/10 rounded-xs transition-all cursor-pointer">
+            SYSTEMS / RUST
+          </button>
+        </div>
+
+        <div class="hidden sm:flex items-center gap-6 text-[11px] text-neutral-500 font-mono">
+          <span class="hover:text-black dark:hover:text-white cursor-pointer transition-colors">LENGTH ▾</span>
+          <span class="hover:text-black dark:hover:text-white cursor-pointer transition-colors">INTENSITY ▾</span>
+          <span class="hover:text-black dark:hover:text-white cursor-pointer transition-colors">BENEFITS ▾</span>
+        </div>
+      </div>
+
+      <!-- 5. TOP 3 PINNED CARDS (PAQUETE 1, 2, 3) -->
+      <div class="p-4 sm:p-8 bg-[#ededeb] dark:bg-[#131419]">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+          {pinnedProjects.map((item, idx) => {
+            const cardNum = idx + 1;
+            const packageLabel = item.data.packageNum || `PAQUETE ${cardNum}`;
+            const metric = parseMetric(item.data.metric || '15 MIN');
+            const intensity = parseIntensity(item.data.intensity || 'HIGH INTENSITY');
+            const cardImage = imageMap[cardNum] || '/images/code/code-1.svg';
+            const specs = item.data.specs && item.data.specs.length > 0 ? item.data.specs : item.data.technologies;
+
+            return (
+              <div
+                class="code-card group relative flex flex-col border border-black dark:border-white/20 bg-[#ededeb] dark:bg-[#15171e] transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
+                data-technologies={(item.data.technologies || []).join(' ')}
+              >
+                <!-- Card Cell 1: Package Number -->
+                <div class="px-4 py-2.5 border-b border-black dark:border-white/20 flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200">
+                  <span>{packageLabel}</span>
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block" title="Pinned Core"></span>
+                </div>
+
+                <!-- Card Cell 2: Huge Uppercase Title -->
+                <div class="px-4 py-4 min-h-[92px] border-b border-black dark:border-white/20 flex items-start">
+                  <a href={`/code/${item.id}`} class="block w-full">
+                    <h2 class="text-2xl sm:text-[26px] font-sans font-bold uppercase tracking-tight leading-[1.05] text-neutral-900 dark:text-neutral-100 group-hover:text-[var(--accent)] transition-colors">
+                      {item.data.title}
+                    </h2>
+                  </a>
+                </div>
+
+                <!-- Card Cell 3: Details Split (Left: paragraph, Right: bulleted specs) -->
+                <div class="grid grid-cols-12 border-b border-black dark:border-white/20 min-h-[110px]">
+                  <!-- Left Description (cols 7) -->
+                  <div class="col-span-7 p-3 text-[11px] leading-tight font-sans text-neutral-700 dark:text-neutral-300 border-r border-black dark:border-white/20 flex items-center">
+                    <p class="line-clamp-4">{item.data.description}</p>
+                  </div>
+                  <!-- Right Bulleted Specs (cols 5) -->
+                  <div class="col-span-5 p-3 flex flex-col justify-center font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-900 dark:text-neutral-100 space-y-1">
+                    {specs.slice(0, 3).map((spec: string) => (
+                      <div class="flex items-center gap-1.5 truncate">
+                        <span class="text-neutral-400 font-bold">•</span>
+                        <span class="truncate">{spec}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <!-- Card Cell 4: Bottom Visual + Metrics Split -->
+                <div class="grid grid-cols-12 min-h-[190px]">
+                  <!-- Left: Grayscale Graphic + Yellow Contour Wireframe Overlay -->
+                  <div class="col-span-7 relative overflow-hidden border-r border-black dark:border-white/20 bg-neutral-950 flex items-center justify-center">
+                    <img
+                      src={cardImage}
+                      alt={item.data.title}
+                      class="w-full h-full object-cover grayscale contrast-125 brightness-95 opacity-90 transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <!-- Signature Luminous Yellow Contour Overlay -->
+                    <div class="absolute inset-0 pointer-events-none flex items-center justify-center p-2">
+                      <ContourOverlay variant={cardNum} />
+                    </div>
+                  </div>
+
+                  <!-- Right: Stacked Metric + Intensity Boxes -->
+                  <div class="col-span-5 flex flex-col">
+                    <!-- Top Metric Box (Solid Vibrant Color) -->
+                    <div
+                      class="flex-1 p-3 flex flex-col items-center justify-center border-b border-black dark:border-white/20 text-center text-black"
+                      style={`background-color: ${item.data.metricColor || '#84cc16'};`}
+                    >
+                      <span class="text-3xl sm:text-4xl font-mono font-black tracking-tight leading-none">
+                        {metric.val}
+                      </span>
+                      <span class="text-[10px] font-mono font-bold tracking-widest uppercase mt-0.5 opacity-90">
+                        {metric.unit}
+                      </span>
+                    </div>
+
+                    <!-- Bottom Intensity Box (Clean Neutral) -->
+                    <div class="flex-1 p-3 flex flex-col items-center justify-center text-center bg-[#ededeb] dark:bg-[#15171e]">
+                      <span class="text-sm font-mono font-bold uppercase tracking-tight text-neutral-900 dark:text-neutral-100 leading-tight">
+                        {intensity.main}
+                      </span>
+                      <span class="text-[9px] font-mono font-semibold tracking-widest uppercase text-neutral-500 dark:text-neutral-400 mt-0.5">
+                        {intensity.sub}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Quick Action Bar -->
+                <div class="px-4 py-2 border-t border-black/10 dark:border-white/10 bg-[#e8e6e1]/60 dark:bg-[#111217] flex items-center justify-between font-mono text-[10px]">
+                  <a href={`/code/${item.id}`} class="text-[var(--accent)] font-bold hover:underline inline-flex items-center gap-1">
+                    <span>EXPLORE SPECS</span> ↗
+                  </a>
+                  <span class="text-neutral-500">{item.data.category}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- 6. SCROLL REVEAL ARCHIVE (Cards revealed as user scrolls from newest to oldest) -->
+      <div class="border-t border-black dark:border-white/20 bg-[#e6e4df] dark:bg-[#101116] p-4 sm:p-8" id="archive-section">
+        <!-- Archive Header Bar -->
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-black/20 dark:border-white/15">
+          <div>
+            <div class="font-mono text-[11px] font-bold uppercase tracking-widest text-neutral-500 mb-1">
+              // CHRONOLOGICAL ARCHIVES (NEWEST TO OLDEST)
+            </div>
+            <h2 class="text-xl sm:text-2xl font-sans font-bold uppercase tracking-tight text-neutral-900 dark:text-neutral-100">
+              HISTORICAL REPOSITORY LOG
+            </h2>
+          </div>
+
+          <!-- Dynamic Reveal Status Counter -->
+          <div class="flex items-center gap-3 font-mono text-xs text-neutral-600 dark:text-neutral-400">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            <span id="scroll-counter">SCROLL DOWN TO REVEAL ARCHIVES</span>
+          </div>
+        </div>
+
+        <!-- Chronological Grid of Cards (Revealed progressively on scroll) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8" id="archive-grid">
+          {unpinnedProjects.map((item, idx) => {
+            const cardNum = idx + 4; // Starts from 4 onwards
+            const packageLabel = item.data.packageNum || `PAQUETE ${cardNum}`;
+            const metric = parseMetric(item.data.metric || '20 MIN');
+            const intensity = parseIntensity(item.data.intensity || 'PRODUCTION READY');
+            const cardImage = imageMap[cardNum] || '/images/code/code-4.svg';
+            const specs = item.data.specs && item.data.specs.length > 0 ? item.data.specs : item.data.technologies;
+            const dateStr = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(item.data.pubDate);
+
+            return (
+              <div
+                class="code-card scroll-reveal-card group relative flex flex-col border border-black dark:border-white/20 bg-[#ededeb] dark:bg-[#15171e] transition-all duration-300 hover:shadow-xl hover:-translate-y-1 opacity-0 translate-y-8"
+                data-technologies={(item.data.technologies || []).join(' ')}
+                data-card-index={cardNum}
+              >
+                <!-- Card Cell 1: Package Number -->
+                <div class="px-4 py-2.5 border-b border-black dark:border-white/20 flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200">
+                  <span>{packageLabel}</span>
+                  <span class="text-[10px] text-neutral-500 font-normal">{dateStr}</span>
+                </div>
+
+                <!-- Card Cell 2: Huge Uppercase Title -->
+                <div class="px-4 py-4 min-h-[92px] border-b border-black dark:border-white/20 flex items-start">
+                  <a href={`/code/${item.id}`} class="block w-full">
+                    <h3 class="text-2xl sm:text-[26px] font-sans font-bold uppercase tracking-tight leading-[1.05] text-neutral-900 dark:text-neutral-100 group-hover:text-[var(--accent)] transition-colors">
+                      {item.data.title}
+                    </h3>
+                  </a>
+                </div>
+
+                <!-- Card Cell 3: Details Split -->
+                <div class="grid grid-cols-12 border-b border-black dark:border-white/20 min-h-[110px]">
+                  <!-- Left Description (cols 7) -->
+                  <div class="col-span-7 p-3 text-[11px] leading-tight font-sans text-neutral-700 dark:text-neutral-300 border-r border-black dark:border-white/20 flex items-center">
+                    <p class="line-clamp-4">{item.data.description}</p>
+                  </div>
+                  <!-- Right Bulleted Specs (cols 5) -->
+                  <div class="col-span-5 p-3 flex flex-col justify-center font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-900 dark:text-neutral-100 space-y-1">
+                    {specs.slice(0, 3).map((spec: string) => (
+                      <div class="flex items-center gap-1.5 truncate">
+                        <span class="text-neutral-400 font-bold">•</span>
+                        <span class="truncate">{spec}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <!-- Card Cell 4: Bottom Visual + Metrics Split -->
+                <div class="grid grid-cols-12 min-h-[190px]">
+                  <!-- Left: Grayscale Graphic + Yellow Contour Wireframe Overlay -->
+                  <div class="col-span-7 relative overflow-hidden border-r border-black dark:border-white/20 bg-neutral-950 flex items-center justify-center">
+                    <img
+                      src={cardImage}
+                      alt={item.data.title}
+                      class="w-full h-full object-cover grayscale contrast-125 brightness-95 opacity-90 transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <!-- Signature Luminous Yellow Contour Overlay -->
+                    <div class="absolute inset-0 pointer-events-none flex items-center justify-center p-2">
+                      <ContourOverlay variant={cardNum} />
+                    </div>
+                  </div>
+
+                  <!-- Right: Stacked Metric + Intensity Boxes -->
+                  <div class="col-span-5 flex flex-col">
+                    <!-- Top Metric Box (Solid Vibrant Color) -->
+                    <div
+                      class="flex-1 p-3 flex flex-col items-center justify-center border-b border-black dark:border-white/20 text-center text-black"
+                      style={`background-color: ${item.data.metricColor || '#38bdf8'};`}
+                    >
+                      <span class="text-3xl sm:text-4xl font-mono font-black tracking-tight leading-none">
+                        {metric.val}
+                      </span>
+                      <span class="text-[10px] font-mono font-bold tracking-widest uppercase mt-0.5 opacity-90">
+                        {metric.unit}
+                      </span>
+                    </div>
+
+                    <!-- Bottom Intensity Box (Clean Neutral) -->
+                    <div class="flex-1 p-3 flex flex-col items-center justify-center text-center bg-[#ededeb] dark:bg-[#15171e]">
+                      <span class="text-sm font-mono font-bold uppercase tracking-tight text-neutral-900 dark:text-neutral-100 leading-tight">
+                        {intensity.main}
+                      </span>
+                      <span class="text-[9px] font-mono font-semibold tracking-widest uppercase text-neutral-500 dark:text-neutral-400 mt-0.5">
+                        {intensity.sub}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Quick Action Bar -->
+                <div class="px-4 py-2 border-t border-black/10 dark:border-white/10 bg-[#e8e6e1]/60 dark:bg-[#111217] flex items-center justify-between font-mono text-[10px]">
+                  <a href={`/code/${item.id}`} class="text-[var(--accent)] font-bold hover:underline inline-flex items-center gap-1">
+                    <span>EXPLORE SPECS</span> ↗
+                  </a>
+                  <span class="text-neutral-500">{item.data.category}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- 7. Bottom OS Terminal Footer -->
+      <div class="px-4 sm:px-8 py-4 border-t border-black dark:border-white/20 bg-[#e5e3df] dark:bg-[#0e0f13] flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] text-neutral-600 dark:text-neutral-400">
+        <div class="flex items-center gap-3">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>FACER® BRUTALIST ARCHITECTURE GRID // 9 PACKAGES INDEXED</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <a href="/code" class="hover:underline">TOP OF PAGE ↑</a>
+          <span>•</span>
+          <a href="/contact" class="hover:underline">CONTACT TERMINAL →</a>
+        </div>
+      </div>
+    </div>
   </div>
 </BaseLayout>
+
+<!-- ========================================================================= -->
+<!-- CLIENT-SIDE SCRIPT: SCROLL REVEAL & INTERACTIVE FILTER                    -->
+<!-- ========================================================================= -->
+<script>
+  import { gsap } from 'gsap';
+
+  function initCodePage() {
+    // -----------------------------------------------------------------
+    // 1. SCROLL REVEAL OBSERVER FOR OLDER ARTICLES (NEWEST TO OLDEST)
+    // -----------------------------------------------------------------
+    const scrollCards = document.querySelectorAll<HTMLElement>('.scroll-reveal-card');
+    const scrollCounter = document.getElementById('scroll-counter');
+    const totalArchiveCount = scrollCards.length;
+    let revealedCount = 0;
+
+    if ('IntersectionObserver' in window && scrollCards.length > 0) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const target = entry.target as HTMLElement;
+              // Animate entry smoothly with GSAP
+              gsap.to(target, {
+                opacity: 1,
+                y: 0,
+                duration: 0.65,
+                ease: 'power3.out',
+                clearProps: 'transform',
+              });
+
+              revealedCount++;
+              if (scrollCounter) {
+                scrollCounter.textContent = `REVEALED ${revealedCount} OF ${totalArchiveCount} ARCHIVES`;
+              }
+
+              observer.unobserve(target);
+            }
+          });
+        },
+        {
+          threshold: 0.15,
+          rootMargin: '0px 0px -40px 0px',
+        }
+      );
+
+      scrollCards.forEach((card) => {
+        observer.observe(card);
+      });
+    } else {
+      // Fallback: reveal immediately if observer not supported
+      scrollCards.forEach((card) => {
+        card.style.opacity = '1';
+        card.style.transform = 'none';
+      });
+    }
+
+    // -----------------------------------------------------------------
+    // 2. TECH FILTER BUTTONS
+    // -----------------------------------------------------------------
+    const filterButtons = document.querySelectorAll<HTMLButtonElement>('.code-filter-btn');
+    const allCards = document.querySelectorAll<HTMLElement>('.code-card');
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach((b) => {
+          b.classList.remove('active-filter', 'bg-black', 'text-white', 'dark:bg-white', 'dark:text-black');
+          b.classList.add('hover:bg-black/10', 'dark:hover:bg-white/10');
+        });
+
+        btn.classList.add('active-filter', 'bg-black', 'text-white', 'dark:bg-white', 'dark:text-black');
+        btn.classList.remove('hover:bg-black/10', 'dark:hover:bg-white/10');
+
+        const selectedTech = btn.getAttribute('data-tech') || 'all';
+
+        allCards.forEach((card) => {
+          const cardTechs = (card.getAttribute('data-technologies') || '').toLowerCase();
+          if (selectedTech === 'all' || cardTechs.includes(selectedTech.toLowerCase())) {
+            card.style.display = 'flex';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initCodePage);
+  document.addEventListener('astro:page-load', initCodePage);
+</script>

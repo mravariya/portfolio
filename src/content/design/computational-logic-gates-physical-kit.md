@@ -22,3 +22,4 @@ Each logic block (AND, OR, NOT, NAND, XOR) is an independent modular PCB with:
 - **Luminescent Truth States**: Dual-color surface mount LEDs illuminating inputs (amber) and resolved outputs (emerald).
 - **Physical Connectors**: Keys that prevent invalid backwards connections while allowing arbitrary combinatorial circuit trees.
 - **Auditory Feedback**: Tactile click toggles that let students feel the mechanical pulse of state changes.
+

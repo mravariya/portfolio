@@ -28,3 +28,4 @@ We designed a series of typographic and architectural posters installed at every
 - **Tug-of-War**: Evaluating algorithmic trade-offs (e.g., Space vs. Time complexity).
 
 By making these routines permanent visual fixtures of the studio, code review conversations shifted from "Why is this crashing?" to "Which invariant failed to hold?".
+

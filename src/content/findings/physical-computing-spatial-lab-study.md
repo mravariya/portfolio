@@ -19,3 +19,4 @@ How does the physical topology of a school lab impact collaborative output?
 
 - **Open Pod Geometry**: Hexagonal clustering increased cross-team hardware component sharing by 70% compared to traditional linear rows.
 - **Dedicated Testing Arenas**: Centralized floor space for autonomous robotics runs created natural peer spectator feedback loops.
+

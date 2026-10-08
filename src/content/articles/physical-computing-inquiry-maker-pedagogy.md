@@ -24,3 +24,4 @@ In traditional software tasks, off-by-one errors yield silent crashes or console
 - An LED flashing unevenly visually exposes loop timing latency.
 
 Integrating inquiry-led maker pedagogy empowers secondary learners to approach computer science as an experimental physical science.
+
