@@ -60,12 +60,24 @@ const design = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/design' }),
   schema: z.object({
     title: z.string(),
-    description: z.string(),
-    category: z.string(),
+    description: z.string().optional().default(''),
+    category: z.string().default('Design'),
     tools: z.array(z.string()).default([]),
     year: z.number().optional(),
+    pubDate: z.coerce.date().optional(),
+    date: z.coerce.date().optional(),
     featured: z.boolean().default(false),
-  }),
+    pinned: z.boolean().default(false),
+    heroSubtitle: z.string().optional(),
+    badge: z.string().optional(),
+    brickStyle: z.string().optional(),
+    accent: z.string().optional(),
+    image: z.string().optional(),
+  }).transform((data) => ({
+    ...data,
+    pubDate: data.pubDate || data.date || (data.year ? new Date(data.year, 5, 1) : new Date(2025, 0, 1)),
+    pinned: data.pinned || data.featured || false,
+  })),
 });
 
 const education = defineCollection({

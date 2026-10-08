@@ -3,8 +3,13 @@ title: "Learning Experience Architecture for Secondary CS"
 description: "A comprehensive pedagogical design system integrating Visible Thinking Routines and inquiry rubrics across IGCSE and A Level."
 category: "Learning Design"
 tools: ["Curriculum Design", "Visible Thinking Routines", "Design Thinking", "Rubrics"]
-year: 2025
+pubDate: 2026-04-01
+year: 2026
 featured: true
+pinned: true
+badge: "PEDAGOGICAL ARCHITECTURE"
+heroSubtitle: "HELLO: I AM MAHESH 👀 EDUCATOR × DESIGNER × PEDAGOGICAL ARCHITECT 🏛️"
+brickStyle: "hero"
 ---
 
 ## Design Rationale

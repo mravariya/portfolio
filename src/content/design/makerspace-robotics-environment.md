@@ -3,8 +3,12 @@ title: "Makerspace & Experiential Innovation Studio Blueprint"
 description: "Spatial and curricular design of school maker laboratories combining IoT, microcontrollers, AR/VR, and collaborative prototyping."
 category: "Experiential Space Design"
 tools: ["Maker Spaces", "IoT", "Robotics", "AR/VR Labs", "Prototyping Stations"]
-year: 2024
+pubDate: 2026-03-25
+year: 2026
 featured: true
+pinned: true
+badge: "SPATIAL ARCHITECTURE"
+brickStyle: "emblem"
 ---
 
 ## Physical & Pedagogical Integration

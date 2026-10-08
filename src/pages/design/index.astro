@@ -1,11 +1,490 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+
+// Fetch all markdown articles from design collection
+const allDesignArticles = await getCollection('design');
+
+// Separate top 3 pinned articles from the rest
+// Requirement: "top 3 are pined and other are latest to olderst order"
+const pinnedArticles = allDesignArticles
+  .filter((item) => item.data.pinned)
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+  .slice(0, 3);
+
+const unpinnedArticles = allDesignArticles
+  .filter((item) => !pinnedArticles.some((p) => p.id === item.id))
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+// Backfill pinned if fewer than 3 were marked pinned
+while (pinnedArticles.length < 3 && unpinnedArticles.length > 0) {
+  pinnedArticles.push(unpinnedArticles.shift()!);
+}
+
+const pinned1 = pinnedArticles[0]; // Hero Large Box (Top-Left)
+const pinned2 = pinnedArticles[1]; // Looped Emblem Box (Center-Top)
+const pinned3 = pinnedArticles[2]; // Status & Coin Discs Box (Right-Top)
+
+// Remaining articles in latest-to-oldest order
+const latest1 = unpinnedArticles[0]; // Clean Typography Brand (Center-Middle)
+const latest2 = unpinnedArticles[1]; // Holographic Sticker (Center-Bottom)
+const latest3 = unpinnedArticles[2]; // Pixel Art Playful (Right-Bottom)
+const latest4 = unpinnedArticles[3]; // Neon Starburst (Bottom-Left)
+const latest5 = unpinnedArticles[4]; // Engraved Crest (Bottom-Center)
+const latest6 = unpinnedArticles[5]; // Geometric Wings (Bottom-Right)
+const overflowArticles = unpinnedArticles.slice(6); // Any further articles in latest-to-oldest
 ---
 
 <BaseLayout
-  title="Design — Mahesh Ravariya"
-  description="Design section of Mahesh Ravariya."
+  title="Design & Visual Architecture | Mahesh Ravariya"
+  description="Modular bento exhibition of learning design systems, tactile computing, spatial architecture, and pedagogical heuristics by Mahesh Ravariya."
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 min-h-[60vh]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-24 min-h-[85vh]">
+    <!-- Page Header -->
+    <header class="mb-10 pb-6 border-b border-[var(--border-color)] flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-xs font-mono text-xs font-bold bg-[var(--accent)] text-white">
+            D
+          </span>
+          <span class="font-mono text-xs text-[var(--accent)] uppercase tracking-widest">
+            // DESIGN & EXPERIMENTAL ARCHITECTURE
+          </span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[var(--text-primary)] tracking-tight mb-2">
+          Design Gallery & Articles
+        </h1>
+        <p class="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
+          A modular bento showcase of design systems, spatial laboratories, visual heuristics, and pedagogical architecture. Click any brick to explore the full article.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3 font-mono text-xs text-[var(--text-muted)] self-start md:self-end">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-color)]">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>{allDesignArticles.length} Articles</span>
+        </span>
+        <span class="hidden sm:inline">•</span>
+        <span class="hidden sm:inline">Top 3 Pinned + Chronological Archive</span>
+      </div>
+    </header>
+
+    <!-- ========================================================================= -->
+    <!-- BENTO "WEIRD BRICK ARRANGE" GALLERY SHOWCASE                              -->
+    <!-- ========================================================================= -->
+    <div class="space-y-4 sm:space-y-5">
+      
+      <!-- TOP COMPOSITION: Hero Large (Left) + Center Column + Right Column -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        
+        <!-- ===================================================================== -->
+        <!-- BRICK 1: PINNED HERO LARGE CARD (Col 1-5)                             -->
+        <!-- ===================================================================== -->
+        {pinned1 && (
+          <a
+            href={`/design/${pinned1.id}`}
+            class="bento-brick lg:col-span-6 xl:col-span-5 group relative bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-3xl p-6 sm:p-8 flex flex-col justify-between overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1.5 hover:border-[var(--accent)]/50 transition-all duration-300 no-underline text-inherit cursor-pointer"
+          >
+            <!-- Top Bar: Logo & Live Clock -->
+            <div class="flex items-center justify-between pb-4">
+              <div class="w-10 h-10 rounded-xl bg-[var(--text-primary)] text-[var(--bg-canvas)] flex items-center justify-center font-display font-black text-lg shadow-sm">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 8l5 5 5-5"></path>
+                  <path d="M7 16l5-5 5 5"></path>
+                </svg>
+              </div>
+
+              <!-- Live Clock / Article Date -->
+              <div class="text-right font-mono text-xs text-[var(--text-muted)]">
+                <div id="hero-clock-date">
+                  {new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', year: 'numeric' }).format(pinned1.data.pubDate)}
+                </div>
+                <div id="hero-clock-time" class="text-base font-bold text-[var(--text-primary)]">
+                  16:20
+                </div>
+              </div>
+            </div>
+
+            <!-- Big Expressive Typography (Reference Aesthetic) -->
+            <div class="my-auto py-8 sm:py-12">
+              <span class="inline-block px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider bg-[var(--accent)]/15 text-[var(--accent)] mb-4">
+                📌 Pinned #01 • {pinned1.data.badge || pinned1.data.category}
+              </span>
+              <h2 class="text-2xl sm:text-3xl lg:text-4xl xl:text-[40px] font-display font-black text-[var(--text-primary)] tracking-tight leading-[1.12] uppercase group-hover:text-[var(--accent)] transition-colors">
+                {pinned1.data.heroSubtitle || pinned1.data.title}
+              </h2>
+              <p class="font-body text-sm sm:text-base text-[var(--text-secondary)] mt-4 line-clamp-2 max-w-lg leading-relaxed">
+                {pinned1.data.description}
+              </p>
+            </div>
+
+            <!-- Footer: Navigation Tags & Flags -->
+            <div class="pt-4 border-t border-[var(--border-color)]/70 flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
+              <div class="flex flex-wrap gap-2.5 uppercase tracking-wider text-[var(--text-muted)] text-[11px]">
+                {pinned1.data.tools?.slice(0, 4).map((tool: string) => (
+                  <span>#{tool}</span>
+                ))}
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[11px] text-[var(--accent)] font-semibold group-hover:translate-x-1 transition-transform">
+                  Read Article →
+                </span>
+                <span class="text-sm">🏛️</span>
+              </div>
+            </div>
+          </a>
+        )}
+
+        <!-- ===================================================================== -->
+        <!-- CENTER STACK: 3 Stacked Bricks (Col 6-9)                              -->
+        <!-- ===================================================================== -->
+        <div class="lg:col-span-3 xl:col-span-4 flex flex-col gap-4 sm:gap-5">
+          
+          <!-- BRICK 2: PINNED #02 - ELEGANT LOOPED EMBLEM -->
+          {pinned2 && (
+            <a
+              href={`/design/${pinned2.id}`}
+              class="bento-brick flex-1 group relative bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-3xl p-6 flex flex-col justify-between overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1.5 hover:border-[var(--accent)]/50 transition-all duration-300 no-underline text-inherit cursor-pointer min-h-[190px]"
+            >
+              <div class="flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
+                <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold bg-amber-500/15 text-amber-500">
+                  📌 Pinned #02
+                </span>
+                <span>{pinned2.data.year || '2026'}</span>
+              </div>
+
+              <!-- Looped Emblem Insignia (Matches Reference Image) -->
+              <div class="my-auto py-3 text-center">
+                <div class="w-20 h-20 mx-auto text-[#c59d5f] dark:text-[#e0b878] group-hover:scale-105 transition-transform duration-300">
+                  <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-sm" fill="none" stroke="currentColor">
+                    <rect x="15" y="15" width="70" height="70" rx="20" stroke="currentColor" stroke-width="2" stroke-opacity="0.3" />
+                    <path d="M40 32 C40 25 48 25 48 32 C48 42 38 49 38 59 C38 65 45 67 50 62 C55 67 62 65 62 59 C62 49 52 42 52 32 C52 25 60 25 60 32 C60 42 40 52 40 62" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="50" cy="48" r="3" fill="currentColor" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="text-center">
+                <h3 class="font-display font-bold text-sm sm:text-base text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-1">
+                  {pinned2.data.title}
+                </h3>
+                <span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider uppercase">
+                  {pinned2.data.badge || pinned2.data.category}
+                </span>
+              </div>
+            </a>
+          )}
+
+          <!-- BRICK 4: LATEST #01 - MINIMALIST TYPOGRAPHY BRAND -->
+          {latest1 && (
+            <a
+              href={`/design/${latest1.id}`}
+              class="bento-brick group relative bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-3xl p-5 flex flex-col justify-center items-center text-center overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1.5 hover:border-[var(--accent)]/50 transition-all duration-300 no-underline text-inherit cursor-pointer min-h-[120px]"
+            >
+              <span class="font-mono text-[9px] uppercase tracking-widest text-[var(--text-muted)] mb-1">
+                LATEST ENTRY // {latest1.data.year || '2026'}
+              </span>
+              <h3 class="font-display font-black text-lg sm:text-xl tracking-widest uppercase text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+                {latest1.data.title.split(':')[0]}
+              </h3>
+              <p class="font-mono text-[10px] text-[var(--text-secondary)] tracking-wider uppercase mt-0.5">
+                {latest1.data.category}
+              </p>
+            </a>
+          )}
+
+          <!-- BRICK 5: LATEST #02 - HOLOGRAPHIC PSYCHEDELIC STICKER -->
+          {latest2 && (
+            <a
+              href={`/design/${latest2.id}`}
+              class="bento-brick group relative bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-3xl p-5 flex flex-col justify-between items-center text-center overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1.5 hover:border-[var(--accent)]/50 transition-all duration-300 no-underline text-inherit cursor-pointer min-h-[170px]"
+            >
+              <!-- Holographic Sticker Badge -->
+              <div class="my-auto relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-fuchsia-500 via-cyan-400 to-indigo-500 opacity-75 blur-xs group-hover:rotate-180 transition-transform duration-1000"></div>
+                <div class="relative z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[var(--bg-canvas)] border-2 border-white/50 flex flex-col items-center justify-center p-2 text-center shadow-inner">
+                  <span class="font-display font-black text-[9px] sm:text-[10px] leading-tight uppercase tracking-wider text-[var(--text-primary)]">
+                    FAST FORWARD
+                  </span>
+                  <span class="font-mono text-[8px] text-[var(--accent)] font-bold">
+                    MAKER SPRINT
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="font-display font-bold text-xs sm:text-sm text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-1">
+                  {latest2.data.title}
+                </h4>
+                <span class="font-mono text-[9px] text-[var(--text-muted)]">
+                  {latest2.data.tools?.[0] || 'Physical Computing'}
+                </span>
+              </div>
+            </a>
+          )}
+
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- RIGHT STACK: Status Pill + Metallic Discs + Pixel Art (Col 10-12)     -->
+        <!-- ===================================================================== -->
+        <div class="lg:col-span-3 xl:col-span-3 flex flex-col gap-4 sm:gap-5">
+          
+          <!-- BRICK 3: PINNED #03 - STATUS PILL & 3D BLUE DISCS -->
+          {pinned3 && (
+            <a
+              href={`/design/${pinned3.id}`}
+              class="bento-brick flex-1 group relative bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-3xl p-6 flex flex-col justify-between overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1.5 hover:border-[var(--accent)]/50 transition-all duration-300 no-underline text-inherit cursor-pointer min-h-[220px]"
+            >
+              <!-- Top Status Pill Bar (Matches Reference Image) -->
+              <div class="flex items-center justify-between px-3.5 py-1.5 rounded-full bg-[var(--bg-canvas)] border border-[var(--border-color)]">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                  <span class="font-mono text-[10px] font-bold text-[var(--text-primary)] tracking-wider">ONLINE</span>
+                </div>
+                <span class="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center text-xs font-bold leading-none">+</span>
+              </div>
+
+              <!-- 3D Metallic Blue Floating Discs (Matches Reference Image) -->
+              <div class="my-auto py-4 flex flex-col items-center justify-center gap-2">
+                <div class="w-16 h-5 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 shadow-[0_6px_10px_rgba(6,182,212,0.4)] transform -rotate-12 group-hover:translate-y-[-4px] transition-transform"></div>
+                <div class="w-16 h-5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 shadow-[0_6px_10px_rgba(37,99,235,0.4)] transform -rotate-12 group-hover:translate-y-[-2px] transition-transform"></div>
+                <div class="w-16 h-5 rounded-full bg-gradient-to-r from-blue-700 to-cyan-600 shadow-[0_6px_10px_rgba(29,78,216,0.4)] transform -rotate-12"></div>
+              </div>
+
+              <div class="text-center">
+                <span class="font-mono text-[10px] text-amber-500 font-bold uppercase tracking-wider block mb-0.5">
+                  📌 Pinned #03
+                </span>
+                <h4 class="font-display font-bold text-xs sm:text-sm text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-1">
+                  {pinned3.data.title}
+                </h4>
+              </div>
+            </a>
+          )}
+
+          <!-- BRICK 6: LATEST #03 - PIXEL ART STICKER CARD -->
+          {latest3 && (
+            <a
+              href={`/design/${latest3.id}`}
+              class="bento-brick group relative bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-3xl p-5 flex flex-col justify-between items-center text-center overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1.5 hover:border-[var(--accent)]/50 transition-all duration-300 no-underline text-inherit cursor-pointer min-h-[200px]"
+            >
+              <!-- Retro Pixel Mascot Sticker (Matches Reference Pikachu Card) -->
+              <div class="my-auto flex flex-col items-center">
+                <div class="w-16 h-16 mb-2 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <svg viewBox="0 0 16 16" class="w-14 h-14 text-amber-400 drop-shadow-sm" style="image-rendering: pixelated;" fill="currentColor">
+                    <path d="M4 1h2v2H4zM10 1h2v2h-2zM3 3h3v2H3zM10 3h3v2h-3zM2 5h12v7H2zM4 7h2v2H4zM10 7h2v2h-2zM6 9h4v1H6zM7 10h2v1H7z" />
+                    <path d="M4 8h1v3H4zM11 8h1v3h-1z" fill="#38bdf8" />
+                  </svg>
+                </div>
+                <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-2">
+                  {latest3.data.badge || 'EXPERIMENTAL SPRINT // 2026'}
+                </p>
+                <div class="inline-block px-4 py-1.5 rounded-full bg-[var(--text-primary)] text-[var(--bg-canvas)] font-mono text-[10px] font-bold uppercase group-hover:bg-[var(--accent)] group-hover:text-white transition-colors shadow-xs">
+                  READ ARTICLE
+                </div>
+              </div>
+
+              <div class="w-full pt-2 border-t border-[var(--border-color)]/50">
+                <h4 class="font-display font-semibold text-xs text-[var(--text-primary)] truncate">
+                  {latest3.data.title}
+                </h4>
+              </div>
+            </a>
+          )}
+
+        </div>
+
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- BOTTOM ROW: 3 Distinctive Wide/Square Bricks (Latest #04, #05, #06)       -->
+      <!-- ========================================================================= -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        
+        <!-- BRICK 7: LATEST #04 - NEON PASTEL STARBURST GLYPH -->
+        {latest4 && (
+          <a
+            href={`/design/${latest4.id}`}
+            class="bento-brick group relative bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-3xl p-6 sm:p-7 flex flex-col justify-between items-center text-center overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1.5 hover:border-[var(--accent)]/50 transition-all duration-300 no-underline text-inherit cursor-pointer min-h-[220px]"
+          >
+            <!-- Neon Pastel Starburst / ANIMO Glyph -->
+            <div class="my-auto relative w-24 h-24 flex items-center justify-center">
+              <div class="absolute inset-0 bg-gradient-to-tr from-purple-400 via-pink-400 to-teal-300 opacity-80 rounded-2xl transform rotate-45 scale-75 blur-xs group-hover:rotate-90 transition-transform duration-700"></div>
+              <div class="relative z-10 font-display font-black text-xs tracking-widest text-slate-900 dark:text-white flex flex-col items-center">
+                <span class="text-[9px] text-purple-600 dark:text-purple-300 font-mono">2025</span>
+                <span class="text-base font-black tracking-tighter">ANIMO</span>
+                <span class="text-[8px] text-teal-600 dark:text-teal-300 font-mono">CODE</span>
+              </div>
+            </div>
+
+            <div>
+              <span class="font-mono text-[10px] text-[var(--text-muted)] uppercase tracking-wider block mb-1">
+                {latest4.data.category}
+              </span>
+              <h4 class="font-display font-bold text-base text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-1">
+                {latest4.data.title}
+              </h4>
+            </div>
+          </a>
+        )}
+
+        <!-- BRICK 8: LATEST #05 - INTRICATE ENGRAVED HERALDIC CREST -->
+        {latest5 && (
+          <a
+            href={`/design/${latest5.id}`}
+            class="bento-brick group relative bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-3xl p-6 sm:p-7 flex flex-col justify-between items-center text-center overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1.5 hover:border-[var(--accent)]/50 transition-all duration-300 no-underline text-inherit cursor-pointer min-h-[220px]"
+          >
+            <!-- Intricate Engraved Crest (Sword / Compass / Hardware Emblem) -->
+            <div class="my-auto w-24 h-24 flex items-center justify-center text-[var(--text-primary)] group-hover:scale-105 transition-transform duration-300">
+              <svg viewBox="0 0 100 100" class="w-20 h-20" fill="none" stroke="currentColor">
+                <circle cx="50" cy="50" r="38" stroke-width="2" stroke-dasharray="2 3" opacity="0.6" />
+                <polygon points="50,15 58,42 85,50 58,58 50,85 42,58 15,50 42,42" stroke-width="2.5" fill="currentColor" fill-opacity="0.1" />
+                <circle cx="50" cy="50" r="14" stroke-width="2" fill="currentColor" fill-opacity="0.2" />
+                <line x1="50" y1="10" x2="50" y2="90" stroke-width="2" />
+                <line x1="10" y1="50" x2="90" y2="50" stroke-width="2" />
+              </svg>
+            </div>
+
+            <div>
+              <span class="font-mono text-[10px] text-[var(--text-muted)] uppercase tracking-wider block mb-1">
+                {latest5.data.category}
+              </span>
+              <h4 class="font-display font-bold text-base text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-1">
+                {latest5.data.title}
+              </h4>
+            </div>
+          </a>
+        )}
+
+        <!-- BRICK 9: LATEST #06 - AERODYNAMIC WING IDENTITY -->
+        {latest6 && (
+          <a
+            href={`/design/${latest6.id}`}
+            class="bento-brick group relative bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-3xl p-6 sm:p-7 flex items-center justify-center gap-5 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1.5 hover:border-[var(--accent)]/50 transition-all duration-300 no-underline text-inherit cursor-pointer min-h-[220px]"
+          >
+            <!-- Modern Aerodynamic Wing Logo (ADW Style) -->
+            <div class="w-14 h-14 flex-shrink-0 text-[var(--text-primary)] group-hover:scale-110 transition-transform duration-300">
+              <svg viewBox="0 0 60 60" class="w-full h-full" fill="currentColor">
+                <path d="M30 5 C38 18 38 28 30 35 C22 28 22 18 30 5 Z" />
+                <path d="M10 40 C22 35 30 40 34 50 C24 50 16 46 10 40 Z" />
+                <path d="M50 40 C38 35 30 40 26 50 C36 50 44 46 50 40 Z" />
+              </svg>
+            </div>
+
+            <div class="text-left flex-1 min-w-0">
+              <span class="font-mono text-[10px] text-[var(--text-muted)] uppercase tracking-wider block mb-1">
+                {latest6.data.category}
+              </span>
+              <h4 class="font-display font-black text-base sm:text-lg text-[var(--text-primary)] leading-snug group-hover:text-[var(--accent)] transition-colors line-clamp-2">
+                {latest6.data.title}
+              </h4>
+              <p class="font-mono text-[10px] text-[var(--text-muted)] mt-1 truncate">
+                {latest6.data.tools?.join(' • ') || 'Information Architecture'}
+              </p>
+            </div>
+          </a>
+        )}
+
+      </div>
+
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- DYNAMIC OVERFLOW: Additional Articles in Latest-to-Oldest Order            -->
+    <!-- ========================================================================= -->
+    {overflowArticles.length > 0 && (
+      <div class="mt-14 pt-10 border-t border-[var(--border-color)]">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[var(--accent)]"></span>
+            <h3 class="font-display font-bold text-xl sm:text-2xl text-[var(--text-primary)]">
+              Chronological Archive (Latest to Oldest)
+            </h3>
+          </div>
+          <span class="font-mono text-xs text-[var(--text-muted)]">
+            {overflowArticles.length} Additional Articles
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {overflowArticles.map((article) => (
+            <a
+              href={`/design/${article.id}`}
+              class="bento-brick group relative bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-3xl p-6 flex flex-col justify-between shadow-sm hover:shadow-xl hover:-translate-y-1.5 hover:border-[var(--accent)]/50 transition-all duration-300 no-underline text-inherit"
+            >
+              <div>
+                <div class="flex items-center justify-between text-xs font-mono text-[var(--text-muted)] mb-3">
+                  <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-canvas)] border border-[var(--border-color)] text-[var(--accent)] font-semibold">
+                    {article.data.category}
+                  </span>
+                  <time datetime={article.data.pubDate.toISOString()}>
+                    {new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(article.data.pubDate)}
+                  </time>
+                </div>
+                <h4 class="font-display font-bold text-base sm:text-lg text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors mb-2 leading-snug">
+                  {article.data.title}
+                </h4>
+                <p class="text-xs sm:text-sm text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
+                  {article.data.description}
+                </p>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-[var(--border-color)] flex items-center justify-between text-xs font-mono">
+                <span class="text-[var(--text-muted)]">{article.data.year || '2026'}</span>
+                <span class="text-[var(--accent)] font-semibold group-hover:translate-x-1 transition-transform">
+                  Read Article →
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
   </div>
 </BaseLayout>
+
+<style>
+  .bento-brick {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  /* Light Theme Bento Card Shadows */
+  .bento-brick {
+    box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+
+  .bento-brick:hover {
+    box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.12), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+  }
+
+  /* Dark Theme Bento Card Shadows */
+  :global(.dark) .bento-brick,
+  :global([data-theme="dark"]) .bento-brick {
+    background-color: #141722;
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.5);
+  }
+
+  :global(.dark) .bento-brick:hover,
+  :global([data-theme="dark"]) .bento-brick:hover {
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.7);
+  }
+</style>
+
+<script is:inline>
+  // Real-time live clock ticker for the hero bento brick
+  function updateLiveClock() {
+    const timeEl = document.getElementById('hero-clock-time');
+    if (!timeEl) return;
+    const now = new Date();
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    timeEl.textContent = `${hours}:${minutes}`;
+  }
+
+  setInterval(updateLiveClock, 1000);
+  updateLiveClock();
+</script>
