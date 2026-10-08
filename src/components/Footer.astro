@@ -1,6 +1,13 @@
 ---
 import { resume } from '../data/resume';
 
+interface Props {
+  isGetInTouch?: boolean;
+}
+
+const { isGetInTouch = false } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
+const isContactPage = isGetInTouch || currentPath === '/get-in-touch' || currentPath === '/contact';
 const currentYear = new Date().getFullYear();
 ---
 
@@ -17,20 +24,21 @@ const currentYear = new Date().getFullYear();
     <div class="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-10 items-stretch">
       <!-- Column 1: Identity with Watermark on Left -->
       <div class="md:col-span-2 flex items-start gap-5 sm:gap-7 lg:gap-8 h-full">
-        <!-- Large Transparent Watermark Logo on Left Side (Not covering content) -->
-        <div
-          class="shrink-0 pointer-events-none select-none opacity-[0.09] dark:opacity-[0.14] transition-opacity h-full flex items-center"
-          aria-hidden="true"
-        >
-          <img
-            src="/logo.svg"
-            alt=""
-            class="h-44 sm:h-52 md:h-56 lg:h-60 w-auto object-contain max-h-full"
-            style="transform: rotate(-7deg); transform-origin: center center;"
-            width="388"
-            height="830"
-          />
-        </div>
+        {!isContactPage && (
+          <div
+            class="shrink-0 pointer-events-none select-none opacity-[0.09] dark:opacity-[0.14] transition-opacity h-full flex items-center"
+            aria-hidden="true"
+          >
+            <img
+              src="/logo.svg"
+              alt=""
+              class="h-44 sm:h-52 md:h-56 lg:h-60 w-auto object-contain max-h-full"
+              style="transform: rotate(-7deg); transform-origin: center center;"
+              width="388"
+              height="830"
+            />
+          </div>
+        )}
 
         <!-- Identity Content (Completely Uncovered, Full Height) -->
         <div class="flex-1 flex flex-col justify-between h-full space-y-4 max-w-md">
@@ -210,29 +218,61 @@ const currentYear = new Date().getFullYear();
         </div>
       </div>
 
-      <!-- Column 3: Direct Inquiries (Right Corner) -->
+      <!-- Column 3: Direct Inquiries or Bappa.png on Get In Touch Page -->
       <div class="h-full flex flex-col justify-between">
-        <div class="space-y-2">
-          <img
-            src="/footer.svg"
-            alt="Direct Connect"
-            class="w-[110px] h-auto object-contain select-none"
-            width="110"
-            height="165"
-          />
-          <h4 class="font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] font-bold">
-            Direct Connect
-          </h4>
-        </div>
-        <div class="space-y-2 text-xs pt-2">
-          <p class="text-[var(--text-muted)]">Inquiries for Cambridge/IB teaching, technical leadership, or speaking:</p>
-          <a
-            href="/get-in-touch"
-            class="inline-block font-mono text-xs text-[var(--accent)] hover:underline"
-          >
-            Direct Inquiry Form →
-          </a>
-        </div>
+        {isContactPage ? (
+          <div class="space-y-3">
+            <div class="space-y-2">
+              <img
+                src="/bappa.png"
+                alt="Shree Ganesha (Bappa)"
+                class="w-36 sm:w-44 md:w-52 h-auto object-contain rounded-xs shadow-md border border-[var(--border-color)]/50 transition-transform hover:scale-105"
+                width="200"
+                height="140"
+                loading="lazy"
+              />
+              <h4 class="font-mono text-xs uppercase tracking-wider text-[var(--accent)] font-bold">
+                Direct Contact
+              </h4>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <p class="text-[var(--text-secondary)] leading-relaxed">
+                You can directly email to{" "}
+                <a
+                  href="mailto:mahesh@mravariya.pw"
+                  class="text-[var(--accent)] font-semibold hover:underline break-all"
+                >
+                  mahesh@mravariya.pw
+                </a>{" "}
+                for any inquiry, feedback or in general.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div>
+            <div class="space-y-2">
+              <img
+                src="/footer.svg"
+                alt="Direct Connect"
+                class="w-[110px] h-auto object-contain select-none"
+                width="110"
+                height="165"
+              />
+              <h4 class="font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] font-bold">
+                Direct Connect
+              </h4>
+            </div>
+            <div class="space-y-2 text-xs pt-2">
+              <p class="text-[var(--text-muted)]">Inquiries for Cambridge/IB teaching, technical leadership, or speaking:</p>
+              <a
+                href="/get-in-touch"
+                class="inline-block font-mono text-xs text-[var(--accent)] hover:underline"
+              >
+                Direct Inquiry Form →
+              </a>
+            </div>
+          </div>
+        )}
       </div>
     </div>
 
