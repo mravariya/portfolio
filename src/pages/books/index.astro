@@ -15,77 +15,91 @@ const renderedPosts = await Promise.all(
     const words = post.body ? post.body.trim().split(/\s+/).length : 600;
     const readingTime = Math.max(1, Math.ceil(words / 200));
     
-    // Distinct vintage leather & cloth color themes for authentic library feel
+    // Curated archival bindings with realistic cylindrical shading and metallic foils
     const bookPalettes = [
       {
         id: 'crimson',
         name: 'Oxblood Morocco Leather',
-        bg: 'linear-gradient(90deg, #3d0d10 0%, #5e161c 20%, #7d2027 50%, #5e161c 80%, #380a0d 100%)',
-        border: '#932d36',
-        foil: '#f5d78e',
-        ribbon: '#d9381e',
-        accentRgb: '217, 56, 30',
-        coverBg: 'linear-gradient(135deg, #481014 0%, #2f080b 100%)',
+        bg: 'linear-gradient(90deg, #2a0709 0%, #440e13 8%, #6e1721 22%, #8e202b 38%, #66161f 65%, #3d0b10 88%, #200507 100%)',
+        spineBg: 'linear-gradient(90deg, #2a0709 0%, #440e13 8%, #6e1721 22%, #8e202b 38%, #66161f 65%, #3d0b10 88%, #200507 100%)',
+        border: '#8e202b',
+        foil: '#fae3a0',
+        foilShadow: '0 1px 1px rgba(0,0,0,0.9), 0 -1px 0 rgba(255,255,255,0.2)',
+        ribbon: 'linear-gradient(180deg, #dc2626 0%, #991b1b 100%)',
+        accentRgb: '220, 38, 38',
+        coverBg: 'linear-gradient(135deg, #4d1015 0%, #29070a 100%)',
       },
       {
         id: 'navy',
-        name: 'Prussian Cloth Binding',
-        bg: 'linear-gradient(90deg, #0b1424 0%, #152542 20%, #1e355e 50%, #152542 80%, #080f1c 100%)',
-        border: '#2c4d87',
-        foil: '#e2e8f0',
-        ribbon: '#38bdf8',
+        name: 'Prussian Cloth Buckram',
+        bg: 'linear-gradient(90deg, #070e1c 0%, #0d1a33 8%, #162c57 22%, #22427f 38%, #172d58 65%, #0e1c36 88%, #050a14 100%)',
+        spineBg: 'linear-gradient(90deg, #070e1c 0%, #0d1a33 8%, #162c57 22%, #22427f 38%, #172d58 65%, #0e1c36 88%, #050a14 100%)',
+        border: '#2a5298',
+        foil: '#e9f0f8',
+        foilShadow: '0 1px 1px rgba(0,0,0,0.9), 0 -1px 0 rgba(255,255,255,0.25)',
+        ribbon: 'linear-gradient(180deg, #38bdf8 0%, #0284c7 100%)',
         accentRgb: '56, 189, 248',
-        coverBg: 'linear-gradient(135deg, #13223d 0%, #0a1322 100%)',
+        coverBg: 'linear-gradient(135deg, #13274f 0%, #091326 100%)',
       },
       {
         id: 'forest',
-        name: 'Forest Emerald Calfskin',
-        bg: 'linear-gradient(90deg, #091a11 0%, #133322 20%, #1d4d34 50%, #133322 80%, #06140d 100%)',
+        name: 'British Emerald Calfskin',
+        bg: 'linear-gradient(90deg, #05140b 0%, #0d2617 8%, #153f27 22%, #215c3a 38%, #164028 65%, #0e2819 88%, #040f08 100%)',
+        spineBg: 'linear-gradient(90deg, #05140b 0%, #0d2617 8%, #153f27 22%, #215c3a 38%, #164028 65%, #0e2819 88%, #040f08 100%)',
         border: '#2a6a48',
-        foil: '#f7df94',
-        ribbon: '#22c55e',
+        foil: '#fae498',
+        foilShadow: '0 1px 1px rgba(0,0,0,0.9), 0 -1px 0 rgba(255,255,255,0.2)',
+        ribbon: 'linear-gradient(180deg, #22c55e 0%, #15803d 100%)',
         accentRgb: '34, 197, 94',
-        coverBg: 'linear-gradient(135deg, #122e1f 0%, #08170f 100%)',
+        coverBg: 'linear-gradient(135deg, #133a23 0%, #07170e 100%)',
       },
       {
         id: 'amber',
         name: 'Antique Cognac Leather',
-        bg: 'linear-gradient(90deg, #331908 0%, #592e12 20%, #7a411c 50%, #592e12 80%, #291305 100%)',
-        border: '#9e5627',
-        foil: '#fae3a2',
-        ribbon: '#eab308',
-        accentRgb: '234, 179, 8',
-        coverBg: 'linear-gradient(135deg, #45220c 0%, #231005 100%)',
+        bg: 'linear-gradient(90deg, #261205 0%, #3e1f0a 8%, #643412 22%, #85471b 38%, #623311 65%, #3c1e09 88%, #1a0b02 100%)',
+        spineBg: 'linear-gradient(90deg, #261205 0%, #3e1f0a 8%, #643412 22%, #85471b 38%, #623311 65%, #3c1e09 88%, #1a0b02 100%)',
+        border: '#9a5323',
+        foil: '#fae8b2',
+        foilShadow: '0 1px 1px rgba(0,0,0,0.9), 0 -1px 0 rgba(255,255,255,0.2)',
+        ribbon: 'linear-gradient(180deg, #f59e0b 0%, #b45309 100%)',
+        accentRgb: '245, 158, 11',
+        coverBg: 'linear-gradient(135deg, #48230c 0%, #210e04 100%)',
       },
       {
         id: 'plum',
         name: 'Imperial Plum Velvet',
-        bg: 'linear-gradient(90deg, #240a1b 0%, #3d1430 20%, #541d43 50%, #3d1430 80%, #1a0613 100%)',
-        border: '#782d61',
-        foil: '#fcd34d',
-        ribbon: '#ec4899',
+        bg: 'linear-gradient(90deg, #1a0614 0%, #2d0e25 8%, #47193b 22%, #622452 38%, #45183a 65%, #2a0c23 88%, #12030e 100%)',
+        spineBg: 'linear-gradient(90deg, #1a0614 0%, #2d0e25 8%, #47193b 22%, #622452 38%, #45183a 65%, #2a0c23 88%, #12030e 100%)',
+        border: '#7a2965',
+        foil: '#fce59e',
+        foilShadow: '0 1px 1px rgba(0,0,0,0.9), 0 -1px 0 rgba(255,255,255,0.2)',
+        ribbon: 'linear-gradient(180deg, #ec4899 0%, #be185d 100%)',
         accentRgb: '236, 72, 153',
-        coverBg: 'linear-gradient(135deg, #38122c 0%, #1c0715 100%)',
+        coverBg: 'linear-gradient(135deg, #3f1435 0%, #1d0718 100%)',
       },
       {
         id: 'obsidian',
         name: 'Charcoal Slate Buckram',
-        bg: 'linear-gradient(90deg, #101216 0%, #1e222a 20%, #2d333f 50%, #1e222a 80%, #0c0e11 100%)',
-        border: '#454c5c',
-        foil: '#f8fafc',
-        ribbon: '#94a3b8',
+        bg: 'linear-gradient(90deg, #0d0f12 0%, #171b21 8%, #252c36 22%, #384251 38%, #252b34 65%, #16191f 88%, #090a0d 100%)',
+        spineBg: 'linear-gradient(90deg, #0d0f12 0%, #171b21 8%, #252c36 22%, #384251 38%, #252b34 65%, #16191f 88%, #090a0d 100%)',
+        border: '#455062',
+        foil: '#f1f5f9',
+        foilShadow: '0 1px 1px rgba(0,0,0,0.9), 0 -1px 0 rgba(255,255,255,0.25)',
+        ribbon: 'linear-gradient(180deg, #94a3b8 0%, #475569 100%)',
         accentRgb: '148, 163, 184',
-        coverBg: 'linear-gradient(135deg, #1c2027 0%, #0e1014 100%)',
+        coverBg: 'linear-gradient(135deg, #202630 0%, #0e1115 100%)',
       },
     ];
 
     const palette = bookPalettes[idx % bookPalettes.length];
 
-    // Varied organic book heights and spine widths for authentic vintage library realism
-    const spineHeights = [270, 290, 260, 280, 305, 265];
+    // Varied organic book heights, spine widths, and natural library tilts for tactile realism
+    const spineHeights = [282, 302, 272, 290, 310, 276];
     const spineWidths = [48, 54, 46, 52, 58, 50];
+    const spineTilts = ['-0.8deg', '0.6deg', '-0.4deg', '1.1deg', '0deg', '-1.2deg'];
     const height = spineHeights[idx % spineHeights.length];
     const width = spineWidths[idx % spineWidths.length];
+    const tilt = spineTilts[idx % spineTilts.length];
 
     return {
       post,
@@ -94,6 +108,7 @@ const renderedPosts = await Promise.all(
       palette,
       height,
       width,
+      tilt,
       volNumber: idx + 1,
     };
   })
@@ -271,83 +286,131 @@ const pinnedThree = [...featuredPosts, ...remainingPosts].slice(0, 3);
         </div>
       </div>
 
-      <!-- The Grand Library Bookcase (Stacked Wooden Shelves) -->
-      <div class="library-bookcase relative rounded-xl p-4 sm:p-6 lg:p-8 bg-[#1a120c] dark:bg-[#100a06] border-4 border-[#3a2214] shadow-2xl overflow-hidden">
-        <!-- Background Antique Wood Planking -->
+      <!-- The Architectural Curated Library Bookcase -->
+      <div class="library-bookcase relative rounded-2xl p-5 sm:p-8 lg:p-10 border border-[var(--border-color)] shadow-xl overflow-hidden transition-colors duration-300">
+        <!-- Subtle Architectural Vertical Fluting & Gallery Wall Texture -->
         <div
-          class="absolute inset-0 pointer-events-none opacity-20"
-          style="background-image: repeating-linear-gradient(90deg, #000 0px, #000 2px, transparent 2px, transparent 80px);"
+          class="absolute inset-0 pointer-events-none opacity-30 dark:opacity-15"
+          style="background-image: repeating-linear-gradient(90deg, var(--border-color) 0px, var(--border-color) 1px, transparent 1px, transparent 96px);"
         ></div>
-        <div class="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/40 via-transparent to-black/60"></div>
+        <div class="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/[0.03] dark:from-black/40 via-transparent to-black/[0.08] dark:to-black/60"></div>
 
         <!-- Stacked Shelves based on Tags -->
-        <div class="space-y-16 relative z-10" id="library-shelves-stack">
+        <div class="space-y-16 sm:space-y-20 relative z-10" id="library-shelves-stack">
           {shelfGroups.map((group, groupIdx) => (
             <div
               class="shelf-section transition-all duration-300"
               id={group.id}
               data-shelf-tags={JSON.stringify(group.tags)}
             >
-              <!-- Shelf Header & Brass Label Plaque -->
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 px-2">
+              <!-- Shelf Header & Architectural Tag Pill Bar -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 px-2">
                 <div>
-                  <h3 class="font-display text-lg sm:text-xl font-bold text-[#f7e7ce] tracking-wide flex items-center gap-2">
-                    <span class="text-[var(--accent)] font-mono text-sm">STACK {groupIdx + 1} //</span>
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="font-mono text-xs font-bold text-[var(--accent)] tracking-wider">
+                      COLLECTION // 0{groupIdx + 1}
+                    </span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--border-color)]"></span>
+                    <span class="font-mono text-[11px] text-[var(--text-muted)]">
+                      {group.books.length} {group.books.length === 1 ? 'Volume' : 'Volumes'}
+                    </span>
+                  </div>
+                  <h3 class="font-display text-xl sm:text-2xl font-bold text-[var(--text-primary)] tracking-tight">
                     {group.name}
                   </h3>
-                  <p class="text-xs text-[#c5b59e] font-sans mt-0.5">
+                  <p class="text-xs sm:text-sm text-[var(--text-secondary)] font-sans mt-0.5 max-w-2xl">
                     {group.description}
                   </p>
                 </div>
-                <div class="flex flex-wrap gap-1.5">
+                <div class="flex flex-wrap gap-1.5 self-start sm:self-center">
                   {group.tags.map((t) => (
-                    <span class="font-mono text-[10px] text-[#e2cfb4] bg-[#2d1b10] px-2 py-0.5 rounded-xs border border-[#4d2f1d]">
+                    <span class="font-mono text-[10px] text-[var(--text-muted)] bg-[var(--bg-canvas)] px-2.5 py-1 rounded-sm border border-[var(--border-color)]">
                       #{t}
                     </span>
                   ))}
                 </div>
               </div>
 
-              <!-- The Wooden Shelf Stage -->
-              <div class="shelf-stage relative pt-8 pb-0">
+              <!-- The Realistic Architectural Shelf Stage -->
+              <div class="shelf-stage relative pt-6 pb-0">
                 <!-- Books Row Standing Upright Side-by-Side -->
-                <div class="books-row flex items-end gap-3 sm:gap-4 px-4 sm:px-8 overflow-x-auto pb-0 min-h-[340px] pt-12 perspective-[1200px]">
+                <div class="books-row flex items-end gap-3.5 sm:gap-5 px-4 sm:px-8 overflow-x-auto pb-0 min-h-[355px] pt-14 perspective-[1400px]">
                   {group.books.map((item) => (
                     <div
                       class="book-spine-wrapper group relative flex-shrink-0 cursor-pointer select-none transition-all duration-300"
                       data-post-id={item.post.id}
                       data-book-tags={JSON.stringify(item.post.data.tags || [])}
-                      style={`height: ${item.height}px; width: ${item.width}px;`}
+                      style={`height: ${item.height}px; width: ${item.width}px; --book-tilt: ${item.tilt};`}
                     >
-                      <!-- The Tactile Book Spine (Standing on Shelf) -->
+                      <!-- 3D Top Deckled Page Edge (Shows realistic paper depth at the head of the book) -->
+                      <div class="book-top-cap absolute -top-[13px] left-0 right-0 h-[14px] z-10 pointer-events-none origin-bottom">
+                        <div
+                          class="w-full h-full rounded-t-[2px] border-t border-l border-r border-[#cfc4af] dark:border-[#384152]"
+                          style="background: linear-gradient(90deg, #ede6d6 0%, #faf6ec 30%, #ffffff 50%, #f5efe1 75%, #ebe2ce 100%);"
+                        >
+                          <!-- Fine deckled paper edge lines -->
+                          <div
+                            class="w-full h-full opacity-25"
+                            style="background-image: repeating-linear-gradient(0deg, #7c6b50 0px, #7c6b50 1px, transparent 1px, transparent 3px);"
+                          ></div>
+                        </div>
+                      </div>
+
+                      <!-- The Tactile Book Spine (Standing Cylindrical Volume) -->
                       <div
-                        class="book-spine relative h-full w-full rounded-t-xs shadow-lg transition-transform duration-300 ease-out flex flex-col justify-between items-center py-4 px-1"
+                        class="book-spine relative h-full w-full rounded-t-[3px] rounded-b-[2px] transition-all duration-300 ease-out flex flex-col justify-between items-center py-4 px-1"
                         style={`
-                          background: ${item.palette.bg};
-                          border-left: 1px solid rgba(255,255,255,0.12);
-                          border-right: 2px solid rgba(0,0,0,0.6);
-                          box-shadow: -4px 0 10px rgba(0,0,0,0.5), inset 2px 0 4px rgba(255,255,255,0.15), inset -2px 0 6px rgba(0,0,0,0.4);
+                          background: ${item.palette.spineBg};
+                          border-left: 1px solid rgba(255,255,255,0.2);
+                          border-right: 2px solid rgba(0,0,0,0.55);
+                          box-shadow: 
+                            -5px 4px 14px -2px rgba(0,0,0,0.4),
+                            inset 3px 0 6px rgba(255,255,255,0.18),
+                            inset -3px 0 8px rgba(0,0,0,0.45);
                         `}
                       >
-                        <!-- Top Spine Ribs & Ornamentation -->
-                        <div class="w-full flex flex-col items-center gap-1">
-                          <div class="w-full h-[2px] bg-[#d4af37]/50 shadow-[0_1px_1px_rgba(0,0,0,0.8)]"></div>
-                          <div class="w-full h-[1px] bg-[#d4af37]/30"></div>
-                          <span class="text-[9px] text-[#f5d78e] font-mono tracking-widest mt-1 opacity-80">
+                        <!-- Left & Right Hinge Crease Lines (French Groove Simulation) -->
+                        <div class="absolute inset-y-0 left-[3px] w-[1px] bg-black/40 pointer-events-none"></div>
+                        <div class="absolute inset-y-0 left-[4px] w-[1px] bg-white/15 pointer-events-none"></div>
+                        <div class="absolute inset-y-0 right-[4px] w-[1px] bg-white/10 pointer-events-none"></div>
+                        <div class="absolute inset-y-0 right-[3px] w-[1px] bg-black/45 pointer-events-none"></div>
+
+                        <!-- Top Spine Section: Raised Headband Rib & Ornamental Fleuron -->
+                        <div class="w-full flex flex-col items-center gap-1.5 z-10">
+                          <!-- Head Rib (Raised Band) -->
+                          <div class="spine-rib w-full flex flex-col items-center">
+                            <div class="w-full h-[1px] bg-white/25"></div>
+                            <div
+                              class="w-full h-[3px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_1px_2px_rgba(0,0,0,0.6)] flex items-center justify-center"
+                              style={`background: ${item.palette.border};`}
+                            >
+                              <div class="w-2/3 h-[1px] opacity-75" style={`background: ${item.palette.foil};`}></div>
+                            </div>
+                            <div class="w-full h-[1.5px] bg-black/60"></div>
+                          </div>
+                          
+                          <!-- Fleuron Symbol Stamped in Foil -->
+                          <span
+                            class="text-[10px] font-mono tracking-widest mt-0.5 select-none"
+                            style={`
+                              color: ${item.palette.foil};
+                              text-shadow: ${item.palette.foilShadow};
+                            `}
+                          >
                             ✦
                           </span>
                         </div>
 
-                        <!-- Book Title on the Spine (Oriented Vertically) -->
-                        <div class="flex-1 my-2 flex items-center justify-center overflow-hidden w-full">
+                        <!-- Spine Title (Vertically Stamped Foil Typography) -->
+                        <div class="flex-1 my-3 flex items-center justify-center overflow-hidden w-full z-10 px-0.5">
                           <span
-                            class="book-spine-title block font-display text-xs sm:text-[13px] font-bold tracking-wider text-center uppercase whitespace-nowrap overflow-hidden text-ellipsis px-1"
+                            class="book-spine-title block font-display text-xs sm:text-[13px] font-bold tracking-widest text-center uppercase whitespace-nowrap overflow-hidden text-ellipsis select-none"
                             style={`
                               writing-mode: vertical-rl;
                               transform: rotate(180deg);
                               color: ${item.palette.foil};
-                              text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 6px rgba(245,215,142,0.3);
-                              letter-spacing: 0.12em;
+                              text-shadow: ${item.palette.foilShadow};
+                              letter-spacing: 0.15em;
                             `}
                             title={item.post.data.title}
                           >
@@ -355,69 +418,79 @@ const pinnedThree = [...featuredPosts, ...remainingPosts].slice(0, 3);
                           </span>
                         </div>
 
-                        <!-- Bottom Spine Ribs, Volume Badge & Silk Bookmark Ribbon -->
-                        <div class="w-full flex flex-col items-center gap-1 relative">
-                          <span class="font-mono text-[9px] font-bold text-[#f5d78e] tracking-widest opacity-75">
-                            VOL.{item.volNumber}
+                        <!-- Bottom Spine Section: Raised Tailband Rib, Volume Number & Hanging Silk Ribbon -->
+                        <div class="w-full flex flex-col items-center gap-1.5 relative z-10">
+                          <!-- Volume Inscription -->
+                          <span
+                            class="font-mono text-[9px] font-extrabold tracking-widest select-none"
+                            style={`
+                              color: ${item.palette.foil};
+                              text-shadow: ${item.palette.foilShadow};
+                            `}
+                          >
+                            VOL.{String(item.volNumber).padStart(2, '0')}
                           </span>
-                          <div class="w-full h-[1px] bg-[#d4af37]/30"></div>
-                          <div class="w-full h-[2px] bg-[#d4af37]/50 shadow-[0_1px_1px_rgba(0,0,0,0.8)]"></div>
 
-                          <!-- Hanging Silk Bookmark Ribbon onto Shelf -->
+                          <!-- Tail Rib (Raised Band) -->
+                          <div class="spine-rib w-full flex flex-col items-center">
+                            <div class="w-full h-[1px] bg-white/25"></div>
+                            <div
+                              class="w-full h-[3px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_1px_2px_rgba(0,0,0,0.6)] flex items-center justify-center"
+                              style={`background: ${item.palette.border};`}
+                            >
+                              <div class="w-2/3 h-[1px] opacity-75" style={`background: ${item.palette.foil};`}></div>
+                            </div>
+                            <div class="w-full h-[1.5px] bg-black/60"></div>
+                          </div>
+
+                          <!-- Hanging Satin Silk Bookmark Ribbon -->
                           <div
-                            class="absolute -bottom-3 w-2 h-4 rounded-b-xs shadow-md"
-                            style={`background: ${item.palette.ribbon}; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);`}
+                            class="absolute -bottom-3.5 w-2.5 h-4.5 rounded-b-xs shadow-md pointer-events-none transition-transform duration-300 group-hover:scale-y-110"
+                            style={`
+                              background: ${item.palette.ribbon};
+                              clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+                              box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+                            `}
                           ></div>
                         </div>
                       </div>
 
-                      <!-- Hover Tooltip Pullout Badge -->
-                      <div class="pointer-events-none absolute -top-14 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-30 whitespace-nowrap">
-                        <div class="bg-[#12141a]/95 text-white text-xs px-3 py-1.5 rounded-sm shadow-xl border border-[#d4af37]/40 flex items-center gap-2">
-                          <span class="text-[var(--accent)] font-mono text-[10px]">CLICK TO OPEN</span>
-                          <span class="text-[#c5b59e]">•</span>
-                          <span class="font-mono text-[10px] text-[#c5b59e]">{item.readingTime} min read</span>
+                      <!-- Modern Glassmorphic Floating Hover Card -->
+                      <div class="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-all duration-200 z-30 whitespace-nowrap scale-95 group-hover:scale-100">
+                        <div class="bg-[var(--bg-card)]/95 backdrop-blur-md text-[var(--text-primary)] text-xs px-3.5 py-2 rounded-md shadow-2xl border border-[var(--border-color)] flex items-center gap-2.5">
+                          <span class="inline-block w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse"></span>
+                          <span class="font-display font-semibold text-[11px] max-w-[180px] truncate">{item.post.data.title}</span>
+                          <span class="text-[var(--text-muted)] font-mono text-[10px]">•</span>
+                          <span class="font-mono text-[10px] text-[var(--text-muted)]">{item.readingTime}m read</span>
+                          <span class="font-mono text-[10px] text-[var(--accent)] font-semibold">Pull ↗</span>
                         </div>
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <!-- 3D Realistic Wooden Shelf Plank -->
-                <div class="wooden-shelf-ledge relative w-full z-20">
-                  <!-- Shelf Top Surface Depth -->
-                  <div
-                    class="h-3 w-full"
-                    style="background: linear-gradient(to bottom, #4a2813, #361b0c); box-shadow: inset 0 2px 3px rgba(0,0,0,0.6);"
-                  ></div>
-                  <!-- Shelf Front Edge Beam -->
-                  <div
-                    class="h-8 w-full flex items-center justify-center relative"
-                    style="
-                      background: linear-gradient(to bottom, #63361a 0%, #4a2711 50%, #2f1709 100%);
-                      border-top: 1px solid #7c4422;
-                      border-bottom: 3px solid #140904;
-                      box-shadow: 0 16px 24px -4px rgba(0,0,0,0.8);
-                    "
-                  >
-                    <!-- Authentic Engraved Brass Nameplate in Center -->
-                    <div
-                      class="brass-nameplate inline-flex items-center gap-3 px-4 py-1 rounded-xs select-none"
-                      style="
-                        background: linear-gradient(135deg, #d4af37 0%, #aa7c11 50%, #e6c86e 100%);
-                        border: 1px solid #7a5408;
-                        box-shadow: inset 0 1px 1px rgba(255,255,255,0.7), 0 2px 4px rgba(0,0,0,0.6);
-                      "
-                    >
-                      <span class="w-1.5 h-1.5 rounded-full bg-[#3b2703] shadow-inner"></span>
-                      <span class="font-mono text-[10px] font-extrabold uppercase tracking-widest text-[#2c1d02]">
+                <!-- Architectural Floating Shelf Plank -->
+                <div class="architectural-shelf relative w-full z-20">
+                  <!-- Shelf Top Surface Depth (Where books physically rest) -->
+                  <div class="shelf-top-surface h-3.5 w-full relative">
+                    <!-- Soft book contact shadow line -->
+                    <div class="absolute inset-x-0 bottom-0 h-1.5 bg-black/15 pointer-events-none"></div>
+                  </div>
+                  
+                  <!-- Shelf Front Fascia Edge Beam -->
+                  <div class="shelf-front-beam h-9 w-full flex items-center justify-center relative shadow-lg">
+                    <!-- Architectural Engraved Brass Nameplate in Center -->
+                    <div class="shelf-badge-plate inline-flex items-center gap-2.5 px-4 py-1 rounded-sm select-none shadow-sm">
+                      <span class="shelf-rivet w-1.5 h-1.5 rounded-full shadow-inner"></span>
+                      <span class="font-mono text-[10px] font-bold uppercase tracking-widest">
                         {group.name}
                       </span>
-                      <span class="w-1.5 h-1.5 rounded-full bg-[#3b2703] shadow-inner"></span>
+                      <span class="shelf-rivet w-1.5 h-1.5 rounded-full shadow-inner"></span>
                     </div>
                   </div>
-                  <!-- Shelf Drop Shadow below plank -->
-                  <div class="h-6 w-full bg-gradient-to-b from-black/80 to-transparent pointer-events-none"></div>
+
+                  <!-- Realistic Under-Shelf Drop Shadow -->
+                  <div class="shelf-drop-shadow h-8 w-full pointer-events-none"></div>
                 </div>
               </div>
             </div>
@@ -842,25 +915,141 @@ const pinnedThree = [...featuredPosts, ...remainingPosts].slice(0, 3);
 </BaseLayout>
 
 <style>
-  /* Bookshelf 3D Styling & Hover Effects */
+  /* ========================================================================= */
+  /* ARCHITECTURAL CURATED BOOKCASE & LIGHT/DARK THEME STYLING                 */
+  /* ========================================================================= */
+  .library-bookcase {
+    background: var(--bg-surface);
+    position: relative;
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  /* Architectural Spotlight Alcove Lighting (Warm gallery downlight) */
+  .library-bookcase::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 85% 45% at 50% 0%, rgba(255, 255, 255, 0.75) 0%, rgba(240, 235, 224, 0.3) 60%, transparent 100%);
+  }
+
+  :global(.dark) .library-bookcase,
+  :global([data-theme="dark"]) .library-bookcase {
+    background: #11141b;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  :global(.dark) .library-bookcase::before,
+  :global([data-theme="dark"]) .library-bookcase::before {
+    background: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 255, 255, 0.06) 0%, transparent 80%);
+  }
+
+  /* Books row scrollbar styling */
+  .books-row {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .books-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ========================================================================= */
+  /* REALISTIC ARCHITECTURAL SHELF PLANKS                                      */
+  /* ========================================================================= */
+  /* Light Theme: Honed Scandinavian Oak / Warm Travertine */
+  .shelf-top-surface {
+    background: linear-gradient(180deg, #ede7db 0%, #ded6c5 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -1px 2px rgba(0, 0, 0, 0.08);
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  .shelf-front-beam {
+    background: linear-gradient(180deg, #d8cfbe 0%, #c4b9a4 60%, #aba08c 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.7);
+    border-bottom: 2px solid #8e8370;
+  }
+
+  .shelf-badge-plate {
+    background: linear-gradient(135deg, #f7f3e8 0%, #ebe2ce 50%, #f9f6ed 100%);
+    border: 1px solid #bfb297;
+    color: #383020;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 2px 4px rgba(0, 0, 0, 0.12);
+  }
+
+  .shelf-badge-plate .shelf-rivet {
+    background: #8f8164;
+    box-shadow: inset 0 0.5px 1px rgba(0, 0, 0, 0.5);
+  }
+
+  .shelf-drop-shadow {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.05) 40%, transparent 100%);
+  }
+
+  /* Dark Theme: Smoked Walnut / Matte Graphite Titanium */
+  :global(.dark) .shelf-top-surface,
+  :global([data-theme="dark"]) .shelf-top-surface {
+    background: linear-gradient(180deg, #262c37 0%, #191c24 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), inset 0 -1px 2px rgba(0, 0, 0, 0.4);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  :global(.dark) .shelf-front-beam,
+  :global([data-theme="dark"]) .shelf-front-beam {
+    background: linear-gradient(180deg, #20242e 0%, #15181f 60%, #0d0f14 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    border-bottom: 2px solid #08090d;
+  }
+
+  :global(.dark) .shelf-badge-plate,
+  :global([data-theme="dark"]) .shelf-badge-plate {
+    background: linear-gradient(135deg, #2c271b 0%, #1b1710 50%, #2f2a1d 100%);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    color: #e5c678;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 3px 6px rgba(0, 0, 0, 0.5);
+  }
+
+  :global(.dark) .shelf-badge-plate .shelf-rivet,
+  :global([data-theme="dark"]) .shelf-badge-plate .shelf-rivet {
+    background: #a38234;
+    box-shadow: inset 0 0.5px 1px rgba(0, 0, 0, 0.8);
+  }
+
+  :global(.dark) .shelf-drop-shadow,
+  :global([data-theme="dark"]) .shelf-drop-shadow {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.25) 45%, transparent 100%);
+  }
+
+  /* ========================================================================= */
+  /* 3D TACTILE BOOKS & INTERACTIVE HOVER                                      */
+  /* ========================================================================= */
   .book-spine-wrapper {
     transform-style: preserve-3d;
+    transform: rotate(var(--book-tilt, 0deg));
+    transform-origin: bottom center;
     transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
   }
 
-  /* When hover: pull forward and slightly upward out of the shelf */
+  /* Realistic 3D top paper block perspective */
+  .book-top-cap {
+    transform: perspective(600px) rotateX(55deg);
+    transform-origin: bottom center;
+  }
+
+  /* When hover: pull smoothly upward and forward towards viewer */
   .book-spine-wrapper:hover {
-    transform: translateY(-26px) translateZ(40px) scale(1.02);
+    transform: translateY(-24px) translateZ(45px) rotateX(-4deg) rotate(0deg) scale(1.025);
+    z-index: 28;
   }
 
   .book-spine-wrapper:hover .book-spine {
-    box-shadow: -8px 12px 20px rgba(0, 0, 0, 0.7), inset 2px 0 6px rgba(255, 255, 255, 0.25);
+    box-shadow: -10px 18px 26px -4px rgba(0, 0, 0, 0.5), inset 3px 0 8px rgba(255, 255, 255, 0.28);
   }
 
-  /* When book is being pulled to open */
+  /* When book is being pulled out to open the 3D sanctuary */
   .book-spine-wrapper.is-opening {
     transform: translateY(-90px) translateZ(120px) scale(1.1) !important;
-    opacity: 0.8;
+    opacity: 0.85;
+    z-index: 35;
   }
 
   /* Prose Article Styling inside reader */
