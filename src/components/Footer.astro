@@ -22,26 +22,26 @@ const currentYear = new Date().getFullYear();
 
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
     <div class="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-10 items-stretch">
-      <!-- Column 1: Identity with Watermark on Left -->
-      <div class="md:col-span-2 flex items-start gap-5 sm:gap-7 lg:gap-8 h-full">
-        {!isContactPage && (
-          <div
-            class="shrink-0 pointer-events-none select-none opacity-[0.09] dark:opacity-[0.14] transition-opacity h-full flex items-center"
-            aria-hidden="true"
-          >
-            <img
-              src="/logo.svg"
-              alt=""
-              class="h-44 sm:h-52 md:h-56 lg:h-60 w-auto object-contain max-h-full"
-              style="transform: rotate(-7deg); transform-origin: center center;"
-              width="388"
-              height="830"
-            />
-          </div>
-        )}
+      <!-- Column 1: Identity with Watermark Overlapping on Left -->
+      <div class="md:col-span-2 relative flex items-start h-full">
+        <!-- Large Transparent Straight Logo.png Watermark Overlapping Content -->
+        <div
+          class="absolute -left-6 sm:-left-10 lg:-left-12 -top-4 sm:-top-8 pointer-events-none select-none opacity-[0.06] dark:opacity-[0.09] transition-opacity duration-300 z-0"
+          aria-hidden="true"
+        >
+          <img
+            src="/logo.png"
+            alt=""
+            id="footer-watermark-logo"
+            class="site-theme-logo h-64 sm:h-72 md:h-80 lg:h-96 w-auto object-contain"
+            loading="lazy"
+            width="600"
+            height="423"
+          />
+        </div>
 
-        <!-- Identity Content (Completely Uncovered, Full Height) -->
-        <div class="flex-1 flex flex-col justify-between h-full space-y-4 max-w-md">
+        <!-- Identity Content (Overlapping, with relative z-10) -->
+        <div class="relative z-10 flex-1 flex flex-col justify-between h-full space-y-4 max-w-md">
           <div class="space-y-3">
             <div class="flex items-center gap-2.5 sm:gap-3">
               <img
