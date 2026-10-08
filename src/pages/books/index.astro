@@ -630,6 +630,7 @@ const pinnedThree = [...featuredPosts, ...remainingPosts].slice(0, 3);
     role="dialog"
     aria-modal="true"
     aria-labelledby="reader-current-title"
+    data-lenis-prevent
   >
     <!-- Dark Backdrop with Vintage Library Atmosphere -->
     <div
@@ -708,7 +709,8 @@ const pinnedThree = [...featuredPosts, ...remainingPosts].slice(0, 3);
       <!-- Phase 2: Full Reading Sanctuary (Opens smoothly as the book finishes opening) -->
       <div
         id="reader-content-box"
-        class="relative w-full max-w-4xl max-h-[92vh] pointer-events-auto bg-[var(--bg-canvas)] text-[var(--text-primary)] rounded-xl border border-[var(--border-color)] shadow-2xl flex flex-col overflow-hidden opacity-0 scale-95 transition-all duration-500 z-30"
+        class="relative w-full max-w-4xl max-h-[90vh] h-[90vh] pointer-events-auto bg-[var(--bg-canvas)] text-[var(--text-primary)] rounded-xl border border-[var(--border-color)] shadow-2xl flex flex-col min-h-0 overflow-hidden opacity-0 scale-95 transition-all duration-500 z-30"
+        data-lenis-prevent
       >
         <!-- Reader Navigation Bar -->
         <header class="flex items-center justify-between px-6 py-4 border-b border-[var(--border-color)] bg-[var(--bg-surface)] flex-shrink-0">
@@ -764,7 +766,11 @@ const pinnedThree = [...featuredPosts, ...remainingPosts].slice(0, 3);
         </header>
 
         <!-- Reader Scrollable Document Body -->
-        <div id="reader-scrollable-body" class="overflow-y-auto px-6 sm:px-10 lg:px-14 py-8 sm:py-12 flex-1">
+        <div
+          id="reader-scrollable-body"
+          class="overflow-y-auto overscroll-contain flex-1 min-h-0 px-6 sm:px-10 lg:px-14 py-8 sm:py-12 touch-pan-y"
+          data-lenis-prevent
+        >
           <!-- Article Metadata Banner -->
           <div class="mb-8 pb-6 border-b border-[var(--border-color)]">
             <div class="flex flex-wrap items-center gap-3 text-xs font-mono text-[var(--text-muted)] mb-3">
@@ -1054,6 +1060,13 @@ const pinnedThree = [...featuredPosts, ...remainingPosts].slice(0, 3);
 
       currentPostId = postId;
 
+      // Lock background scroll and pause Lenis smooth scroller so modal scrolls internally
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+      if (typeof window !== 'undefined' && window.lenis) {
+        window.lenis.stop();
+      }
+
       // 1. Mark corresponding spine as pulling out
       const spine = document.querySelector(`.book-spine-wrapper[data-post-id="${postId}"]`);
       if (spine) {
@@ -1095,7 +1108,7 @@ const pinnedThree = [...featuredPosts, ...remainingPosts].slice(0, 3);
         activeChunk.classList.remove('hidden');
       }
 
-      // Reset scroll
+      // Reset scroll to top
       if (readerScrollableBody) readerScrollableBody.scrollTop = 0;
 
       // 3. Reveal Modal Backdrop & 3D Book Stage
@@ -1133,6 +1146,13 @@ const pinnedThree = [...featuredPosts, ...remainingPosts].slice(0, 3);
     }
 
     function closeBook() {
+      // Restore background scroll and resume Lenis
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      if (typeof window !== 'undefined' && window.lenis) {
+        window.lenis.start();
+      }
+
       // Smoothly hide reader content
       readerContentBox.style.opacity = '0';
       readerContentBox.style.transform = 'scale(0.95)';
