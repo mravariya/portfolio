@@ -24,7 +24,7 @@ const readingTime = Math.max(1, Math.ceil(words / 200));
 ---
 
 <BaseLayout
-  title={`${post.data.title} — Books by Mahesh Ravariya`}
+  title={`${post.data.title} — Book Summary & Thoughts | Mahesh Ravariya`}
   description={post.data.description || post.data.title}
 >
   <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
@@ -35,7 +35,7 @@ const readingTime = Math.max(1, Math.ceil(words / 200));
         class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full font-mono text-xs font-semibold bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--accent)] hover:border-[var(--accent)] transition-all shadow-xs"
       >
         <span>←</span>
-        <span>Back to Bookshelf & Library</span>
+        <span>Back to Reading Shelf & Notes</span>
       </a>
     </div>
 
@@ -94,7 +94,7 @@ const readingTime = Math.max(1, Math.ceil(words / 200));
         href="/books"
         class="px-5 py-2 rounded-full font-mono text-xs font-semibold bg-[var(--accent)] text-white hover:opacity-90 transition-opacity shadow-sm"
       >
-        Browse All Books in Library →
+        Browse All Reading Notes & Bookshelf →
       </a>
     </footer>
   </article>
