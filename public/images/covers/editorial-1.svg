@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ebe5dc"/>
+      <stop offset="50%" stop-color="#dfd6c8"/>
+      <stop offset="100%" stop-color="#cfc2b0"/>
+    </linearGradient>
+    <linearGradient id="coat" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#967b5e"/>
+      <stop offset="100%" stop-color="#695138"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg1)"/>
+  <circle cx="400" cy="180" r="140" fill="#faeedd" opacity="0.8"/>
+  <path d="M220 500 C220 380 270 300 360 280 C390 320 410 320 440 280 C530 300 580 380 580 500 Z" fill="url(#coat)"/>
+  <circle cx="350" cy="230" r="45" fill="#d9be9e"/>
+  <circle cx="450" cy="240" r="40" fill="#cfb291"/>
+  <line x1="100" y1="460" x2="700" y2="460" stroke="#bda890" stroke-width="2" stroke-dasharray="8 8"/>
+  <text x="50" y="80" font-family="serif" font-size="24" fill="#695138" font-style="italic">FYLLA Editorial Series</text>
+  <text x="750" y="80" font-family="monospace" font-size="14" fill="#967b5e" text-anchor="end">No. 01</text>
+</svg>

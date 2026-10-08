@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <rect width="800" height="500" fill="#dfd7cb"/>
+  <!-- Terracotta geometric prism & arches -->
+  <path d="M220 400 L220 220 C220 150 300 150 300 220 L300 400 Z" fill="#c2593d" filter="drop-shadow(0 15px 25px rgba(0,0,0,0.12))"/>
+  <rect x="360" y="280" width="160" height="120" rx="4" fill="#d89f74"/>
+  <path d="M540 400 L540 260 C540 180 660 180 660 260 L660 400 Z" fill="#9c5138"/>
+  <circle cx="440" cy="220" r="40" fill="#f4ede2" filter="drop-shadow(0 8px 12px rgba(0,0,0,0.08))"/>
+  <ellipse cx="440" cy="420" rx="240" ry="20" fill="#000000" opacity="0.08"/>
+</svg>

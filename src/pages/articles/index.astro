@@ -1,0 +1,476 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+// Fetch all markdown articles
+const allArticlesRaw = await getCollection('articles');
+
+// Filter active articles (not draft)
+const allArticles = allArticlesRaw.filter((p) => !p.data.draft);
+
+// Separate top 2 pinned articles
+// Requirement: "Then you see top 2 pined articles."
+const pinnedArticles = allArticles
+  .filter((p) => p.data.pinned)
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+  .slice(0, 2);
+
+// If fewer than 2 are explicitly marked pinned, backfill from latest
+const unpinnedArticles = allArticles
+  .filter((p) => !pinnedArticles.some((pinned) => pinned.id === p.id))
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+while (pinnedArticles.length < 2 && unpinnedArticles.length > 0) {
+  pinnedArticles.push(unpinnedArticles.shift()!);
+}
+
+// Initial 6 articles for the 3-column view
+// Requirement: "Then 3 colomun view of 6 articles and load more option where articles is listed from latest to olderst."
+const initialSix = unpinnedArticles.slice(0, 6);
+const remainingArticles = unpinnedArticles.slice(6);
+
+// Collect unique categories for filter pills
+const allCategories = Array.from(new Set(allArticles.map((a) => a.data.category))).sort();
+---
+
+<BaseLayout
+  title="Articles — Long-Form Writing & Pedagogy | Mahesh Ravariya"
+  description="Long-form essays, pedagogical research, algorithmic accountability, and educational frameworks by Mahesh Ravariya."
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-24 min-h-[85vh]">
+    <!-- ========================================================================= -->
+    <!-- HEADER SECTION (FYLLA Inspired + GSAP Character Typing Effect)            -->
+    <!-- ========================================================================= -->
+    <header class="mb-12 pb-8 border-b border-[var(--border-color)]">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <!-- Badge: A for {Article} -->
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm font-mono text-xs font-bold bg-[var(--accent)] text-white shadow-xs">
+              A
+            </span>
+            <span class="font-mono text-xs text-[var(--accent)] uppercase tracking-widest font-semibold">
+              // WRITINGS & SYNTHESIS
+            </span>
+          </div>
+
+          <!-- Animated GSAP Typing Title -->
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-[var(--text-primary)] tracking-tight min-h-[1.2em] flex items-center">
+            <span id="typing-title-text" class="inline-block">Articles</span>
+            <span id="typing-cursor" class="inline-block ml-1 w-1.5 h-9 sm:h-11 bg-[var(--accent)] animate-pulse"></span>
+          </h1>
+
+          <p class="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed mt-3">
+            A curated collection of research essays, classroom pedagogy frameworks, and computational treatises. Written in markdown, synthesized with chapter analyses and field observations.
+          </p>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap gap-2 items-center self-start md:self-end" id="category-filter-bar">
+          <button
+            type="button"
+            data-cat="all"
+            class="cat-filter-btn active-cat px-3 py-1 rounded-full font-mono text-xs font-semibold bg-[var(--accent)] text-white border border-[var(--accent)] transition-all cursor-pointer shadow-xs"
+          >
+            All ({allArticles.length})
+          </button>
+          {allCategories.map((cat) => (
+            <button
+              type="button"
+              data-cat={cat}
+              class="cat-filter-btn px-3 py-1 rounded-full font-mono text-xs font-medium bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-color)] hover:border-[var(--accent)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================================================= -->
+    <!-- SECTION 1: TOP 2 PINNED ARTICLES (2-Column Hero Layout)                   -->
+    <!-- ========================================================================= -->
+    <section class="mb-16">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-2">
+          <span class="text-amber-500 font-mono text-xs">📌</span>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-[var(--text-primary)]">
+            Featured Treatises
+          </h2>
+        </div>
+        <span class="font-mono text-xs text-[var(--text-muted)]">
+          2 Pinned Reads
+        </span>
+      </div>
+
+      <!-- 2-Column Pinned Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+        {pinnedArticles.map((article) => {
+          const words = article.body ? article.body.trim().split(/\s+/).length : 600;
+          const readingTime = Math.max(1, Math.ceil(words / 200));
+          return (
+            <article class="group flex flex-col justify-between article-card" data-category={article.data.category}>
+              <a href={`/articles/${article.id}`} class="block no-underline text-inherit cursor-pointer">
+                <!-- Large Hero Photo -->
+                <div class="w-full aspect-[16/10] rounded-2xl overflow-hidden border border-[var(--border-color)] shadow-sm bg-[var(--bg-surface)] mb-5 relative group-hover:shadow-xl transition-all duration-300">
+                  <img
+                    src={article.data.image || '/images/covers/editorial-1.svg'}
+                    alt={article.data.imageAlt || article.data.title}
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    loading="eager"
+                  />
+                  <!-- Pinned Badge Pill -->
+                  <div class="absolute top-4 left-4">
+                    <span class="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold bg-amber-500 text-white shadow-md uppercase tracking-wider">
+                      📌 Pinned
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Category and Subcategory: "category / subcategory" -->
+                <div class="font-mono text-xs text-[var(--accent)] uppercase tracking-wider font-semibold mb-2">
+                  {article.data.category} / {article.data.subCategory}
+                </div>
+
+                <!-- Article Title -->
+                <h3 class="font-display font-bold text-xl sm:text-2xl lg:text-[26px] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-snug mb-3">
+                  {article.data.title}
+                </h3>
+
+                <!-- Tags formatted as literal bracketed array ["tag1", "tag2"] -->
+                {article.data.tags && article.data.tags.length > 0 && (
+                  <div class="font-mono text-xs text-[var(--text-muted)] mb-3">
+                    <span class="bg-[var(--bg-surface)] px-2.5 py-1 rounded-xs border border-[var(--border-color)]">
+                      [{article.data.tags.map((t: string) => `"${t}"`).join(', ')}]
+                    </span>
+                  </div>
+                )}
+
+                <!-- Short Excerpt -->
+                <p class="text-sm sm:text-base text-[var(--text-secondary)] line-clamp-2 leading-relaxed mb-4">
+                  {article.data.description}
+                </p>
+              </a>
+
+              <!-- Card Footer with Date & Read trigger -->
+              <div class="pt-4 border-t border-[var(--border-color)]/70 flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
+                <time datetime={article.data.pubDate.toISOString()}>
+                  {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(article.data.pubDate)}
+                </time>
+                <div class="flex items-center gap-3">
+                  <span>{readingTime} min read</span>
+                  <a
+                    href={`/articles/${article.id}`}
+                    class="font-mono font-bold text-[var(--accent)] hover:translate-x-1 transition-transform inline-flex items-center gap-1"
+                  >
+                    <span>Read Full</span>
+                    <span>→</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SECTION 2: 3-COLUMN VIEW OF 6 ARTICLES (Latest to Oldest)                 -->
+    <!-- ========================================================================= -->
+    <section class="mb-16">
+      <div class="flex items-center justify-between mb-8 pb-3 border-b border-[var(--border-color)]">
+        <div class="flex items-center gap-2">
+          <span class="text-[var(--accent)] font-mono text-xs">●</span>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-[var(--text-primary)]">
+            Chronological Archive (Latest to Oldest)
+          </h2>
+        </div>
+        <span class="font-mono text-xs text-[var(--text-muted)]">
+          {unpinnedArticles.length} Recent Articles
+        </span>
+      </div>
+
+      <!-- 3-Column Grid -->
+      <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <!-- 1. Initial 6 Articles -->
+        {initialSix.map((article) => {
+          const words = article.body ? article.body.trim().split(/\s+/).length : 500;
+          const readingTime = Math.max(1, Math.ceil(words / 200));
+          return (
+            <article class="group flex flex-col justify-between article-card" data-category={article.data.category}>
+              <a href={`/articles/${article.id}`} class="block no-underline text-inherit cursor-pointer">
+                <!-- Photo with rounded-xl -->
+                <div class="w-full aspect-[16/10] rounded-xl overflow-hidden border border-[var(--border-color)] shadow-xs bg-[var(--bg-surface)] mb-4 relative group-hover:shadow-lg transition-all duration-300">
+                  <img
+                    src={article.data.image || '/images/covers/editorial-3.svg'}
+                    alt={article.data.imageAlt || article.data.title}
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                </div>
+
+                <!-- Category and Subcategory: "category / subcategory" -->
+                <div class="font-mono text-[11px] text-[var(--accent)] uppercase tracking-wider font-semibold mb-1.5">
+                  {article.data.category} / {article.data.subCategory}
+                </div>
+
+                <!-- Title -->
+                <h3 class="font-display font-bold text-base sm:text-lg text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-snug mb-2 line-clamp-2">
+                  {article.data.title}
+                </h3>
+
+                <!-- Tags formatted as literal bracketed array ["tag1", "tag2"] -->
+                {article.data.tags && article.data.tags.length > 0 && (
+                  <div class="font-mono text-[11px] text-[var(--text-muted)] mb-3">
+                    <span class="bg-[var(--bg-surface)] px-2 py-0.5 rounded-xs border border-[var(--border-color)] block truncate">
+                      [{article.data.tags.map((t: string) => `"${t}"`).join(', ')}]
+                    </span>
+                  </div>
+                )}
+
+                <!-- Short Excerpt -->
+                <p class="text-xs sm:text-sm text-[var(--text-secondary)] line-clamp-2 leading-relaxed mb-4">
+                  {article.data.description}
+                </p>
+              </a>
+
+              <!-- Footer with Date & Reading Time -->
+              <div class="pt-3 border-t border-[var(--border-color)]/60 flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
+                <time datetime={article.data.pubDate.toISOString()}>
+                  {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(article.data.pubDate)}
+                </time>
+                <div class="flex items-center gap-2">
+                  <span>{readingTime}m read</span>
+                  <a href={`/articles/${article.id}`} class="font-bold text-[var(--accent)] hover:translate-x-0.5 transition-transform">
+                    Read →
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+
+        <!-- 2. Remaining Articles (Loaded dynamically via Load More) -->
+        {remainingArticles.map((article) => {
+          const words = article.body ? article.body.trim().split(/\s+/).length : 500;
+          const readingTime = Math.max(1, Math.ceil(words / 200));
+          return (
+            <article class="group flex flex-col justify-between article-card article-card-hidden hidden" data-category={article.data.category}>
+              <a href={`/articles/${article.id}`} class="block no-underline text-inherit cursor-pointer">
+                <!-- Photo with rounded-xl -->
+                <div class="w-full aspect-[16/10] rounded-xl overflow-hidden border border-[var(--border-color)] shadow-xs bg-[var(--bg-surface)] mb-4 relative group-hover:shadow-lg transition-all duration-300">
+                  <img
+                    src={article.data.image || '/images/covers/editorial-5.svg'}
+                    alt={article.data.imageAlt || article.data.title}
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                </div>
+
+                <!-- Category and Subcategory: "category / subcategory" -->
+                <div class="font-mono text-[11px] text-[var(--accent)] uppercase tracking-wider font-semibold mb-1.5">
+                  {article.data.category} / {article.data.subCategory}
+                </div>
+
+                <!-- Title -->
+                <h3 class="font-display font-bold text-base sm:text-lg text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-snug mb-2 line-clamp-2">
+                  {article.data.title}
+                </h3>
+
+                <!-- Tags formatted as literal bracketed array ["tag1", "tag2"] -->
+                {article.data.tags && article.data.tags.length > 0 && (
+                  <div class="font-mono text-[11px] text-[var(--text-muted)] mb-3">
+                    <span class="bg-[var(--bg-surface)] px-2 py-0.5 rounded-xs border border-[var(--border-color)] block truncate">
+                      [{article.data.tags.map((t: string) => `"${t}"`).join(', ')}]
+                    </span>
+                  </div>
+                )}
+
+                <!-- Short Excerpt -->
+                <p class="text-xs sm:text-sm text-[var(--text-secondary)] line-clamp-2 leading-relaxed mb-4">
+                  {article.data.description}
+                </p>
+              </a>
+
+              <!-- Footer with Date & Reading Time -->
+              <div class="pt-3 border-t border-[var(--border-color)]/60 flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
+                <time datetime={article.data.pubDate.toISOString()}>
+                  {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(article.data.pubDate)}
+                </time>
+                <div class="flex items-center gap-2">
+                  <span>{readingTime}m read</span>
+                  <a href={`/articles/${article.id}`} class="font-bold text-[var(--accent)] hover:translate-x-0.5 transition-transform">
+                    Read →
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <!-- Load More Button Option -->
+      {remainingArticles.length > 0 && (
+        <div id="load-more-wrapper" class="mt-12 text-center">
+          <button
+            type="button"
+            id="btn-load-more"
+            class="px-6 py-3 rounded-full font-mono text-xs font-bold uppercase tracking-wider bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all cursor-pointer shadow-xs hover:shadow-md"
+          >
+            Load More Articles ({remainingArticles.length} Remaining) ↓
+          </button>
+        </div>
+      )}
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- FYLLA NEWSLETTER / DISPATCH BANNER                                        -->
+    <!-- ========================================================================= -->
+    <div class="mt-20 p-8 sm:p-12 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-color)] flex flex-col md:flex-row items-start md:items-center justify-between gap-8 shadow-sm">
+      <div>
+        <span class="font-mono text-xs uppercase tracking-widest text-[var(--accent)] font-semibold block mb-2">
+          // CONTINUOUS DISPATCH
+        </span>
+        <h3 class="text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)]">
+          Explore Research & Pedagogical Heuristics
+        </h3>
+        <p class="text-sm text-[var(--text-secondary)] max-w-xl mt-2 leading-relaxed font-body">
+          Interested in Cambridge CS syllabus advisory, visible thinking routines, or hackathon curriculum integration? Feel free to initiate a transmission.
+        </p>
+      </div>
+
+      <a
+        href="/get-in-touch"
+        class="px-6 py-3 rounded-full font-mono text-xs font-bold uppercase tracking-wider bg-[var(--accent)] text-white hover:opacity-90 transition-opacity shadow-sm flex-shrink-0"
+      >
+        Get In Touch →
+      </a>
+    </div>
+
+  </div>
+</BaseLayout>
+
+<script>
+  import { gsap } from 'gsap';
+  import { TextPlugin } from 'gsap/TextPlugin';
+
+  gsap.registerPlugin(TextPlugin);
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // -------------------------------------------------------------
+    // 1. GSAP CHARACTER-BY-CHARACTER TYPING FOR "Articles"
+    // -------------------------------------------------------------
+    const titleEl = document.getElementById('typing-title-text');
+    const words = [
+      "Articles",
+      "Analysis & Insights",
+      "Algorithmic Thinking",
+      "Academic Essays",
+      "Applied Pedagogy",
+      "Advocacy & Policy"
+    ];
+
+    let wordIdx = 0;
+    let isTyping = true;
+
+    async function runTypingCycle() {
+      if (!titleEl) return;
+      while (isTyping) {
+        const nextWord = words[wordIdx];
+
+        // Type character by character
+        await new Promise((resolve) => {
+          gsap.to(titleEl, {
+            duration: nextWord.length * 0.08,
+            text: nextWord,
+            ease: "none",
+            onComplete: () => resolve(true),
+          });
+        });
+
+        // Pause on completed word
+        await new Promise((r) => setTimeout(r, 2200));
+
+        // Delete character by character
+        await new Promise((resolve) => {
+          gsap.to(titleEl, {
+            duration: nextWord.length * 0.04,
+            text: "",
+            ease: "none",
+            onComplete: () => resolve(true),
+          });
+        });
+
+        // Brief breath before next word
+        await new Promise((r) => setTimeout(r, 350));
+        wordIdx = (wordIdx + 1) % words.length;
+      }
+    }
+
+    runTypingCycle();
+
+    // -------------------------------------------------------------
+    // 2. LOAD MORE OPTION FOR 3-COLUMN ARCHIVE
+    // -------------------------------------------------------------
+    const btnLoadMore = document.getElementById('btn-load-more');
+    const hiddenCards = document.querySelectorAll('.article-card-hidden');
+
+    let currentOffset = 0;
+    const BATCH_SIZE = 6;
+
+    btnLoadMore?.addEventListener('click', () => {
+      const nextBatch = Array.from(hiddenCards).slice(currentOffset, currentOffset + BATCH_SIZE);
+
+      if (nextBatch.length > 0) {
+        nextBatch.forEach((el) => {
+          el.classList.remove('hidden');
+          gsap.fromTo(el,
+            { opacity: 0, y: 24 },
+            { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }
+          );
+        });
+
+        currentOffset += BATCH_SIZE;
+
+        const remaining = Array.from(hiddenCards).slice(currentOffset);
+        if (remaining.length > 0) {
+          btnLoadMore.textContent = `Load More Articles (${remaining.length} Remaining) ↓`;
+        } else {
+          btnLoadMore.textContent = 'All Articles Displayed ✓';
+          btnLoadMore.classList.add('opacity-50', 'pointer-events-none');
+        }
+      }
+    });
+
+    // -------------------------------------------------------------
+    // 3. CATEGORY FILTERING
+    // -------------------------------------------------------------
+    const filterBtns = document.querySelectorAll('.cat-filter-btn');
+    const allArticleCards = document.querySelectorAll('.article-card');
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach((b) => {
+          b.classList.remove('active-cat', 'bg-[var(--accent)]', 'text-white', 'border-[var(--accent)]');
+          b.classList.add('bg-[var(--bg-surface)]', 'text-[var(--text-secondary)]', 'border-[var(--border-color)]');
+        });
+        btn.classList.add('active-cat', 'bg-[var(--accent)]', 'text-white', 'border-[var(--accent)]');
+        btn.classList.remove('bg-[var(--bg-surface)]', 'text-[var(--text-secondary)]', 'border-[var(--border-color)]');
+
+        const selectedCat = btn.getAttribute('data-cat');
+
+        allArticleCards.forEach((card) => {
+          const cardCat = card.getAttribute('data-category');
+          if (selectedCat === 'all' || cardCat === selectedCat) {
+            // Keep card visible unless it was in the hidden load-more queue
+            if (!card.classList.contains('article-card-hidden') || !card.classList.contains('hidden')) {
+              (card as HTMLElement).style.display = 'flex';
+            }
+          } else {
+            (card as HTMLElement).style.display = 'none';
+          }
+        });
+      });
+    });
+  });
+</script>

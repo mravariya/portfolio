@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <rect width="800" height="500" fill="#f0ebe1"/>
+  <!-- Minimalist studio portrait silhouette -->
+  <circle cx="340" cy="220" r="100" fill="#dfd4c4"/>
+  <path d="M220 500 C220 380 270 320 340 320 C410 320 460 380 460 500 Z" fill="#bfae99"/>
+  <!-- Amber glass held in hand -->
+  <rect x="420" y="270" width="70" height="110" rx="14" fill="#d97706" opacity="0.85" filter="drop-shadow(0 10px 15px rgba(217,119,6,0.3))"/>
+  <rect x="440" y="250" width="30" height="20" rx="4" fill="#fde68a"/>
+</svg>

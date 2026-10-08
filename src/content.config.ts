@@ -127,8 +127,75 @@ const funish = defineCollection({
   }),
 });
 
+const articles = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/articles' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().optional().default(''),
+    pubDate: z.coerce.date().optional(),
+    publishDate: z.coerce.date().optional(),
+    date: z.coerce.date().optional(),
+    category: z.string().default('Education'),
+    subCategory: z.string().optional().default('Pedagogy'),
+    sub_category: z.string().optional(),
+    tags: z.union([
+      z.array(z.string()),
+      z.string().transform(s => s.split(',').map(t => t.trim()).filter(Boolean))
+    ]).default([]),
+    image: z.string().optional().default(''),
+    coverImage: z.string().optional(),
+    cover: z.string().optional(),
+    imageAlt: z.string().optional().default(''),
+    featured: z.boolean().default(false),
+    pinned: z.boolean().default(false),
+    draft: z.boolean().default(false),
+  }).transform((data) => ({
+    ...data,
+    pubDate: data.pubDate || data.publishDate || data.date || new Date(),
+    subCategory: data.subCategory || data.sub_category || 'Pedagogy',
+    image: data.image || data.coverImage || data.cover || '/images/covers/editorial-1.svg',
+    pinned: data.pinned || data.featured || false,
+  })),
+});
+
+const findings = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/findings' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().optional().default(''),
+    pubDate: z.coerce.date().optional(),
+    publishDate: z.coerce.date().optional(),
+    date: z.coerce.date().optional(),
+    year: z.number().optional(),
+    category: z.string().default('Fieldwork'),
+    subCategory: z.string().optional().default('Prototyping'),
+    sub_category: z.string().optional(),
+    tags: z.union([
+      z.array(z.string()),
+      z.string().transform(s => s.split(',').map(t => t.trim()).filter(Boolean))
+    ]).default([]),
+    image: z.string().optional().default(''),
+    coverImage: z.string().optional(),
+    cover: z.string().optional(),
+    imageAlt: z.string().optional().default(''),
+    status: z.string().default('Active'),
+    partner: z.string().optional(),
+    featured: z.boolean().default(false),
+    pinned: z.boolean().default(false),
+    draft: z.boolean().default(false),
+  }).transform((data) => ({
+    ...data,
+    pubDate: data.pubDate || data.publishDate || data.date || (data.year ? new Date(data.year, 0, 1) : new Date()),
+    subCategory: data.subCategory || data.sub_category || 'Prototyping',
+    image: data.image || data.coverImage || data.cover || '/images/covers/editorial-2.svg',
+    pinned: data.pinned || data.featured || false,
+  })),
+});
+
 export const collections = {
   blog,
+  articles,
+  findings,
   projects,
   design,
   education,
