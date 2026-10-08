@@ -277,9 +277,14 @@ const currentYear = new Date().getFullYear();
     </div>
 
     <!-- Bottom border, palette switcher, theme toggle & copyright -->
-    <div class="relative z-10 mt-12 pt-8 border-t border-[var(--border-color)] flex flex-col sm:flex-row items-center justify-between text-xs text-[var(--text-muted)] font-mono gap-4">
-      <div class="flex flex-wrap items-center gap-x-1.5 leading-relaxed text-xs">
+    <div class="relative z-10 mt-12 pt-8 border-t border-[var(--border-color)] grid grid-cols-1 lg:grid-cols-3 items-center text-xs text-[var(--text-muted)] font-mono gap-4">
+      <!-- Left: Copyright -->
+      <div class="text-center lg:text-left leading-relaxed">
         <span>© {currentYear} Mahesh Ravariya. All Rights Reserved.</span>
+      </div>
+
+      <!-- Center: Made with ♥ in आमची मुंबई -->
+      <div class="flex items-center justify-center gap-x-1.5 text-center leading-relaxed">
         <span>Made with</span>
         <span class="text-[var(--accent)] font-bold inline-block hover:scale-125 transition-transform duration-200" title="Love" aria-label="love">♥</span>
         <span>in</span>
@@ -292,7 +297,8 @@ const currentYear = new Date().getFullYear();
         </span>
       </div>
 
-      <div class="flex items-center gap-3">
+      <!-- Right: Palette Switcher, Theme Toggle & Domain -->
+      <div class="flex items-center justify-center lg:justify-end gap-3 flex-wrap">
         <!-- Palette Switcher: Ink+Vermilion vs Mumbai Kali-Pili Taxi -->
         <button
           id="footer-palette-toggle"
