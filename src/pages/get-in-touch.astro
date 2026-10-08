@@ -12,14 +12,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--text-primary)] font-display">
         Get in Touch.
       </h1>
-      <p class="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-3xl min-h-[4rem] sm:min-h-[3.5rem] flex flex-wrap items-baseline gap-x-1.5">
+      <p class="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-3xl min-h-[4.5rem] sm:min-h-[3.8rem] flex flex-wrap items-baseline gap-x-1.5">
         <span>Initiate a direct dispatch. Whether</span>
         <span
           id="rotating-idea"
-          class="font-display font-semibold text-[var(--accent)] underline decoration-[var(--accent)]/30 decoration-2 underline-offset-4 inline-block transition-colors"
-        >
-          exploring Cambridge/IB computer science pedagogy and inquiry routines
-        </span>
+          class="font-display font-semibold text-[var(--accent)] underline decoration-[var(--accent)]/30 decoration-2 underline-offset-4 inline transition-colors"
+        >exploring Cambridge/IB computer science pedagogy and inquiry routines</span><span
+          id="idea-cursor"
+          class="font-mono text-[var(--accent)] font-bold text-sm sm:text-base inline-block ml-0.5 select-none animate-pulse"
+        >|</span>
         <span class="text-[var(--text-muted)]">—the vintage terminal is listening.</span>
       </p>
     </div>
@@ -345,11 +346,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <script>
   import { gsap } from 'gsap';
+  import { TextPlugin } from 'gsap/TextPlugin';
+  import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
+
+  // Register GSAP plugins
+  gsap.registerPlugin(TextPlugin, ScrambleTextPlugin);
 
   // ------------------------------------------------------------------
-  // 1. Dynamic Rotating Ideas for Direct Dispatch with GSAP
+  // 1. Dynamic Rotating Ideas with Typing & Scrambled Encryption
   // ------------------------------------------------------------------
   const rotatingIdeaEl = document.getElementById('rotating-idea');
+  const ideaCursorEl = document.getElementById('idea-cursor');
   const CONTACT_IDEAS = [
     "exploring Cambridge/IB computer science pedagogy, inquiry routines, and examination mastery",
     "integrating generative AI into secondary classrooms without compromising student metacognition",
@@ -362,25 +369,80 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   ];
 
   let currentIdeaIdx = 0;
-  if (rotatingIdeaEl) {
-    setInterval(() => {
-      currentIdeaIdx = (currentIdeaIdx + 1) % CONTACT_IDEAS.length;
-      
-      gsap.to(rotatingIdeaEl, {
-        opacity: 0,
-        y: -6,
-        duration: 0.35,
-        ease: "power2.in",
-        onComplete: () => {
-          rotatingIdeaEl.textContent = CONTACT_IDEAS[currentIdeaIdx];
-          gsap.fromTo(
-            rotatingIdeaEl,
-            { opacity: 0, y: 8 },
-            { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }
-          );
+  let isRotating = false;
+
+  function cycleIdea() {
+    if (!rotatingIdeaEl || isRotating) return;
+    isRotating = true;
+
+    currentIdeaIdx = (currentIdeaIdx + 1) % CONTACT_IDEAS.length;
+    const nextText = CONTACT_IDEAS[currentIdeaIdx];
+
+    // Solid cursor while animating
+    if (ideaCursorEl) {
+      ideaCursorEl.classList.remove('animate-pulse');
+      ideaCursorEl.style.opacity = '1';
+    }
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        isRotating = false;
+        if (ideaCursorEl) {
+          ideaCursorEl.classList.add('animate-pulse');
         }
-      });
-    }, 3800);
+        // Legible reading hold time (3.8s) before starting next encryption scramble
+        setTimeout(cycleIdea, 3800);
+      }
+    });
+
+    // Phase 1: Scramble like encryption! Glitches into a storm of cyber ciphers
+    tl.to(rotatingIdeaEl, {
+      duration: 0.75,
+      scrambleText: {
+        text: rotatingIdeaEl.textContent || nextText,
+        chars: "!#@$%^&*<>[]{}0123456789-_+=/\\|?~",
+        revealDelay: 1, // Stays 100% scrambled without revealing plain text
+        speed: 0.35,
+      },
+      ease: "power2.in"
+    });
+
+    // Phase 2: Decrypt & type into the next idea letter-by-letter
+    tl.to(rotatingIdeaEl, {
+      duration: 1.6,
+      scrambleText: {
+        text: nextText,
+        chars: "!#@$%^&*<>[]{}0123456789-_+=/\\|?~",
+        revealDelay: 0.3, // Progressive typewriter reveal from left to right
+        speed: 0.35
+      },
+      ease: "power2.out"
+    });
+  }
+
+  // Initial load: Type out first idea cleanly with typewriter effect
+  if (rotatingIdeaEl) {
+    if (ideaCursorEl) {
+      ideaCursorEl.classList.remove('animate-pulse');
+      ideaCursorEl.style.opacity = '1';
+    }
+
+    rotatingIdeaEl.textContent = "";
+    gsap.to(rotatingIdeaEl, {
+      duration: 1.8,
+      text: {
+        value: CONTACT_IDEAS[0],
+        delimiter: ""
+      },
+      ease: "none",
+      onComplete: () => {
+        if (ideaCursorEl) {
+          ideaCursorEl.classList.add('animate-pulse');
+        }
+        // Start continuous cycle after reading pause
+        setTimeout(cycleIdea, 3800);
+      }
+    });
   }
 
   // ------------------------------------------------------------------
@@ -419,13 +481,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   function triggerGlitch(newText: string, statusText?: string) {
     if (!glitchEl) return;
     glitchEl.classList.add('glitching');
-    glitchEl.textContent = newText;
     if (statusText && crtStatus) {
       crtStatus.textContent = statusText;
     }
-    setTimeout(() => {
-      glitchEl.classList.remove('glitching');
-    }, 300);
+
+    // Scramble like vintage green CRT terminal decrypting
+    gsap.to(glitchEl, {
+      duration: 0.85,
+      scrambleText: {
+        text: newText,
+        chars: "010101#@$%&*<>[]+=~",
+        revealDelay: 0.25,
+        speed: 0.35
+      },
+      onComplete: () => {
+        glitchEl.classList.remove('glitching');
+      }
+    });
   }
 
   function startIdleCycle() {
@@ -437,7 +509,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       }
       idleIndex = (idleIndex + 1) % IDLE_MESSAGES.length;
       triggerGlitch(IDLE_MESSAGES[idleIndex], `> Mode: Broadcast [${idleIndex + 1}/${IDLE_MESSAGES.length}]`);
-    }, 3800);
+    }, 4200);
   }
 
   // Stop idle cycle when user begins interacting
