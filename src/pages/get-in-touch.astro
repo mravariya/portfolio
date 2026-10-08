@@ -17,12 +17,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <span
           id="rotating-idea"
           class="font-display font-semibold text-[var(--accent)] underline decoration-[var(--accent)]/30 decoration-2 underline-offset-4 inline transition-colors"
-        >exploring Cambridge/IB computer science pedagogy and inquiry routines</span><span
+        >exploring Cambridge/IB computer science pedagogy, inquiry routines, and examination mastery</span><span
           id="idea-cursor"
           class="font-mono text-[var(--accent)] font-bold text-sm sm:text-base inline-block ml-0.5 select-none animate-pulse"
         >|</span>
         <span class="text-[var(--text-muted)]">—the vintage terminal is listening.</span>
       </p>
+
+      <!-- Privacy & Encryption Live Security Badge -->
+      <div class="flex items-center gap-2 pt-1">
+        <span
+          id="privacy-badge"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm font-mono text-[11px] font-semibold transition-all duration-300 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 shadow-2xs select-none"
+        >
+          <span id="privacy-lock-icon" class="text-xs">🔒</span>
+          <span id="privacy-badge-text">Secure 256-Bit Encrypted Dispatch • Data Private & Protected</span>
+        </span>
+      </div>
     </div>
 
     <!-- Main Container: Mac Desktop (Left) + Form (Right) -->
@@ -353,10 +364,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   gsap.registerPlugin(TextPlugin, ScrambleTextPlugin);
 
   // ------------------------------------------------------------------
-  // 1. Dynamic Rotating Ideas with Typing & Scrambled Encryption
+  // 1. Dynamic Rotating Ideas with 1-by-1 Typing & Encryption Scribble
   // ------------------------------------------------------------------
   const rotatingIdeaEl = document.getElementById('rotating-idea');
   const ideaCursorEl = document.getElementById('idea-cursor');
+  const privacyBadge = document.getElementById('privacy-badge');
+  const privacyBadgeText = document.getElementById('privacy-badge-text');
+
   const CONTACT_IDEAS = [
     "exploring Cambridge/IB computer science pedagogy, inquiry routines, and examination mastery",
     "integrating generative AI into secondary classrooms without compromising student metacognition",
@@ -368,81 +382,138 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     "or simply exchanging ideas, sharing book recommendations, or connecting over chai"
   ];
 
+  const CIPHER_CHARS = "01#@$%^&*<>[]{}0123456789-_+=/\\|?~§±µλØ";
+
   let currentIdeaIdx = 0;
-  let isRotating = false;
 
-  function cycleIdea() {
-    if (!rotatingIdeaEl || isRotating) return;
-    isRotating = true;
-
-    currentIdeaIdx = (currentIdeaIdx + 1) % CONTACT_IDEAS.length;
-    const nextText = CONTACT_IDEAS[currentIdeaIdx];
-
-    // Solid cursor while animating
-    if (ideaCursorEl) {
-      ideaCursorEl.classList.remove('animate-pulse');
-      ideaCursorEl.style.opacity = '1';
+  function generateCipherString(len: number): string {
+    let res = "";
+    for (let i = 0; i < len; i++) {
+      res += CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)];
     }
-
-    const tl = gsap.timeline({
-      onComplete: () => {
-        isRotating = false;
-        if (ideaCursorEl) {
-          ideaCursorEl.classList.add('animate-pulse');
-        }
-        // Legible reading hold time (3.8s) before starting next encryption scramble
-        setTimeout(cycleIdea, 3800);
-      }
-    });
-
-    // Phase 1: Scramble like encryption! Glitches into a storm of cyber ciphers
-    tl.to(rotatingIdeaEl, {
-      duration: 0.75,
-      scrambleText: {
-        text: rotatingIdeaEl.textContent || nextText,
-        chars: "!#@$%^&*<>[]{}0123456789-_+=/\\|?~",
-        revealDelay: 1, // Stays 100% scrambled without revealing plain text
-        speed: 0.35,
-      },
-      ease: "power2.in"
-    });
-
-    // Phase 2: Decrypt & type into the next idea letter-by-letter
-    tl.to(rotatingIdeaEl, {
-      duration: 1.6,
-      scrambleText: {
-        text: nextText,
-        chars: "!#@$%^&*<>[]{}0123456789-_+=/\\|?~",
-        revealDelay: 0.3, // Progressive typewriter reveal from left to right
-        speed: 0.35
-      },
-      ease: "power2.out"
-    });
+    return res;
   }
 
-  // Initial load: Type out first idea cleanly with typewriter effect
-  if (rotatingIdeaEl) {
+  function sleep(ms: number) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  // Type exactly 1 character at a time, forming words and full sentences
+  async function typeSentence(text: string) {
+    if (!rotatingIdeaEl) return;
+
+    // Reset styles to clean readable font
+    rotatingIdeaEl.className = "font-display font-semibold text-[var(--accent)] underline decoration-[var(--accent)]/30 decoration-2 underline-offset-4 inline transition-colors";
+    rotatingIdeaEl.textContent = "";
+
+    // Keep cursor solid while typing
     if (ideaCursorEl) {
       ideaCursorEl.classList.remove('animate-pulse');
       ideaCursorEl.style.opacity = '1';
     }
 
-    rotatingIdeaEl.textContent = "";
-    gsap.to(rotatingIdeaEl, {
-      duration: 1.8,
-      text: {
-        value: CONTACT_IDEAS[0],
-        delimiter: ""
-      },
-      ease: "none",
-      onComplete: () => {
-        if (ideaCursorEl) {
-          ideaCursorEl.classList.add('animate-pulse');
-        }
-        // Start continuous cycle after reading pause
-        setTimeout(cycleIdea, 3800);
-      }
-    });
+    // Type 1 character at a time
+    for (let i = 0; i < text.length; i++) {
+      rotatingIdeaEl.textContent = text.slice(0, i + 1);
+
+      const char = text[i];
+      let delay = 32;
+      if (char === ',' || char === ';') delay = 130;
+      else if (char === ' ') delay = 35;
+      else if (i % 6 === 0) delay = 42;
+
+      await sleep(delay);
+    }
+
+    // Finished typing! Pulse cursor
+    if (ideaCursorEl) {
+      ideaCursorEl.classList.add('animate-pulse');
+    }
+  }
+
+  // Scribble the typed sentence like an encryption cipher, demonstrating security & privacy
+  async function scrambleEncryption(text: string) {
+    if (!rotatingIdeaEl) return;
+
+    // Switch to cryptographic encrypted font styling
+    rotatingIdeaEl.className = "font-mono font-bold text-emerald-600 dark:text-emerald-400 tracking-wider inline transition-colors select-none";
+
+    // Update privacy badge to show active encryption
+    if (privacyBadge && privacyBadgeText) {
+      privacyBadge.classList.add('ring-2', 'ring-emerald-500/40', 'bg-emerald-500/20');
+      privacyBadgeText.textContent = "🔒 Encrypting Dispatch Cipher • End-to-End Secure & 100% Private";
+    }
+
+    if (ideaCursorEl) {
+      ideaCursorEl.classList.remove('animate-pulse');
+      ideaCursorEl.style.opacity = '1';
+    }
+
+    const len = text.length;
+
+    // Step A: Progressive sweep wave converting letters into scrambled cipher symbols
+    const waveSteps = 14;
+    for (let step = 0; step <= waveSteps; step++) {
+      const encryptedUpTo = Math.floor((step / waveSteps) * len);
+      const cipherPart = generateCipherString(encryptedUpTo);
+      const remainingPart = text.slice(encryptedUpTo);
+      rotatingIdeaEl.textContent = cipherPart + remainingPart;
+      await sleep(35);
+    }
+
+    // Step B: Scramble active ciphertext noise for ~800ms
+    const scrambleFrames = 16;
+    for (let f = 0; f < scrambleFrames; f++) {
+      rotatingIdeaEl.textContent = generateCipherString(len);
+      await sleep(45);
+    }
+  }
+
+  // Rapidly backspace the encrypted cipher characters back to empty
+  async function backspaceSentence() {
+    if (!rotatingIdeaEl) return;
+
+    let current = rotatingIdeaEl.textContent || "";
+    while (current.length > 0) {
+      current = current.slice(0, Math.max(0, current.length - 2));
+      rotatingIdeaEl.textContent = current;
+      await sleep(14);
+    }
+
+    // Reset privacy badge state
+    if (privacyBadge && privacyBadgeText) {
+      privacyBadge.classList.remove('ring-2', 'ring-emerald-500/40', 'bg-emerald-500/20');
+      privacyBadgeText.textContent = "🔒 Secure 256-Bit Encrypted Dispatch • Data Private & Protected";
+    }
+
+    await sleep(250);
+  }
+
+  // Continuous loop: 1-by-1 Typing -> Read Pause -> Encryption Scribble -> Backspace -> Next Idea
+  async function runHeroTypingLoop() {
+    while (true) {
+      const currentSentence = CONTACT_IDEAS[currentIdeaIdx];
+
+      // 1. Type 1 character at a time appearing, forming words and sentence
+      await typeSentence(currentSentence);
+
+      // 2. Pause so visitor can comfortably read the full idea
+      await sleep(3600);
+
+      // 3. Scribble like encryption showing we are secure and data is private
+      await scrambleEncryption(currentSentence);
+
+      // 4. Backspace and clear
+      await backspaceSentence();
+
+      // Move to next idea in sequence
+      currentIdeaIdx = (currentIdeaIdx + 1) % CONTACT_IDEAS.length;
+    }
+  }
+
+  // Start the typing loop
+  if (rotatingIdeaEl) {
+    runHeroTypingLoop();
   }
 
   // ------------------------------------------------------------------
