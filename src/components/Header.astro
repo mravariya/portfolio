@@ -29,11 +29,13 @@ function isActive(href: string): boolean {
     <!-- Brand / Logo (Links to Home) -->
     <a href="/" class="group flex items-center gap-2.5 text-inherit no-underline shrink-0" aria-label="Mahesh Ravariya Home">
       <img
-        src="/logo.svg"
+        src="/logo.png"
         alt="Mahesh Ravariya"
-        class="h-9 w-auto object-contain rounded-xs border border-[var(--border-color)] shadow-2xs transition-transform group-hover:scale-105"
-        width="24"
+        id="header-brand-logo"
+        class="site-theme-logo h-9 w-auto object-contain rounded-xs border border-[var(--border-color)] shadow-2xs transition-transform group-hover:scale-105 cursor-pointer"
+        width="36"
         height="36"
+        title="Mahesh Ravariya (Click to cycle logo color)"
       />
       <span class="text-base font-semibold tracking-tight text-[var(--text-primary)] transition-colors font-nav">
         Mahesh Ravariya
@@ -244,4 +246,23 @@ function isActive(href: string): boolean {
       updatePaletteUI(custom.detail.palette);
     }
   });
+
+  // Logo Color Cycling Logic (Red, Gold, Blue, Brown, Gray, Auto)
+  const headerLogoEl = document.getElementById('header-brand-logo');
+  if (headerLogoEl) {
+    const COLOR_LIST = ['red', 'gold', 'blue', 'brown', 'gray'];
+    headerLogoEl.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const current = localStorage.getItem('logo-color') || 'auto';
+      let nextIndex = COLOR_LIST.indexOf(current) + 1;
+      let nextColor = nextIndex >= COLOR_LIST.length ? 'auto' : COLOR_LIST[nextIndex];
+      if (nextColor === 'auto') {
+        localStorage.removeItem('logo-color');
+      } else {
+        localStorage.setItem('logo-color', nextColor);
+      }
+      window.dispatchEvent(new CustomEvent('logo-color-changed', { detail: { color: nextColor } }));
+    });
+  }
 </script>

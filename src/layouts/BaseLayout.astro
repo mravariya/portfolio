@@ -50,6 +50,8 @@ const jsonLd = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Favicon: dynamic by theme/palette, with SVG vector fallback -->
+    <link id="site-favicon" rel="icon" type="image/png" href="/favicon-red.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalURL} />
     <title>{title}</title>
@@ -67,21 +69,79 @@ const jsonLd = {
 
     <meta name="color-scheme" content="light dark" />
 
-    <!-- Anti-FOUC Theme & Palette Script -->
+    <!-- Anti-FOUC Theme, Palette, Logo & Favicon Script -->
     <script is:inline>
       (() => {
         const storedTheme = localStorage.getItem('theme');
-        if (storedTheme === 'dark' || (!storedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.setAttribute('data-theme', 'dark');
+        const isDark = storedTheme === 'dark' || (!storedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        const theme = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        if (isDark) {
           document.documentElement.classList.add('dark');
         } else {
-          document.documentElement.setAttribute('data-theme', 'light');
           document.documentElement.classList.remove('dark');
         }
 
         let storedPalette = localStorage.getItem('palette') || 'vermilion';
         if (storedPalette === 'sand') storedPalette = 'kali-pili';
         document.documentElement.setAttribute('data-palette', storedPalette);
+
+        function getThemeAssets(t, p) {
+          const customColor = localStorage.getItem('logo-color');
+          if (customColor && ['gold', 'red', 'blue', 'brown', 'gray'].includes(customColor)) {
+            return {
+              logo: `/logo-${customColor}.png`,
+              fav: `/favicon-${customColor}.png`
+            };
+          }
+          const dark = t === 'dark';
+          if (dark) {
+            return {
+              logo: '/logo-gold.png',
+              fav: '/favicon-gold.png'
+            };
+          }
+          if (p === 'kali-pili') {
+            return {
+              logo: '/logo-brown.png',
+              fav: '/favicon-brown.png'
+            };
+          }
+          return {
+            logo: '/logo-red.png',
+            fav: '/favicon-red.png'
+          };
+        }
+
+        function applyThemeAssets() {
+          const curTheme = document.documentElement.getAttribute('data-theme') || (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+          const curPal = document.documentElement.getAttribute('data-palette') || 'vermilion';
+          const { logo, fav } = getThemeAssets(curTheme, curPal);
+
+          const favicon = document.getElementById('site-favicon');
+          if (favicon) favicon.href = fav;
+
+          document.querySelectorAll('.site-theme-logo').forEach((el) => {
+            if (el instanceof HTMLImageElement && !el.src.endsWith(logo)) {
+              el.src = logo;
+            }
+          });
+        }
+
+        // Apply immediately for initial DOM
+        const initial = getThemeAssets(theme, storedPalette);
+        const favEl = document.getElementById('site-favicon');
+        if (favEl) favEl.href = initial.fav;
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', applyThemeAssets);
+        } else {
+          applyThemeAssets();
+        }
+
+        window.addEventListener('theme-changed', applyThemeAssets);
+        window.addEventListener('palette-changed', applyThemeAssets);
+        window.addEventListener('logo-color-changed', applyThemeAssets);
       })();
     </script>
 
