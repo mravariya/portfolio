@@ -50,9 +50,9 @@ const jsonLd = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Favicon: dynamic by theme/palette, with SVG vector fallback -->
-    <link id="site-favicon" rel="icon" type="image/png" href="/favicon-red.png" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Favicon -->
+    <link id="site-favicon" rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
     <link rel="canonical" href={canonicalURL} />
     <title>{title}</title>
     <meta name="title" content={title} />
@@ -91,25 +91,25 @@ const jsonLd = {
           if (customColor && ['gold', 'red', 'blue', 'brown', 'gray'].includes(customColor)) {
             return {
               logo: `/logo-${customColor}.png`,
-              fav: `/favicon-${customColor}.png`
+              fav: '/logo.png'
             };
           }
           const dark = t === 'dark';
           if (dark) {
             return {
               logo: '/logo-gold.png',
-              fav: '/favicon-gold.png'
+              fav: '/logo.png'
             };
           }
           if (p === 'kali-pili') {
             return {
               logo: '/logo-brown.png',
-              fav: '/favicon-brown.png'
+              fav: '/logo.png'
             };
           }
           return {
             logo: '/logo-red.png',
-            fav: '/favicon-red.png'
+            fav: '/logo.png'
           };
         }
 
