@@ -7,34 +7,37 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   description="Connect with Mahesh Ravariya for Cambridge & IB CS education, technical leadership, advisory, speaking engagements, and collaborative inquiries."
 >
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
-    <!-- Header Stamp / Title -->
+    <!-- Header Title & Dynamic Animated Dispatch Ideas -->
     <div class="max-w-3xl mb-12 sm:mb-16 space-y-3">
-      <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-2xs border border-[var(--border-color)] bg-[var(--bg-card)] text-xs font-mono text-[var(--accent)]">
-        <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse"></span>
-        <span>Transmission Channel // Open & Active</span>
-      </div>
       <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--text-primary)] font-display">
         Get in Touch.
       </h1>
-      <p class="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl">
-        Initiate a direct dispatch. Whether exploring Cambridge/IB computer science pedagogy, engineering advisory, hackathon mentorship, or general inquiry—the vintage terminal is listening.
+      <p class="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-3xl min-h-[4rem] sm:min-h-[3.5rem] flex flex-wrap items-baseline gap-x-1.5">
+        <span>Initiate a direct dispatch. Whether</span>
+        <span
+          id="rotating-idea"
+          class="font-display font-semibold text-[var(--accent)] underline decoration-[var(--accent)]/30 decoration-2 underline-offset-4 inline-block transition-colors"
+        >
+          exploring Cambridge/IB computer science pedagogy and inquiry routines
+        </span>
+        <span class="text-[var(--text-muted)]">—the vintage terminal is listening.</span>
       </p>
     </div>
 
     <!-- Main Container: Mac Desktop (Left) + Form (Right) -->
-    <div id="contact-container" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start transition-all duration-700 ease-out">
+    <div id="contact-container" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center transition-all duration-700 ease-out">
       
       <!-- LEFT COLUMN: Vintage Mac Desktop -->
-      <div id="mac-column" class="lg:col-span-5 flex flex-col items-center transition-all duration-700 ease-out">
-        <div class="w-full max-w-md sticky top-24">
+      <div id="mac-column" class="lg:col-span-5 flex flex-col items-center justify-center h-full transition-all duration-700 ease-out">
+        <div class="w-full max-w-[450px] my-auto">
           <!-- Macintosh 128K Outer Enclosure -->
-          <div class="relative bg-[#e6e2d8] dark:bg-[#252830] border-4 border-[#c8c2b3] dark:border-[#1a1c22] rounded-3xl p-5 sm:p-7 shadow-2xl transition-colors duration-500">
+          <div class="mac-enclosure relative border-4 rounded-3xl p-5 sm:p-7 shadow-2xl transition-all duration-500">
             
             <!-- Recessed Top Handle Bar -->
-            <div class="w-28 sm:w-32 h-3 mx-auto -mt-2 mb-5 bg-[#c8c2b3] dark:bg-[#1b1d24] rounded-full shadow-inner border border-[#b5ae9f] dark:border-[#14151a]"></div>
+            <div class="mac-handle w-28 sm:w-32 h-3.5 mx-auto -mt-2 mb-5 rounded-full shadow-inner border"></div>
 
             <!-- Recessed CRT Monitor Bezel -->
-            <div class="relative bg-[#11161d] border-4 border-[#30363d] dark:border-[#151921] rounded-2xl p-4 sm:p-5 shadow-2xl overflow-hidden aspect-[4/3] flex flex-col justify-between">
+            <div class="mac-crt-bezel relative border-4 rounded-2xl p-4 sm:p-5 shadow-2xl overflow-hidden min-h-[250px] flex flex-col justify-between">
               
               <!-- CRT Scanline & Glass Curvature Overlays -->
               <div
@@ -96,7 +99,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
               <!-- Center: 3.5" Floppy Disk Slot -->
               <div class="flex-1 max-w-[140px] sm:max-w-[170px] relative">
-                <div class="w-full h-2.5 bg-[#1f2228] dark:bg-[#121418] rounded-xs border border-[#4b5563]/50 shadow-inner"></div>
+                <div class="mac-floppy-slot w-full h-3 rounded-xs border shadow-inner"></div>
                 <!-- Eject hole -->
                 <div class="absolute -right-3 top-1/2 -translate-y-1/2 w-1 h-1 rounded-full bg-[#374151]"></div>
               </div>
@@ -295,10 +298,94 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   .glitching {
     animation: glitchFlicker 0.28s ease-in-out;
   }
+
+  /* Vintage Mac Body Styling: Authentic 1984 Off-White/Putty in Light, Graphite/Deep Gray/Black in Dark */
+  .mac-enclosure {
+    background: #EAE6DD; /* Vintage 1984 Macintosh warm off-white / putty body */
+    border-color: #D3CDC0;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.22), inset 0 2px 1px rgba(255, 255, 255, 0.9);
+  }
+  :global(html[data-theme="dark"]) .mac-enclosure,
+  :global(html.dark) .mac-enclosure {
+    background: #1C1F26 !important; /* Graphite / deep charcoal black tone */
+    border-color: #2D333F !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+  }
+
+  .mac-handle {
+    background: #D3CDC0;
+    border-color: #BFB8A9;
+  }
+  :global(html[data-theme="dark"]) .mac-handle,
+  :global(html.dark) .mac-handle {
+    background: #14161C !important;
+    border-color: #242832 !important;
+  }
+
+  .mac-crt-bezel {
+    background: #10141A;
+    border-color: #383E48;
+  }
+  :global(html[data-theme="dark"]) .mac-crt-bezel,
+  :global(html.dark) .mac-crt-bezel {
+    background: #0A0D12 !important;
+    border-color: #20242D !important;
+  }
+
+  .mac-floppy-slot {
+    background: #25282F;
+    border-color: #424754;
+  }
+  :global(html[data-theme="dark"]) .mac-floppy-slot,
+  :global(html.dark) .mac-floppy-slot {
+    background: #0D0F13 !important;
+    border-color: #1F232B !important;
+  }
 </style>
 
 <script>
-  // Mac Terminal & Contact Form Logic
+  import { gsap } from 'gsap';
+
+  // ------------------------------------------------------------------
+  // 1. Dynamic Rotating Ideas for Direct Dispatch with GSAP
+  // ------------------------------------------------------------------
+  const rotatingIdeaEl = document.getElementById('rotating-idea');
+  const CONTACT_IDEAS = [
+    "exploring Cambridge/IB computer science pedagogy, inquiry routines, and examination mastery",
+    "integrating generative AI into secondary classrooms without compromising student metacognition",
+    "mentoring builder hackathons, Devfolio sprints, or facilitating maker robotics workshops",
+    "advising on technical architecture, rapid full-stack prototyping, and operational workflow automation",
+    "collaborating on digital public infrastructure, algorithmic accountability, and technical public policy",
+    "designing experiential maker labs, AR/VR learning environments, or teacher professional development",
+    "speaking at academic summits, educational panel discussions, or guest masterclasses",
+    "or simply exchanging ideas, sharing book recommendations, or connecting over chai"
+  ];
+
+  let currentIdeaIdx = 0;
+  if (rotatingIdeaEl) {
+    setInterval(() => {
+      currentIdeaIdx = (currentIdeaIdx + 1) % CONTACT_IDEAS.length;
+      
+      gsap.to(rotatingIdeaEl, {
+        opacity: 0,
+        y: -6,
+        duration: 0.35,
+        ease: "power2.in",
+        onComplete: () => {
+          rotatingIdeaEl.textContent = CONTACT_IDEAS[currentIdeaIdx];
+          gsap.fromTo(
+            rotatingIdeaEl,
+            { opacity: 0, y: 8 },
+            { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }
+          );
+        }
+      });
+    }, 3800);
+  }
+
+  // ------------------------------------------------------------------
+  // 2. Mac Terminal & Contact Form Logic
+  // ------------------------------------------------------------------
   const glitchEl = document.getElementById('glitch-message');
   const crtOutput = document.getElementById('crt-output');
   const crtStatus = document.getElementById('crt-status');
