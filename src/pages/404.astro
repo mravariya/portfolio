@@ -1,38 +1,178 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const chapters = [
+  {
+    letter: 'A',
+    title: 'Articles',
+    subtitle: 'Writings & Pedagogy',
+    desc: 'Long-form essays on computer science education, Socratic AI debugging interfaces, and cognitive scaffolding.',
+    href: '/articles',
+  },
+  {
+    letter: 'B',
+    title: 'Books',
+    subtitle: 'Reading Shelf & Summaries',
+    desc: 'Interactive 3D reading shelf featuring curated volumes, margin notes, and algorithmic treatises.',
+    href: '/books',
+  },
+  {
+    letter: 'C',
+    title: 'Code',
+    subtitle: 'Brutalist Repositories',
+    desc: 'Swiss-brutalist software catalog spanning computational engines, real-time telemetry, and workflow automations.',
+    href: '/code',
+  },
+  {
+    letter: 'D',
+    title: 'Design',
+    subtitle: 'Learning Architecture',
+    desc: 'Visual thinking rubrics, tactile hardware prototyping labs, and experiential educational systems.',
+    href: '/design',
+  },
+  {
+    letter: 'E',
+    title: 'Education',
+    subtitle: 'Curriculum & Cambridge CS',
+    desc: 'Authentic computational inquiry, Cambridge International syllabus benchmarking, and modern AI pedagogical frameworks.',
+    href: '/education',
+  },
+  {
+    letter: 'F',
+    title: 'Findings',
+    subtitle: 'Fieldwork & Experiments',
+    desc: 'Empirical hackathon leadership with Devfolio and Google, maker robotics experiments, and rapid prototyping.',
+    href: '/findings',
+  },
+  {
+    letter: 'G',
+    title: 'Get in Touch',
+    subtitle: 'Encrypted Dispatch',
+    desc: 'Vintage interactive Macintosh terminal for direct inquiries, advisory consultations, and collaborations.',
+    href: '/get-in-touch',
+  },
+];
 ---
 
 <BaseLayout
-  title="404 — Folio Not Found // Mahesh Ravariya"
-  description="The requested folio record could not be located in the archive."
+  title="404 — Looking Out The Window // Mahesh Ravariya"
+  description="The requested folio record could not be located in the exhibition archive. Choose from indexed chapters A to G."
 >
-  <div class="min-h-[60vh] flex flex-col items-center justify-center text-center px-4 py-20">
-    <div class="font-mono text-xs font-bold text-[var(--accent)] px-3 py-1 rounded-xs bg-[var(--bg-card)] border border-[var(--border-color)] mb-4">
-      ERROR 404 // MISSING FOLIO
-    </div>
-    
-    <h1 class="text-6xl sm:text-8xl font-bold font-editorial-serif tracking-tight text-[var(--text-primary)]">
-      Page Not Found
-    </h1>
-    
-    <p class="mt-4 text-sm sm:text-base text-[var(--text-secondary)] max-w-md font-mono">
-      The specified URL does not correspond to an indexed chapter in the Mahesh Ravariya exhibition archive.
-    </p>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
+    <!-- Hero Section with Jharokha Window -->
+    <div class="flex flex-col items-center justify-center text-center max-w-3xl mx-auto mb-16 sm:mb-20">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xs border border-[var(--border-color)] bg-[var(--bg-surface)] text-xs font-mono text-[var(--accent)] font-semibold mb-6">
+        <span>●</span>
+        <span>ERROR 404 // MISSING FOLIO RECORD</span>
+      </div>
 
-    <div class="mt-8 flex flex-wrap gap-4 justify-center font-mono text-xs">
-      <a
-        href="/"
-        class="px-6 py-3 rounded-xs bg-[var(--accent)] text-white font-bold hover:opacity-90 transition-opacity"
-      >
-        Return to Home →
-      </a>
-      <a
-        href="/articles"
-        class="px-6 py-3 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-      >
-        View A — Articles
-      </a>
+      <!-- Architectural Jharokha Window Composition -->
+      <div class="relative w-full max-w-sm sm:max-w-md md:max-w-lg mx-auto my-2 select-none group transition-transform duration-500 hover:scale-[1.02]">
+        <!-- Arched Backplate Positioned Exactly Behind the Window Opening -->
+        <div
+          class="absolute z-0 flex flex-col items-center justify-center overflow-hidden rounded-t-[40px] sm:rounded-t-[50px] shadow-inner bg-gradient-to-b from-[var(--bg-card)] via-[var(--bg-surface)] to-[var(--bg-card)] border border-[var(--border-color)]/30"
+          style="top: 45%; left: 37%; width: 26%; height: 38%;"
+          aria-hidden="true"
+        >
+          <!-- Subtle Depth Grid -->
+          <div class="absolute inset-0 opacity-15 bg-[radial-gradient(var(--text-muted)_1px,transparent_1px)] [background-size:8px_8px] pointer-events-none"></div>
+
+          <!-- 404 Content Framed Inside the Window -->
+          <div class="relative z-10 flex flex-col items-center justify-center px-1 text-center">
+            <span class="font-display font-black text-3xl sm:text-5xl md:text-6xl text-[var(--accent)] tracking-tight leading-none drop-shadow-xs">
+              404
+            </span>
+            <span class="font-mono text-[8px] sm:text-[10px] md:text-[11px] font-bold tracking-widest uppercase text-[var(--text-primary)] mt-1">
+              NOT FOUND
+            </span>
+            <span class="font-mono text-[7px] sm:text-[8px] tracking-wider text-[var(--text-muted)] mt-0.5 hidden xs:inline-block">
+              // NO RECORD
+            </span>
+          </div>
+        </div>
+
+        <!-- Overlaid Jharokha Window Frame Image with Transparent Cutout -->
+        <img
+          src="/404.png"
+          alt="Traditional blue Jharokha window with open shutters framing the 404 error"
+          width="1600"
+          height="1127"
+          class="relative z-10 w-full h-auto drop-shadow-2xl pointer-events-none"
+          loading="eager"
+        />
+      </div>
+
+      <h1 class="mt-6 text-3xl sm:text-5xl font-display font-bold text-[var(--text-primary)] tracking-tight">
+        Looking Out the Wrong Window
+      </h1>
+
+      <p class="mt-3 text-sm sm:text-base text-[var(--text-secondary)] font-body max-w-lg leading-relaxed">
+        The requested folio URL does not exist in the exhibition archive. Look through the indexed chapters below or return to the main hall.
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-3 font-mono text-xs">
+        <a
+          href="/"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xs bg-[var(--accent)] text-white font-bold hover:opacity-90 transition-opacity shadow-xs"
+        >
+          <span>←</span>
+          <span>RETURN TO HOME</span>
+        </a>
+        <a
+          href="#destinations"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent)] transition-all"
+        >
+          <span>EXPLORE INDEX (A — G)</span>
+          <span>↓</span>
+        </a>
+      </div>
     </div>
+
+    <!-- Alphabetical Chapters Grid (A to G) matching Home Page -->
+    <section id="destinations" aria-label="Available Destinations">
+      <div class="flex items-center justify-between mb-8 pb-3 border-b border-[var(--border-color)]">
+        <div class="flex items-center gap-2">
+          <h2 class="text-xs font-mono font-bold tracking-widest uppercase text-[var(--text-muted)]">
+            // CHOOSE A DESTINATION (A — G)
+          </h2>
+        </div>
+        <span class="text-xs font-mono text-[var(--accent)]">
+          7 SECTIONS INDEXED
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {chapters.map((ch) => (
+          <a
+            href={ch.href}
+            class="group flex flex-col justify-between p-6 sm:p-7 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] hover:border-[var(--accent)] hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+          >
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xs font-mono font-bold text-sm bg-[var(--accent)] text-white shadow-xs group-hover:scale-110 transition-transform">
+                  {ch.letter}
+                </span>
+                <span class="font-mono text-xs text-[var(--text-muted)] uppercase tracking-wider">
+                  {ch.subtitle}
+                </span>
+              </div>
+
+              <h3 class="text-2xl font-display font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors mb-2.5">
+                {ch.title}
+              </h3>
+
+              <p class="text-sm text-[var(--text-secondary)] leading-relaxed font-body">
+                {ch.desc}
+              </p>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-[var(--border-color)]/60 flex items-center justify-between text-xs font-mono text-[var(--accent)] font-semibold">
+              <span>VISIT {ch.title.toUpperCase()}</span>
+              <span class="group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
   </div>
 </BaseLayout>
-
