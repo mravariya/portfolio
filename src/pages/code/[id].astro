@@ -37,13 +37,13 @@ const dateFormatted = new Intl.DateTimeFormat('en-US', {
     </div>
 
     <!-- Project Header Box -->
-    <header class="mb-12 border border-black/20 dark:border-white/20 bg-[#f4f2ee] dark:bg-[#15171e] p-6 sm:p-8 rounded-sm">
-      <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-black/15 dark:border-white/15">
+    <header class="mb-12 border border-[var(--border-color)] bg-[var(--bg-card)] p-6 sm:p-8 rounded-sm">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--border-color)]">
         <div class="flex items-center gap-3">
-          <span class="font-mono text-xs font-bold uppercase tracking-widest px-3 py-1 bg-black text-white dark:bg-white dark:text-black">
+          <span class="font-mono text-xs font-bold uppercase tracking-widest px-3 py-1 bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-color)]">
             {item.data.packageNum || 'REPOSITORY'}
           </span>
-          <span class="text-xs font-mono text-neutral-600 dark:text-neutral-400">
+          <span class="text-xs font-mono text-[var(--text-secondary)]">
             {item.data.category}
           </span>
         </div>
@@ -54,26 +54,26 @@ const dateFormatted = new Intl.DateTimeFormat('en-US', {
           >
             {item.data.metric}
           </span>
-          <span class="font-mono text-xs font-bold px-3 py-1 bg-neutral-200 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 uppercase">
+          <span class="font-mono text-xs font-bold px-3 py-1 bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-color)] uppercase">
             {item.data.intensity}
           </span>
         </div>
       </div>
 
       <div class="py-6">
-        <h1 class="text-3xl sm:text-4xl md:text-5xl font-mono font-bold tracking-tight text-neutral-900 dark:text-neutral-100 uppercase mb-4 leading-tight">
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-mono font-bold tracking-tight text-[var(--text-primary)] uppercase mb-4 leading-tight">
           {item.data.title}
         </h1>
-        <p class="text-base sm:text-lg text-neutral-700 dark:text-neutral-300 font-sans leading-relaxed max-w-2xl">
+        <p class="text-base sm:text-lg text-[var(--text-secondary)] font-sans leading-relaxed max-w-2xl">
           {item.data.description}
         </p>
       </div>
 
       <!-- Specs & Metadata Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-black/15 dark:border-white/15 text-xs font-mono">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[var(--border-color)] text-xs font-mono">
         <div>
-          <span class="text-neutral-500 uppercase tracking-wider block mb-2 font-bold">Specs & Protocols</span>
-          <ul class="space-y-1 text-neutral-800 dark:text-neutral-200">
+          <span class="text-[var(--text-muted)] uppercase tracking-wider block mb-2 font-bold">Specs & Protocols</span>
+          <ul class="space-y-1 text-[var(--text-primary)]">
             {(item.data.specs && item.data.specs.length > 0 ? item.data.specs : item.data.technologies).map((spec: string) => (
               <li class="flex items-center gap-2">
                 <span class="text-amber-500 font-bold">•</span>
@@ -83,9 +83,9 @@ const dateFormatted = new Intl.DateTimeFormat('en-US', {
           </ul>
         </div>
         <div>
-          <span class="text-neutral-500 uppercase tracking-wider block mb-2 font-bold">Registry Info</span>
-          <div class="space-y-1.5 text-neutral-700 dark:text-neutral-300">
-            <div><span class="text-neutral-500">Released:</span> {dateFormatted}</div>
+          <span class="text-[var(--text-muted)] uppercase tracking-wider block mb-2 font-bold">Registry Info</span>
+          <div class="space-y-1.5 text-[var(--text-secondary)]">
+            <div><span class="text-[var(--text-muted)]">Released:</span> {dateFormatted}</div>
             {item.data.githubUrl && (
               <div>
                 <a
