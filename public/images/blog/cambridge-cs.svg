@@ -37,7 +37,7 @@
     <text y="56">    abstractions = [p.model() <tspan fill="#f43f5e">for</tspan> p <tspan fill="#f43f5e">in</tspan> domain_challenge.subproblems]</text>
     <text y="84">    state_machine = construct_finite_automata(abstractions)</text>
     <text y="112">    <tspan fill="#f43f5e">return</tspan> state_machine.evaluate_complexity()</text>
-    <text y="152"><tspan fill="#64748b">&gt;&gt;&gt; OUTCOME: 100%_A_GRADES // COUNTRY TOP</tspan></text>
+    <text y="152"><tspan fill="#64748b">&gt;&gt;&gt; OUTCOME: EVALUATION_COMPLETE // CAMBRIDGE_MASTERY</tspan></text>
   </g>
 
   <!-- Watermark badge -->

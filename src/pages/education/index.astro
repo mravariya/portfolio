@@ -7,7 +7,7 @@ const items = await getCollection('education');
 
 <BaseLayout
   title="Education & Pedagogy — Mahesh Ravariya"
-  description="Cambridge International Computer Science mastery, 100% A grades track record, teacher professional development, and educational leadership by Mahesh Ravariya."
+  description="Cambridge International Computer Science mastery, pedagogical frameworks, and educational leadership by Mahesh Ravariya."
 >
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 min-h-[75vh]">
     <!-- Header -->
@@ -28,29 +28,21 @@ const items = await getCollection('education');
       <p class="mt-4 text-base sm:text-lg text-[var(--text-secondary)] max-w-3xl leading-relaxed">
         Empowering learners and educators through authentic computational inquiry, Cambridge International syllabus benchmarking, and modern AI pedagogical frameworks.
       </p>
-
-      <!-- Key Metrics Strip -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-6 border-t border-[var(--border-color)]/60 font-mono text-xs">
-        <div class="p-4 rounded-xs border border-[var(--border-color)] bg-[var(--bg-surface)]">
-          <span class="block text-2xl font-bold text-[var(--accent)] mb-1">100%</span>
-          <span class="text-[var(--text-muted)] uppercase tracking-wider text-[11px]">A Grades Track Record</span>
-        </div>
-        <div class="p-4 rounded-xs border border-[var(--border-color)] bg-[var(--bg-surface)]">
-          <span class="block text-2xl font-bold text-[var(--accent)] mb-1">Top</span>
-          <span class="text-[var(--text-muted)] uppercase tracking-wider text-[11px]">Country Top Mentorship</span>
-        </div>
-        <div class="p-4 rounded-xs border border-[var(--border-color)] bg-[var(--bg-surface)]">
-          <span class="block text-2xl font-bold text-[var(--accent)] mb-1">CIDTL</span>
-          <span class="text-[var(--text-muted)] uppercase tracking-wider text-[11px]">Cambridge Teaching Diploma</span>
-        </div>
-        <div class="p-4 rounded-xs border border-[var(--border-color)] bg-[var(--bg-surface)]">
-          <span class="block text-2xl font-bold text-[var(--accent)] mb-1">20+</span>
-          <span class="text-[var(--text-muted)] uppercase tracking-wider text-[11px]">Faculty Trained in AI</span>
-        </div>
-      </div>
     </header>
 
+    {items.length === 0 && (
+      <div class="py-20 text-center border border-dashed border-[var(--border-color)] rounded-2xl bg-[var(--bg-surface)] p-8 max-w-2xl mx-auto my-12">
+        <span class="text-4xl mb-4 block">🎓</span>
+        <h2 class="text-2xl font-display font-bold text-[var(--text-primary)] mb-2">No Education Modules Published Yet</h2>
+        <p class="text-sm font-body text-[var(--text-secondary)] leading-relaxed mb-4">
+          Add your Markdown (<code>.md</code>) or MDX (<code>.mdx</code>) documents to <code>src/content/education/</code> to populate this section.
+        </p>
+        <span class="text-xs font-mono text-[var(--accent)] font-semibold uppercase tracking-wider">// Ready for curriculum modules</span>
+      </div>
+    )}
+
     <!-- Collection Items Grid -->
+    {items.length > 0 && (
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
       {items.map((item) => (
         <article class="flex flex-col justify-between border border-[var(--border-color)] rounded-xs bg-[var(--bg-card)] hover:border-[var(--accent)] transition-all duration-300 p-6 sm:p-8 shadow-xs hover:shadow-md group">
@@ -86,5 +78,6 @@ const items = await getCollection('education');
         </article>
       ))}
     </div>
+    )}
   </div>
 </BaseLayout>
