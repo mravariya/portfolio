@@ -299,16 +299,16 @@ const currentYear = new Date().getFullYear();
 
       <!-- Right: Palette Switcher, Theme Toggle & Domain -->
       <div class="flex items-center justify-center lg:justify-end gap-3 flex-wrap">
-        <!-- Palette Switcher: Ink+Vermilion vs Mumbai Kali-Pili Taxi -->
+        <!-- Palette Switcher: BEST Buses vs Kali-Pili -->
         <button
           id="footer-palette-toggle"
           type="button"
           class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--border-hover)] text-xs font-mono transition-colors focus:outline-none cursor-pointer"
-          title="Toggle between Ink + Vermilion and Mumbai Kali-Pili Taxi palettes"
+          title="Toggle between BEST Buses and Kali-Pili palettes"
           aria-label="Toggle palette"
         >
           <span id="footer-palette-dot" class="w-2 h-2 rounded-full bg-[var(--accent)]"></span>
-          <span id="footer-palette-label">Vermilion</span>
+          <span id="footer-palette-label">BEST Buses</span>
         </button>
 
         <!-- Accessible Light/Dark Theme Toggle Button -->
@@ -384,13 +384,13 @@ const currentYear = new Date().getFullYear();
     }
   });
 
-  // Footer Palette Toggle Logic (Ink + Vermilion ⭐ vs Mumbai Kali-Pili Taxi 🚕)
+  // Footer Palette Toggle Logic (BEST Buses vs Kali-Pili)
   const footerPaletteToggle = document.getElementById('footer-palette-toggle');
   const footerPaletteLabel = document.getElementById('footer-palette-label');
 
   function updateFooterPaletteUI(palette: string) {
     if (footerPaletteLabel) {
-      footerPaletteLabel.textContent = palette === 'kali-pili' || palette === 'sand' ? 'Kali-Pili 🚕' : 'Vermilion';
+      footerPaletteLabel.textContent = palette === 'kali-pili' || palette === 'sand' ? 'Kali-Pili' : 'BEST Buses';
     }
   }
 
