@@ -134,7 +134,21 @@ const imageMap: Record<number, string> = {
         </div>
       </div>
 
+      {allProjectsRaw.length === 0 && (
+        <div class="p-12 sm:p-20 text-center font-mono border-t border-black dark:border-white/20">
+          <span class="text-4xl mb-4 block">📦</span>
+          <h2 class="text-xl sm:text-2xl font-bold uppercase tracking-tight text-neutral-900 dark:text-neutral-100 mb-2">
+            No Repositories Indexed Yet
+          </h2>
+          <p class="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 max-w-md mx-auto leading-relaxed mb-4">
+            Add Markdown (<code>.md</code>) files to <code>src/content/projects/</code> to register packages in this brutalist catalogue.
+          </p>
+          <span class="text-xs font-bold text-amber-500 uppercase tracking-widest">// SYSTEM STANDBY</span>
+        </div>
+      )}
+
       <!-- 5. TOP 3 PINNED CARDS (PAQUETE 1, 2, 3) -->
+      {pinnedProjects.length > 0 && (
       <div class="p-4 sm:p-8 bg-[#ededeb] dark:bg-[#131419]">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
           {pinnedProjects.map((item, idx) => {
@@ -237,8 +251,10 @@ const imageMap: Record<number, string> = {
           })}
         </div>
       </div>
+      )}
 
       <!-- 6. SCROLL REVEAL ARCHIVE (Cards revealed as user scrolls from newest to oldest) -->
+      {unpinnedProjects.length > 0 && (
       <div class="border-t border-black dark:border-white/20 bg-[#e6e4df] dark:bg-[#101116] p-4 sm:p-8" id="archive-section">
         <!-- Archive Header Bar -->
         <div class="mb-6 flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-black/20 dark:border-white/15">
@@ -362,6 +378,7 @@ const imageMap: Record<number, string> = {
           })}
         </div>
       </div>
+      )}
 
       <!-- 7. Bottom OS Terminal Footer -->
       <div class="px-4 sm:px-8 py-4 border-t border-black dark:border-white/20 bg-[#e5e3df] dark:bg-[#0e0f13] flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] text-neutral-600 dark:text-neutral-400">

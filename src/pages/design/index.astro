@@ -69,9 +69,21 @@ const overflowArticles = unpinnedArticles.slice(6); // Any further articles in l
       </div>
     </header>
 
+    {allDesignArticles.length === 0 && (
+      <div class="py-20 text-center border border-dashed border-[var(--border-color)] rounded-2xl bg-[var(--bg-surface)] p-8 max-w-2xl mx-auto my-12">
+        <span class="text-4xl mb-4 block">🎨</span>
+        <h2 class="text-2xl font-display font-bold text-[var(--text-primary)] mb-2">No Design Articles Published Yet</h2>
+        <p class="text-sm font-body text-[var(--text-secondary)] leading-relaxed mb-4">
+          Add your Markdown (<code>.md</code>) or MDX (<code>.mdx</code>) documents to <code>src/content/design/</code> to populate this brick gallery.
+        </p>
+        <span class="text-xs font-mono text-[var(--accent)] font-semibold uppercase tracking-wider">// Ready for design articles</span>
+      </div>
+    )}
+
     <!-- ========================================================================= -->
     <!-- BENTO "WEIRD BRICK ARRANGE" GALLERY SHOWCASE                              -->
     <!-- ========================================================================= -->
+    {allDesignArticles.length > 0 && (
     <div class="space-y-4 sm:space-y-5">
       
       <!-- TOP COMPOSITION: Hero Large (Left) + Center Column + Right Column -->
@@ -387,8 +399,8 @@ const overflowArticles = unpinnedArticles.slice(6); // Any further articles in l
         )}
 
       </div>
-
     </div>
+    )}
 
     <!-- ========================================================================= -->
     <!-- DYNAMIC OVERFLOW: Additional Articles in Latest-to-Oldest Order            -->
@@ -441,7 +453,6 @@ const overflowArticles = unpinnedArticles.slice(6); // Any further articles in l
         </div>
       </div>
     )}
-
   </div>
 </BaseLayout>
 

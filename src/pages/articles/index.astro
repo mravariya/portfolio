@@ -87,9 +87,21 @@ const allCategories = Array.from(new Set(allArticles.map((a) => a.data.category)
       </div>
     </header>
 
+    {allArticles.length === 0 && (
+      <div class="py-20 text-center border border-dashed border-[var(--border-color)] rounded-2xl bg-[var(--bg-surface)] p-8 max-w-2xl mx-auto my-12">
+        <span class="text-4xl mb-4 block">✍️</span>
+        <h2 class="text-2xl font-display font-bold text-[var(--text-primary)] mb-2">No Articles Published Yet</h2>
+        <p class="text-sm font-body text-[var(--text-secondary)] leading-relaxed mb-4">
+          Add your Markdown (<code>.md</code>) or MDX (<code>.mdx</code>) files to <code>src/content/articles/</code> to populate this section.
+        </p>
+        <span class="text-xs font-mono text-[var(--accent)] font-semibold uppercase tracking-wider">// Ready for publication</span>
+      </div>
+    )}
+
     <!-- ========================================================================= -->
     <!-- SECTION 1: TOP 2 PINNED ARTICLES (2-Column Hero Layout)                   -->
     <!-- ========================================================================= -->
+    {pinnedArticles.length > 0 && (
     <section class="mb-16">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center gap-2">
@@ -173,10 +185,12 @@ const allCategories = Array.from(new Set(allArticles.map((a) => a.data.category)
         })}
       </div>
     </section>
+    )}
 
     <!-- ========================================================================= -->
     <!-- SECTION 2: 3-COLUMN VIEW OF 6 ARTICLES (Latest to Oldest)                 -->
     <!-- ========================================================================= -->
+    {initialSix.length > 0 && (
     <section class="mb-16">
       <div class="flex items-center justify-between mb-8 pb-3 border-b border-[var(--border-color)]">
         <div class="flex items-center gap-2">
@@ -322,6 +336,7 @@ const allCategories = Array.from(new Set(allArticles.map((a) => a.data.category)
         </div>
       )}
     </section>
+    )}
 
     <!-- ========================================================================= -->
     <!-- FYLLA NEWSLETTER / DISPATCH BANNER                                        -->

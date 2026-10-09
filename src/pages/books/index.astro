@@ -244,9 +244,21 @@ const pinnedThree = [...featuredPosts, ...remainingPosts].slice(0, 3);
       </div>
     </header>
 
+    {renderedPosts.length === 0 && (
+      <div class="py-20 text-center border border-dashed border-[var(--border-color)] rounded-2xl bg-[var(--bg-surface)] p-8 max-w-2xl mx-auto my-12">
+        <span class="text-4xl mb-4 block">📚</span>
+        <h2 class="text-2xl font-display font-bold text-[var(--text-primary)] mb-2">No Books in Collection Yet</h2>
+        <p class="text-sm font-body text-[var(--text-secondary)] leading-relaxed mb-4">
+          Add your Markdown (<code>.md</code>) or MDX (<code>.mdx</code>) book summaries to <code>src/content/blog/</code> to populate this interactive 3D bookshelf.
+        </p>
+        <span class="text-xs font-mono text-[var(--accent)] font-semibold uppercase tracking-wider">// Ready for reading shelf</span>
+      </div>
+    )}
+
     <!-- ========================================================================= -->
     <!-- VIEW 1: BOOKSHELF MODE (Paper Store Notebook Gallery)                     -->
     <!-- ========================================================================= -->
+    {renderedPosts.length > 0 && (
     <section id="bookshelf-view" class="transition-opacity duration-300">
       <!-- Tag / Category Filter Bar -->
       <div class="mb-10 p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] shadow-sm">
@@ -645,6 +657,7 @@ const pinnedThree = [...featuredPosts, ...remainingPosts].slice(0, 3);
         </div>
       </div>
     </section>
+    )}
   </div>
 
   <!-- ========================================================================= -->

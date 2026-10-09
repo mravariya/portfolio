@@ -7,6 +7,8 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
+    "build:zip": "astro build && (cd dist && zip -rq ../portfolio-dist.zip . && cd ..)",
+    "zip": "cd dist && zip -rq ../portfolio-dist.zip . && cd ..",
     "deploy": "astro build && npx wrangler pages deploy dist",
     "preview": "astro preview",
     "astro": "astro"
