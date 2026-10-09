@@ -423,22 +423,4 @@ const currentYear = new Date().getFullYear();
     }
   });
 
-  // Footer Logo Color Cycling Logic
-  const footerLogoEl = document.getElementById('footer-brand-logo');
-  if (footerLogoEl) {
-    const COLOR_LIST = ['red', 'gold', 'blue', 'brown', 'gray'];
-    footerLogoEl.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const current = localStorage.getItem('logo-color') || 'auto';
-      let nextIndex = COLOR_LIST.indexOf(current) + 1;
-      let nextColor = nextIndex >= COLOR_LIST.length ? 'auto' : COLOR_LIST[nextIndex];
-      if (nextColor === 'auto') {
-        localStorage.removeItem('logo-color');
-      } else {
-        localStorage.setItem('logo-color', nextColor);
-      }
-      window.dispatchEvent(new CustomEvent('logo-color-changed', { detail: { color: nextColor } }));
-    });
-  }
 </script>

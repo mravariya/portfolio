@@ -23,3 +23,4 @@ A real-time procedural graphics sandbox exploring GLSL fragment shaders, Signed 
 - Perlin, Simplex, and Worley noise generation kernels written in pure GLSL.
 - Interactive uniform parameter sliders bound via WebGL floating-point buffers.
 - Export pipeline for high-resolution vector and raster frames.
+

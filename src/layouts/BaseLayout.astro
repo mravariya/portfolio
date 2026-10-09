@@ -142,6 +142,24 @@ const jsonLd = {
         window.addEventListener('theme-changed', applyThemeAssets);
         window.addEventListener('palette-changed', applyThemeAssets);
         window.addEventListener('logo-color-changed', applyThemeAssets);
+
+        document.addEventListener('click', (e) => {
+          const target = e.target;
+          if (target && target instanceof Element && target.closest('.site-theme-logo[title]')) {
+            e.preventDefault();
+            e.stopPropagation();
+            const colors = ['gold', 'red', 'blue', 'brown', 'gray', 'auto'];
+            const current = localStorage.getItem('logo-color') || 'auto';
+            const idx = colors.indexOf(current);
+            const nextColor = colors[(idx + 1) % colors.length];
+            if (nextColor === 'auto') {
+              localStorage.removeItem('logo-color');
+            } else {
+              localStorage.setItem('logo-color', nextColor);
+            }
+            window.dispatchEvent(new CustomEvent('logo-color-changed', { detail: { color: nextColor } }));
+          }
+        });
       })();
     </script>
 

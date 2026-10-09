@@ -22,3 +22,4 @@ An end-to-end hackathon judging dashboard built to eliminate bias, distribute ev
 - **Blind Evaluation Pipeline**: Strips team identifiers to promote objective criterion-based judging.
 - **Normalizing Scoring Algorithm**: Corrects for strict vs. lenient judge scoring skews.
 - **Realtime Sync**: Live updates via WebSocket channels for hackathon organizers and finalist reveals.
+

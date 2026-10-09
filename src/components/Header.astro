@@ -12,15 +12,14 @@ const navItems = [
 ];
 
 function isActive(href: string): boolean {
-  if (href === '/articles' && (pathname === '/articles' || pathname.startsWith('/articles') || pathname === '/analyse' || pathname === '/about')) return true;
-  if (href === '/books' && (pathname === '/books' || pathname.startsWith('/books') || pathname.startsWith('/blogs'))) return true;
-  if (href === '/code' && (pathname === '/code' || pathname.startsWith('/code'))) return true;
-  if (href === '/design' && (pathname === '/design' || pathname.startsWith('/design'))) return true;
-  if (href === '/education' && (pathname === '/education' || pathname.startsWith('/education') || pathname.startsWith('/educate'))) return true;
-  if (href === '/findings' && (pathname === '/findings' || pathname.startsWith('/findings') || pathname.startsWith('/fieldwork') || pathname.startsWith('/forge') || pathname.startsWith('/funish'))) return true;
-  if (href === '/get-in-touch' && (pathname === '/get-in-touch' || pathname === '/gather' || pathname === '/contact')) return true;
-  if (pathname === href || (href !== '/' && pathname.startsWith(href))) return true;
-  return false;
+  if (href === '/articles' && (pathname.startsWith('/articles') || pathname === '/about' || pathname === '/analyse')) return true;
+  if (href === '/books' && (pathname.startsWith('/books') || pathname.startsWith('/blogs'))) return true;
+  if (href === '/code' && pathname.startsWith('/code')) return true;
+  if (href === '/design' && pathname.startsWith('/design')) return true;
+  if (href === '/education' && (pathname.startsWith('/education') || pathname.startsWith('/educate'))) return true;
+  if (href === '/findings' && (pathname.startsWith('/findings') || pathname.startsWith('/fieldwork') || pathname.startsWith('/forge') || pathname.startsWith('/funish'))) return true;
+  if (href === '/get-in-touch' && (pathname.startsWith('/get-in-touch') || pathname === '/contact' || pathname === '/gather')) return true;
+  return pathname === href;
 }
 ---
 
@@ -247,22 +246,4 @@ function isActive(href: string): boolean {
     }
   });
 
-  // Logo Color Cycling Logic (Red, Gold, Blue, Brown, Gray, Auto)
-  const headerLogoEl = document.getElementById('header-brand-logo');
-  if (headerLogoEl) {
-    const COLOR_LIST = ['red', 'gold', 'blue', 'brown', 'gray'];
-    headerLogoEl.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const current = localStorage.getItem('logo-color') || 'auto';
-      let nextIndex = COLOR_LIST.indexOf(current) + 1;
-      let nextColor = nextIndex >= COLOR_LIST.length ? 'auto' : COLOR_LIST[nextIndex];
-      if (nextColor === 'auto') {
-        localStorage.removeItem('logo-color');
-      } else {
-        localStorage.setItem('logo-color', nextColor);
-      }
-      window.dispatchEvent(new CustomEvent('logo-color-changed', { detail: { color: nextColor } }));
-    });
-  }
 </script>

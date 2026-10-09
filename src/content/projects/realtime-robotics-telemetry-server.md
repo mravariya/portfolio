@@ -28,3 +28,4 @@ An asynchronous telemetry ingestion and visualization server built with Rust and
 - Tokio async runtime
 - Protocol Buffers v3
 - WebSockets & Canvas 2D
+

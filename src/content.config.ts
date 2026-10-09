@@ -108,41 +108,7 @@ const education = defineCollection({
   }),
 });
 
-const policy = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/policy' }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    pubDate: z.coerce.date(),
-    institution: z.string().default('The Takshashila Institution'),
-    tags: z.array(z.string()).default([]),
-  }),
-});
 
-const forge = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/forge' }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    kind: z.string().default('Experiment'),
-    partner: z.string().optional(),
-    status: z.string().default('Active'),
-    year: z.number().optional(),
-  }),
-});
-
-// Funish alias collection mapped to the forge/creative playground content
-const funish = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/forge' }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    kind: z.string().default('Experiment'),
-    partner: z.string().optional(),
-    status: z.string().default('Active'),
-    year: z.number().optional(),
-  }),
-});
 
 const articles = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/articles' }),
@@ -216,7 +182,4 @@ export const collections = {
   projects,
   design,
   education,
-  policy,
-  forge,
-  funish,
 };

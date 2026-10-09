@@ -6,5 +6,6 @@ export async function getStaticPaths() {
   return posts.map((post) => ({ params: { id: post.id } }));
 }
 
-return Astro.redirect('/#blogs');
+const { id } = Astro.params;
+return Astro.redirect(`/books/${id}`, 301);
 ---

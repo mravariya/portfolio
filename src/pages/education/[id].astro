@@ -1,10 +1,67 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
   const items = await getCollection('education');
-  return items.map((item) => ({ params: { id: item.id } }));
+  return items.map((item) => ({
+    params: { id: item.id },
+    props: { item },
+  }));
 }
 
-return Astro.redirect('/#educate');
+const { item } = Astro.props;
+const { Content } = await render(item);
 ---
+
+<BaseLayout
+  title={`${item.data.title} — Education | Mahesh Ravariya`}
+  description={item.data.description || item.data.title}
+>
+  <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+    <!-- Back to Education -->
+    <div class="mb-10">
+      <a
+        href="/education"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-full font-mono text-xs font-semibold bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--accent)] hover:border-[var(--accent)] hover:-translate-x-1 transition-all shadow-xs"
+      >
+        <span>←</span>
+        <span>Back to Education & Pedagogy</span>
+      </a>
+    </div>
+
+    <!-- Article Header -->
+    <header class="mb-10 pb-8 border-b border-[var(--border-color)]">
+      <div class="flex flex-wrap items-center gap-3 text-xs font-mono text-[var(--text-muted)] mb-4">
+        <span class="px-3 py-1 rounded-full bg-[var(--accent)]/15 border border-[var(--accent)]/30 text-[var(--accent)] font-semibold uppercase tracking-wider text-[11px]">
+          {item.data.curriculum || 'Cambridge International'}
+        </span>
+        <span>•</span>
+        <span>{item.data.focusArea || 'Computing Pedagogy'}</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[var(--text-primary)] tracking-tight mb-6 leading-tight">
+        {item.data.title}
+      </h1>
+
+      {item.data.description && (
+        <p class="text-lg sm:text-xl text-[var(--text-secondary)] leading-relaxed italic border-l-2 border-[var(--accent)] pl-4 my-6 font-body">
+          {item.data.description}
+        </p>
+      )}
+    </header>
+
+    <!-- Markdown Content -->
+    <div class="prose prose-neutral dark:prose-invert max-w-none font-body text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">
+      <Content />
+    </div>
+
+    <!-- Footer -->
+    <div class="mt-16 pt-8 border-t border-[var(--border-color)] flex justify-between items-center font-mono text-xs text-[var(--text-muted)]">
+      <a href="/education" class="hover:text-[var(--accent)] transition-colors">
+        ← Back to Education Index
+      </a>
+      <span>Cambridge Teaching Practice</span>
+    </div>
+  </article>
+</BaseLayout>

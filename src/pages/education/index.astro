@@ -1,11 +1,90 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const items = await getCollection('education');
 ---
 
 <BaseLayout
-  title="Education — Mahesh Ravariya"
-  description="Education section of Mahesh Ravariya."
+  title="Education & Pedagogy — Mahesh Ravariya"
+  description="Cambridge International Computer Science mastery, 100% A grades track record, teacher professional development, and educational leadership by Mahesh Ravariya."
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 min-h-[60vh]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 min-h-[75vh]">
+    <!-- Header -->
+    <header class="mb-14 pb-8 border-b border-[var(--border-color)]">
+      <div class="flex items-center gap-2.5 mb-3">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm font-mono text-xs font-bold bg-[var(--accent)] text-white shadow-xs">
+          E
+        </span>
+        <span class="font-mono text-xs text-[var(--accent)] uppercase tracking-widest font-semibold">
+          // PEDAGOGY & LEADERSHIP
+        </span>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-[var(--text-primary)] tracking-tight leading-tight">
+        Education & Curriculum Mastery
+      </h1>
+
+      <p class="mt-4 text-base sm:text-lg text-[var(--text-secondary)] max-w-3xl leading-relaxed">
+        Empowering learners and educators through authentic computational inquiry, Cambridge International syllabus benchmarking, and modern AI pedagogical frameworks.
+      </p>
+
+      <!-- Key Metrics Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-6 border-t border-[var(--border-color)]/60 font-mono text-xs">
+        <div class="p-4 rounded-xs border border-[var(--border-color)] bg-[var(--bg-surface)]">
+          <span class="block text-2xl font-bold text-[var(--accent)] mb-1">100%</span>
+          <span class="text-[var(--text-muted)] uppercase tracking-wider text-[11px]">A Grades Track Record</span>
+        </div>
+        <div class="p-4 rounded-xs border border-[var(--border-color)] bg-[var(--bg-surface)]">
+          <span class="block text-2xl font-bold text-[var(--accent)] mb-1">Top</span>
+          <span class="text-[var(--text-muted)] uppercase tracking-wider text-[11px]">Country Top Mentorship</span>
+        </div>
+        <div class="p-4 rounded-xs border border-[var(--border-color)] bg-[var(--bg-surface)]">
+          <span class="block text-2xl font-bold text-[var(--accent)] mb-1">CIDTL</span>
+          <span class="text-[var(--text-muted)] uppercase tracking-wider text-[11px]">Cambridge Teaching Diploma</span>
+        </div>
+        <div class="p-4 rounded-xs border border-[var(--border-color)] bg-[var(--bg-surface)]">
+          <span class="block text-2xl font-bold text-[var(--accent)] mb-1">20+</span>
+          <span class="text-[var(--text-muted)] uppercase tracking-wider text-[11px]">Faculty Trained in AI</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Collection Items Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      {items.map((item) => (
+        <article class="flex flex-col justify-between border border-[var(--border-color)] rounded-xs bg-[var(--bg-card)] hover:border-[var(--accent)] transition-all duration-300 p-6 sm:p-8 shadow-xs hover:shadow-md group">
+          <div>
+            <div class="flex items-center justify-between gap-3 text-xs font-mono text-[var(--text-muted)] mb-4">
+              <span class="px-2.5 py-1 rounded-xs bg-[var(--accent)]/10 text-[var(--accent)] font-semibold uppercase tracking-wider text-[11px]">
+                {item.data.curriculum || 'Cambridge International'}
+              </span>
+              <span>{item.data.focusArea || 'Computer Science'}</span>
+            </div>
+
+            <h2 class="text-2xl font-display font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors mb-4 leading-snug">
+              <a href={`/education/${item.id}`} class="block">
+                {item.data.title}
+              </a>
+            </h2>
+
+            <p class="text-sm text-[var(--text-secondary)] leading-relaxed font-body">
+              {item.data.description}
+            </p>
+          </div>
+
+          <div class="pt-6 mt-6 border-t border-[var(--border-color)]/60 flex items-center justify-between text-xs font-mono">
+            <a
+              href={`/education/${item.id}`}
+              class="text-[var(--accent)] font-bold inline-flex items-center gap-1.5 hover:underline"
+            >
+              <span>Read Full Portfolio Case</span>
+              <span>→</span>
+            </a>
+            <span class="text-[var(--text-muted)]">Verified Impact ✓</span>
+          </div>
+        </article>
+      ))}
+    </div>
   </div>
 </BaseLayout>

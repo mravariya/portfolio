@@ -22,3 +22,4 @@ Embedded firmware, device drivers, and lightweight mesh radio networking stack c
 - Custom I2C sensor driver suite for environmental telemetry (ambient light, temperature, humidity, sound pressure).
 - Low-overhead packet structure utilizing the built-in 2.4GHz Nordic nRF52833 radio.
 - Robust exception catching with visual 5x5 LED matrix debug diagnostics.
+

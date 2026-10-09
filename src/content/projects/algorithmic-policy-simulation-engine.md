@@ -25,3 +25,4 @@ A multi-agent computational modeling engine developed to evaluate public policy 
 
 ## Research Context
 Built alongside public policy research at Takshashila Institution, exploring synthetic society models for digital public goods.
+

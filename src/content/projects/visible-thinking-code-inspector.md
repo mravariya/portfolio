@@ -20,3 +20,4 @@ A static analysis tool that parses student Python and JavaScript code into visua
 
 - Highlights hidden variables with "Claim - Support - Question" flags.
 - Visualizes recursive call depth with topological trace boundaries.
+
