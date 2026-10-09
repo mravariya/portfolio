@@ -298,3 +298,28 @@
 .border-\[\#e5a93c\], .hover\:border-\[\#e5a93c\]\/50:hover, .hover\:border-\[\#e5a93c\]\/60:hover {
   border-color: var(--accent) !important;
 }
+
+/* Zero-flash theme toggle icons for Sun.png and Moon.png */
+html.dark #theme-sun-icon,
+html.dark #footer-theme-sun-icon,
+html[data-theme="dark"] #theme-sun-icon,
+html[data-theme="dark"] #footer-theme-sun-icon {
+  display: block !important;
+}
+
+html.dark #theme-moon-icon,
+html.dark #footer-theme-moon-icon,
+html[data-theme="dark"] #theme-moon-icon,
+html[data-theme="dark"] #footer-theme-moon-icon {
+  display: none !important;
+}
+
+html:not(.dark):not([data-theme="dark"]) #theme-sun-icon,
+html:not(.dark):not([data-theme="dark"]) #footer-theme-sun-icon {
+  display: none !important;
+}
+
+html:not(.dark):not([data-theme="dark"]) #theme-moon-icon,
+html:not(.dark):not([data-theme="dark"]) #footer-theme-moon-icon {
+  display: block !important;
+}

@@ -315,17 +315,30 @@ const currentYear = new Date().getFullYear();
         <button
           id="footer-theme-toggle"
           type="button"
-          class="p-1.5 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--border-hover)] transition-colors focus:outline-none cursor-pointer"
+          class="group p-1 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all duration-200 focus:outline-none cursor-pointer flex items-center justify-center"
           aria-label="Toggle between dark and light theme"
           title="Toggle color theme"
         >
-          <svg id="footer-theme-sun-icon" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="5" stroke-width="2"></circle>
-            <path stroke-linecap="round" stroke-width="2" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
-          </svg>
-          <svg id="footer-theme-moon-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
+          <!-- Sun icon (Surya - visible in dark theme) -->
+          <img
+            id="footer-theme-sun-icon"
+            src="/Sun.png"
+            alt="Switch to Day theme"
+            class="w-4 h-4 object-contain hidden transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110"
+            width="16"
+            height="16"
+            loading="eager"
+          />
+          <!-- Moon icon (Chandra - visible in light theme) -->
+          <img
+            id="footer-theme-moon-icon"
+            src="/Moon.png"
+            alt="Switch to Night theme"
+            class="w-4 h-4 object-contain transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110"
+            width="16"
+            height="16"
+            loading="eager"
+          />
         </button>
 
         <span>Domain: <span class="text-[var(--accent)] font-bold">mravariya.pw</span></span>
@@ -345,9 +358,13 @@ const currentYear = new Date().getFullYear();
       if (isDark) {
         footerSunIcon.classList.remove('hidden');
         footerMoonIcon.classList.add('hidden');
+        footerThemeToggle?.setAttribute('title', 'Switch to Day / Light theme (Surya)');
+        footerThemeToggle?.setAttribute('aria-label', 'Switch to Day / Light theme');
       } else {
         footerSunIcon.classList.add('hidden');
         footerMoonIcon.classList.remove('hidden');
+        footerThemeToggle?.setAttribute('title', 'Switch to Night / Dark theme (Chandra)');
+        footerThemeToggle?.setAttribute('aria-label', 'Switch to Night / Dark theme');
       }
     }
   }
