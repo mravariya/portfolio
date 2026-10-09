@@ -299,27 +299,44 @@
   border-color: var(--accent) !important;
 }
 
-/* Zero-flash theme toggle icons for Sun.png and Moon.png */
+/* Zero-flash theme toggle switch rules for Sun.png and Moon.png */
+html.dark #theme-thumb,
+html[data-theme="dark"] #theme-thumb {
+  transform: translateX(30px) !important;
+}
+html:not(.dark):not([data-theme="dark"]) #theme-thumb {
+  transform: translateX(0px) !important;
+}
+
+html.dark #footer-theme-thumb,
+html[data-theme="dark"] #footer-theme-thumb {
+  transform: translateX(26px) !important;
+}
+html:not(.dark):not([data-theme="dark"]) #footer-theme-thumb {
+  transform: translateX(0px) !important;
+}
+
 html.dark #theme-sun-icon,
 html.dark #footer-theme-sun-icon,
 html[data-theme="dark"] #theme-sun-icon,
 html[data-theme="dark"] #footer-theme-sun-icon {
-  display: block !important;
+  display: none !important;
 }
 
 html.dark #theme-moon-icon,
 html.dark #footer-theme-moon-icon,
 html[data-theme="dark"] #theme-moon-icon,
 html[data-theme="dark"] #footer-theme-moon-icon {
-  display: none !important;
+  display: block !important;
 }
 
 html:not(.dark):not([data-theme="dark"]) #theme-sun-icon,
 html:not(.dark):not([data-theme="dark"]) #footer-theme-sun-icon {
-  display: none !important;
+  display: block !important;
 }
 
 html:not(.dark):not([data-theme="dark"]) #theme-moon-icon,
 html:not(.dark):not([data-theme="dark"]) #footer-theme-moon-icon {
-  display: block !important;
+  display: none !important;
 }
+

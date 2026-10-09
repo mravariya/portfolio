@@ -78,34 +78,42 @@ function isActive(href: string): boolean {
         <span id="palette-label" class="hidden sm:inline font-mono text-[11px]">BEST Buses</span>
       </button>
 
-      <!-- Light/Dark Theme Toggle Button -->
+      <!-- Modern Pill Theme Toggle Switch -->
       <button
         id="theme-toggle"
         type="button"
-        class="group p-1.5 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all duration-200 focus:outline-none cursor-pointer flex items-center justify-center"
+        role="switch"
+        aria-checked="false"
+        class="group relative inline-flex items-center h-8.5 w-16 rounded-full bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] p-0.5 cursor-pointer transition-colors duration-300 focus:outline-none shadow-inner"
         aria-label="Toggle between dark and light theme"
         title="Toggle color theme"
       >
-        <!-- Sun icon (Surya - visible in dark theme) -->
-        <img
-          id="theme-sun-icon"
-          src="/Sun.png"
-          alt="Switch to Day theme"
-          class="w-5 h-5 object-contain hidden transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110"
-          width="20"
-          height="20"
-          loading="eager"
-        />
-        <!-- Moon icon (Chandra - visible in light theme) -->
-        <img
-          id="theme-moon-icon"
-          src="/Moon.png"
-          alt="Switch to Night theme"
-          class="w-5 h-5 object-contain transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110"
-          width="20"
-          height="20"
-          loading="eager"
-        />
+        <!-- Sliding Thumb with Sun.png & Moon.png -->
+        <span
+          id="theme-thumb"
+          class="relative z-10 flex items-center justify-center w-7.5 h-7.5 rounded-full transition-transform duration-300 ease-out transform translate-x-0 drop-shadow-md"
+        >
+          <!-- Sun icon (Surya - visible in Day / Light theme) -->
+          <img
+            id="theme-sun-icon"
+            src="/Sun.png"
+            alt="Day theme (Surya)"
+            class="w-7.5 h-7.5 object-contain transition-transform duration-300 group-hover:rotate-12 group-hover:scale-105"
+            width="30"
+            height="30"
+            loading="eager"
+          />
+          <!-- Moon icon (Chandra - visible in Night / Dark theme) -->
+          <img
+            id="theme-moon-icon"
+            src="/Moon.png"
+            alt="Night theme (Chandra)"
+            class="w-7.5 h-7.5 object-contain hidden transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-105"
+            width="30"
+            height="30"
+            loading="eager"
+          />
+        </span>
       </button>
 
       <!-- Mobile Menu Toggle Button -->
@@ -171,21 +179,28 @@ function isActive(href: string): boolean {
 
   // Theme Toggle Logic
   const themeToggle = document.getElementById('theme-toggle');
+  const themeThumb = document.getElementById('theme-thumb');
   const sunIcon = document.getElementById('theme-sun-icon');
   const moonIcon = document.getElementById('theme-moon-icon');
 
   function updateIcons(isDark: boolean) {
-    if (sunIcon && moonIcon) {
+    if (themeThumb && sunIcon && moonIcon) {
       if (isDark) {
-        sunIcon.classList.remove('hidden');
-        moonIcon.classList.add('hidden');
-        themeToggle?.setAttribute('title', 'Switch to Day / Light theme (Surya)');
-        themeToggle?.setAttribute('aria-label', 'Switch to Day / Light theme');
-      } else {
+        themeThumb.classList.remove('translate-x-0');
+        themeThumb.classList.add('translate-x-[30px]');
         sunIcon.classList.add('hidden');
         moonIcon.classList.remove('hidden');
-        themeToggle?.setAttribute('title', 'Switch to Night / Dark theme (Chandra)');
-        themeToggle?.setAttribute('aria-label', 'Switch to Night / Dark theme');
+        themeToggle?.setAttribute('aria-checked', 'true');
+        themeToggle?.setAttribute('title', 'Dark theme active (Chandra) — Click to switch to Light theme');
+        themeToggle?.setAttribute('aria-label', 'Dark theme active — Click for Light theme');
+      } else {
+        themeThumb.classList.remove('translate-x-[30px]');
+        themeThumb.classList.add('translate-x-0');
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+        themeToggle?.setAttribute('aria-checked', 'false');
+        themeToggle?.setAttribute('title', 'Light theme active (Surya) — Click to switch to Dark theme');
+        themeToggle?.setAttribute('aria-label', 'Light theme active — Click for Dark theme');
       }
     }
   }
