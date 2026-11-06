@@ -12,18 +12,11 @@ const navItems = [
 ];
 
 function isActive(href: string): boolean {
-  if (href === '/articles' && (pathname.startsWith('/articles') || pathname === '/about' || pathname === '/analyse')) return true;
-  if (href === '/books' && (pathname.startsWith('/books') || pathname.startsWith('/blogs'))) return true;
-  if (href === '/code' && pathname.startsWith('/code')) return true;
-  if (href === '/design' && pathname.startsWith('/design')) return true;
-  if (href === '/education' && (pathname.startsWith('/education') || pathname.startsWith('/educate'))) return true;
-  if (href === '/findings' && (pathname.startsWith('/findings') || pathname.startsWith('/fieldwork') || pathname.startsWith('/forge') || pathname.startsWith('/funish'))) return true;
-  if (href === '/get-in-touch' && (pathname.startsWith('/get-in-touch') || pathname === '/contact' || pathname === '/gather')) return true;
-  return pathname === href;
+  return pathname.startsWith(href);
 }
 ---
 
-<header class="sticky top-0 z-40 w-full border-b border-[var(--border-color)] bg-[var(--bg-canvas)]/90 backdrop-blur-md transition-colors duration-500 ease-out">
+<header class="sticky top-0 z-50 w-full border-b border-[var(--border-color)] bg-[var(--bg-canvas)]/95 backdrop-blur-md transition-colors duration-500 ease-out">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
     <!-- Brand / Logo (Links to Home) -->
     <a href="/" class="group flex items-center gap-2.5 text-inherit no-underline shrink-0" aria-label="Mahesh Ravariya Home">
@@ -84,23 +77,23 @@ function isActive(href: string): boolean {
         type="button"
         role="switch"
         aria-checked="false"
-        class="group relative inline-flex items-center h-8.5 w-16 rounded-full bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] p-0.5 cursor-pointer transition-colors duration-300 focus:outline-none shadow-inner"
+        class="group relative inline-block h-[34px] w-[64px] rounded-full bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] border border-[var(--border-color)] shadow-inner cursor-pointer transition-colors duration-300 focus:outline-none overflow-hidden shrink-0"
         aria-label="Toggle between dark and light theme"
         title="Toggle color theme"
       >
         <!-- Sliding Thumb with Sun.png & Moon.png -->
         <span
           id="theme-thumb"
-          class="relative z-10 flex items-center justify-center w-7.5 h-7.5 rounded-full transition-transform duration-300 ease-out transform translate-x-0 drop-shadow-md"
+          class="pointer-events-none absolute top-[2px] left-[3px] flex items-center justify-center w-[28px] h-[28px] rounded-full transition-transform duration-300 ease-out drop-shadow-sm shrink-0"
         >
           <!-- Sun icon (Surya - visible in Day / Light theme) -->
           <img
             id="theme-sun-icon"
             src="/Sun.png"
             alt="Day theme (Surya)"
-            class="w-7.5 h-7.5 object-contain transition-transform duration-300 group-hover:rotate-12 group-hover:scale-105"
-            width="30"
-            height="30"
+            class="w-[28px] h-[28px] object-contain transition-transform duration-300 group-hover:rotate-12"
+            width="28"
+            height="28"
             loading="eager"
           />
           <!-- Moon icon (Chandra - visible in Night / Dark theme) -->
@@ -108,9 +101,9 @@ function isActive(href: string): boolean {
             id="theme-moon-icon"
             src="/Moon.png"
             alt="Night theme (Chandra)"
-            class="w-7.5 h-7.5 object-contain hidden transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-105"
-            width="30"
-            height="30"
+            class="w-[28px] h-[28px] object-contain hidden transition-transform duration-300 group-hover:-rotate-12"
+            width="28"
+            height="28"
             loading="eager"
           />
         </span>
@@ -186,16 +179,14 @@ function isActive(href: string): boolean {
   function updateIcons(isDark: boolean) {
     if (themeThumb && sunIcon && moonIcon) {
       if (isDark) {
-        themeThumb.classList.remove('translate-x-0');
-        themeThumb.classList.add('translate-x-[30px]');
+        themeThumb.style.transform = 'translateX(28px)';
         sunIcon.classList.add('hidden');
         moonIcon.classList.remove('hidden');
         themeToggle?.setAttribute('aria-checked', 'true');
         themeToggle?.setAttribute('title', 'Dark theme active (Chandra) — Click to switch to Light theme');
         themeToggle?.setAttribute('aria-label', 'Dark theme active — Click for Light theme');
       } else {
-        themeThumb.classList.remove('translate-x-[30px]');
-        themeThumb.classList.add('translate-x-0');
+        themeThumb.style.transform = 'translateX(0px)';
         sunIcon.classList.remove('hidden');
         moonIcon.classList.add('hidden');
         themeToggle?.setAttribute('aria-checked', 'false');

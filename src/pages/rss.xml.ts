@@ -3,17 +3,23 @@ import { getCollection } from 'astro:content';
 import type { APIContext } from 'astro';
 
 export async function GET(context: APIContext) {
-  const posts = await getCollection('blog');
+  const [articles, books] = await Promise.all([
+    getCollection('articles').catch(() => []),
+    getCollection('books').catch(() => []),
+  ]);
+
+  const items = [...articles, ...books].map((item) => ({
+    title: item.data.title,
+    pubDate: item.data.pubDate,
+    description: item.data.description,
+    link: `/${item.collection}/${item.id}/`,
+  }));
+
   return rss({
     title: 'Mahesh Ravariya — Writing & Reflections',
-    description: 'Articles on Cambridge Computer Science, AI in Education, Technical Policy, and Learning Design.',
+    description: 'Pedagogy in Cambridge Computer Science, Design Thinking, Educational Technology, and Public Policy.',
     site: context.site || 'https://mravariya.pw',
-    items: posts.map((post) => ({
-      title: post.data.title,
-      pubDate: post.data.pubDate,
-      description: post.data.description,
-      link: `/blogs/${post.id}/`,
-    })),
+    items,
     customData: `<language>en-us</language>`,
   });
 }

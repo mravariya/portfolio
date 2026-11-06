@@ -5,14 +5,14 @@
 
 ---
 
-## 📑 Table of Contents
+## Table of Contents
 
 1. [Content Management Quick Reference](#-content-management-quick-reference)
 2. [Image & Asset Storage](#-image--asset-storage)
 3. [Content Templates & Frontmatter Guides](#-content-templates--frontmatter-guides)
    - [1. Articles (`src/content/articles/`)](#1-articles-srccontentarticles)
-   - [2. Books & Reading Sanctuary (`src/content/blog/`)](#2-books--reading-sanctuary-srccontentblog)
-   - [3. Code & Workouts (`src/content/projects/`)](#3-code--workouts-srccontentprojects)
+   - [2. Books & Reading Sanctuary (`src/content/books/`)](#2-books--reading-sanctuary-srccontentbooks)
+   - [3. Code & Workouts (`src/content/code/`)](#3-code--workouts-srccontentcode)
    - [4. Design & Bento Showcase (`src/content/design/`)](#4-design--bento-showcase-srccontentdesign)
    - [5. Findings & Fieldwork (`src/content/findings/`)](#5-findings--fieldwork-srccontentfindings)
    - [6. Education Curricula (`src/content/education/`)](#6-education-curricula-srccontenteducation)
@@ -21,20 +21,20 @@
 
 ---
 
-## 📂 Content Management Quick Reference
+## Content Management Quick Reference
 
 | Section | Route | Directory on Disk | Markdown Schema Key | Key Visual Features |
 | :--- | :--- | :--- | :--- | :--- |
 | **Articles** | `/articles` | `src/content/articles/` | `articles` | Typist Hero (`A for {Article}`), Top 2 Pinned Hero, 3-Col Grid with Load More, Category/Subcategory & Tag pills |
-| **Books** | `/books` | `src/content/blog/` | `blog` | 3D Tactile Bookshelf with randomized book dimensions & spines, 3D Book Open Modal, Tag filters |
-| **Code** | `/code` | `src/content/projects/` | `projects` | Retro OS Brutalist window, Top 3 Pinned high-intensity cards, scroll-revealed older repositories |
+| **Books** | `/books` | `src/content/books/` | `books` | 3D Tactile Bookshelf with randomized book dimensions & spines, 3D Book Open Modal, Tag filters |
+| **Code** | `/code` | `src/content/code/` | `code` | Retro OS Brutalist window, Top 3 Pinned high-intensity cards, scroll-revealed older repositories |
 | **Design** | `/design` | `src/content/design/` | `design` | Asymmetrical "Weird Brick" Bento Gallery, Top 3 Pinned showcase cards, Chronological latest-to-oldest archive |
 | **Findings** | `/findings` | `src/content/findings/` | `findings` | Typist Hero (`F for {Findings}`), Top 2 Pinned fieldwork reports, Status indicators, Partner tags |
 | **Education** | `/education` | `src/content/education/` | `education` | Cambridge IGCSE / A-Level Mastery & Teacher Professional Development modules |
 
 ---
 
-## 🖼️ Image & Asset Storage
+## Image & Asset Storage
 
 Place all your photos, book covers, and project previews in the `public/` directory so they are served directly:
 
@@ -64,7 +64,7 @@ Or in Markdown text:
 
 ---
 
-## 📝 Content Templates & Frontmatter Guides
+## Content Templates & Frontmatter Guides
 
 Copy and paste the templates below directly into new `.md` (or `.mdx`) files in their respective folders.
 
@@ -124,9 +124,9 @@ Summarize key findings and policy recommendations.
 
 ---
 
-### 2. Books & Reading Sanctuary (`src/content/blog/`)
+### 2. Books & Reading Sanctuary (`src/content/books/`)
 
-> **Location:** `src/content/blog/your-book-slug.md`  
+> **Location:** `src/content/books/your-book-slug.md`  
 > **URL:** `https://your-domain/books/your-book-slug`
 
 #### Features:
@@ -164,7 +164,7 @@ A brief overview of why you picked up this book and the mental model it transfor
 
 ---
 
-## 🔑 Core Takeaways
+## Core Takeaways
 
 1. **Affordances vs. Signifiers:** What an object can do versus where the user perceives the interaction should happen.
 2. **The Gulf of Execution & Evaluation:** Designing feedback loops that eliminate user anxiety and cognitive friction.
@@ -172,7 +172,7 @@ A brief overview of why you picked up this book and the mental model it transfor
 
 ---
 
-## 📖 Chapter Highlights & Synthesis
+## Chapter Highlights & Synthesis
 
 ### Chapter 1: The Psychopathology of Everyday Things
 Notes and observations on door handles, light switches, and software UI confusion...
@@ -182,7 +182,7 @@ Forming the goal, specifying the action, executing, perceiving state, interpreti
 
 ---
 
-## 💡 Favorite Quotes & Reflection
+## Favorite Quotes & Reflection
 
 > "Good design is actually a lot harder to notice than poor design, in part because good designs fit our needs so well that the design is invisible."
 
@@ -191,9 +191,9 @@ Personal reflection on how this book applies to pedagogical design and code arch
 
 ---
 
-### 3. Code & Workouts (`src/content/projects/`)
+### 3. Code & Workouts (`src/content/code/`)
 
-> **Location:** `src/content/projects/your-project-slug.md`  
+> **Location:** `src/content/code/your-project-slug.md`  
 > **URL:** `https://your-domain/code/your-project-slug`
 
 #### Features:
@@ -229,7 +229,7 @@ specs:
 image: "/images/projects/socratic-arch.png"
 ---
 
-## 🛠️ System Architecture
+## System Architecture
 
 Provide a breakdown of how the repository is structured, runtime performance, and system diagrams.
 
@@ -241,7 +241,7 @@ Provide a breakdown of how the repository is structured, runtime performance, an
 - **No Direct Solutions:** Uses custom system prompt constraints to force guided questioning.
 - **Privacy-First Inference:** Runs fully offline on Apple Silicon / local GPU nodes.
 
-## 🚀 Getting Started
+## Getting Started
 
 ```bash
 git clone https://github.com/maheshravariya/socratic-tutor.git
@@ -338,22 +338,22 @@ pinned: true
 draft: false
 ---
 
-## 🎯 Fieldwork Objective
+## Fieldwork Objective
 
 Outline the research question, sample size, and duration of the empirical study.
 
-## 📊 Methodology & Cohort Setup
+## Methodology & Cohort Setup
 
 - **Sample Size:** 48 Learners (Grade 9 & 10)
 - **Duration:** 6 Weeks (12 Sessions)
 - **Hardware:** ESP32-S3, HC-SR04 Ultrasonic Sensors, L298N Motor Drivers
 
-## 📈 Key Findings & Quantitative Metrics
+## Key Findings & Quantitative Metrics
 
 1. **Debugging Time Reduction:** Visual hardware feedback reduced logical loop debugging times by 42%.
 2. **Engagement Retention:** 94% of learners completed autonomous maze-solving challenge.
 
-## 📝 Observations & Recommendations
+## Observations & Recommendations
 
 Detailed qualitative field notes and pedagogical reflections...
 ```
@@ -379,7 +379,7 @@ Detailed syllabus breakdown, teaching methodologies, and exam board strategies..
 
 ---
 
-## 🚀 Building & Zipping for Cloudflare Pages
+## Building & Zipping for Cloudflare Pages
 
 This portfolio generates **100% pure static HTML/CSS/JS** in the `dist/` folder, making it ultra-fast and fully compatible with Cloudflare Pages Direct Upload.
 
@@ -417,7 +417,7 @@ cd ..
 
 ---
 
-### 🌐 Uploading to Cloudflare Pages (Step-by-Step)
+### Uploading to Cloudflare Pages (Step-by-Step)
 
 1. Log into your [Cloudflare Dashboard](https://dash.cloudflare.com/).
 2. In the left navigation menu, go to **Compute (Workers & Pages)** > **Overview**.
@@ -445,7 +445,7 @@ This runs `astro build` and deploys directly to your Cloudflare account.
 
 ---
 
-## 💻 Local Development Commands
+## Local Development Commands
 
 ```bash
 # Start local development server with hot reload
@@ -463,6 +463,6 @@ npm run build:zip
 
 ---
 
-## 🛡️ License & Attribution
+## License & Attribution
 
 Designed and engineered for **Mahesh Ravariya**. All rights reserved.

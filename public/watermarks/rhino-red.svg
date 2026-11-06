@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" fill="#B85D43" color="#B85D43">
+    
+        <g stroke="none">
+            <!-- Massive armored armor-plated rhino body -->
+            <path d="M 80 180 C 70 140, 90 100, 140 95 C 190 90, 230 110, 245 140 C 255 165, 245 200, 210 215 C 170 225, 120 220, 90 210 Z" opacity="0.4"/>
+            <!-- Distinct Indian Rhino solitary nasal horn -->
+            <path d="M 245 130 C 265 110, 275 90, 270 85 C 260 90, 250 115, 235 125 Z"/>
+            <!-- Head & small ear -->
+            <path d="M 220 120 C 235 115, 255 130, 250 150 C 240 165, 220 160, 215 145 Z"/>
+            <circle cx="230" cy="135" r="3.5"/>
+            <!-- Armor skin folds (rivet tubercles of Kaziranga) -->
+            <path d="M 155 96 C 150 135, 145 175, 155 220 M 115 105 C 110 140, 105 175, 115 210" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <!-- Sturdy pillar legs -->
+            <path d="M 105 210 L 100 270 L 125 270 L 130 215 Z"/>
+            <path d="M 185 215 L 180 270 L 205 270 L 210 215 Z"/>
+        </g>
+        
+</svg>

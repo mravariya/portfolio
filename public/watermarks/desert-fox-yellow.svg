@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" fill="#B07B37" color="#B07B37">
+    
+        <g stroke="none">
+            <!-- Slim fennec/desert fox head with oversized heat-radiating ears -->
+            <path d="M 125 90 C 105 35, 80 20, 65 25 C 60 35, 75 70, 105 105 Z"/>
+            <path d="M 175 90 C 195 35, 220 20, 235 25 C 240 35, 225 70, 195 105 Z"/>
+            <!-- Fox head and sharp muzzle -->
+            <path d="M 150 95 C 130 95, 115 115, 115 135 C 115 155, 135 180, 150 185 C 165 180, 185 155, 185 135 C 185 115, 170 95, 150 95 Z" opacity="0.6"/>
+            <circle cx="135" cy="130" r="3.5"/>
+            <circle cx="165" cy="130" r="3.5"/>
+            <circle cx="150" cy="178" r="3"/>
+            <!-- Agile desert body -->
+            <path d="M 115 180 C 95 195, 80 225, 90 250 C 105 270, 140 265, 160 250 C 190 230, 190 200, 175 180 Z" opacity="0.35"/>
+            <!-- Massive bushy tail with dark tip -->
+            <path d="M 170 240 C 205 245, 245 225, 255 190 C 260 170, 245 165, 235 175 C 225 190, 210 215, 170 230 Z"/>
+        </g>
+        
+</svg>

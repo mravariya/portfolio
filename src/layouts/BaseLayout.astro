@@ -21,26 +21,46 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://mravariy
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  "name": "Mahesh Ravariya",
-  "jobTitle": "ICT • Computer Science • Design Thinking Educator",
-  "url": "https://mravariya.pw",
-  "email": "mahesh@mravariya.pw",
-  "telephone": "+91 7700008211",
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Mumbai",
-    "addressRegion": "Maharashtra",
-    "addressCountry": "India"
-  },
-  "knowsAbout": [
-    "Cambridge IGCSE Computer Science",
-    "Cambridge International AS & A Level",
-    "Artificial Intelligence",
-    "Data Science",
-    "Design Thinking",
-    "Public Policy",
-    "Visible Thinking Routines"
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://mravariya.pw/#website",
+      "url": "https://mravariya.pw",
+      "name": "Mahesh Ravariya — Portfolio & Pedagogical Archive",
+      "description": "Digital portfolio and open pedagogical laboratory of Mahesh Ravariya: Cambridge Computer Science Educator, Design Thinker, and Public Policy Scholar.",
+      "publisher": {
+        "@id": "https://mravariya.pw/#person"
+      },
+      "inLanguage": "en"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://mravariya.pw/#person",
+      "name": "Mahesh Ravariya",
+      "jobTitle": "Cambridge Computer Science, ICT & Design Thinking Educator",
+      "url": "https://mravariya.pw",
+      "email": "mahesh@mravariya.pw",
+      "telephone": "+91 7700008211",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Mumbai",
+        "addressRegion": "Maharashtra",
+        "addressCountry": "India"
+      },
+      "knowsAbout": [
+        "Cambridge IGCSE Computer Science (0478)",
+        "Cambridge International AS & A Level Computer Science (9618)",
+        "Cambridge IGCSE Information and Communication Technology (0417)",
+        "Cambridge International AS & A Level Information Technology (9626)",
+        "International Baccalaureate (IB) MYP & DP Computer Science",
+        "Charlotte Danielson Framework for Teaching",
+        "Stanford d.school Design Thinking Methodology",
+        "Harvard Project Zero Visible Thinking Routines",
+        "Algorithmic Thinking & Computational Pedagogy",
+        "Data Science & Educational Telemetry",
+        "Public Policy & Technology Ethics"
+      ]
+    }
   ]
 };
 ---
@@ -58,6 +78,14 @@ const jsonLd = {
     <meta name="title" content={title} />
     <meta name="description" content={description} />
     <meta name="author" content="Mahesh Ravariya" />
+
+    <!-- Search Engine & GenAI Bot Indexing Directives -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#faf8f5" media="(prefers-color-scheme: light)" />
 
     <!-- Google Fonts: Source Serif 4 (Headlines), Source Sans 3 (Body, Nav, Labels), JetBrains Mono (Code) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -191,7 +219,7 @@ const jsonLd = {
 
     {!hideHeader && <Header />}
 
-    <main id="main-content" class="flex-1 w-full">
+    <main id="main-content" class="flex-1 w-full relative z-10 isolate">
       <slot />
     </main>
 

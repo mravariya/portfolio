@@ -157,11 +157,12 @@
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
     transition: background-color 0.25s ease, color 0.25s ease;
+    overflow-x: clip;
   }
 
   body {
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: clip;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: var(--font-body);
@@ -301,19 +302,29 @@
 
 /* Zero-flash theme toggle switch rules for Sun.png and Moon.png */
 html.dark #theme-thumb,
-html[data-theme="dark"] #theme-thumb {
-  transform: translateX(30px) !important;
+html[data-theme="dark"] #theme-thumb,
+html.dark #footer-theme-thumb,
+html[data-theme="dark"] #footer-theme-thumb {
+  transform: translateX(28px) !important;
 }
-html:not(.dark):not([data-theme="dark"]) #theme-thumb {
+html:not(.dark):not([data-theme="dark"]) #theme-thumb,
+html:not(.dark):not([data-theme="dark"]) #footer-theme-thumb {
   transform: translateX(0px) !important;
 }
 
-html.dark #footer-theme-thumb,
-html[data-theme="dark"] #footer-theme-thumb {
-  transform: translateX(26px) !important;
-}
-html:not(.dark):not([data-theme="dark"]) #footer-theme-thumb {
-  transform: translateX(0px) !important;
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) #theme-thumb,
+  html:not([data-theme="light"]) #footer-theme-thumb {
+    transform: translateX(28px) !important;
+  }
+  html:not([data-theme="light"]) #theme-sun-icon,
+  html:not([data-theme="light"]) #footer-theme-sun-icon {
+    display: none !important;
+  }
+  html:not([data-theme="light"]) #theme-moon-icon,
+  html:not([data-theme="light"]) #footer-theme-moon-icon {
+    display: block !important;
+  }
 }
 
 html.dark #theme-sun-icon,
@@ -339,4 +350,84 @@ html:not(.dark):not([data-theme="dark"]) #theme-moon-icon,
 html:not(.dark):not([data-theme="dark"]) #footer-theme-moon-icon {
   display: none !important;
 }
+
+/* Indian Folk Art Chapter Animal Watermarks */
+.watermark-red {
+  display: block;
+}
+.watermark-yellow {
+  display: none;
+}
+
+/* Kali-Pili palette uses Yellow animal watermarks */
+html[data-palette="kali-pili"] .watermark-red,
+html[data-palette="sand"] .watermark-red {
+  display: none !important;
+}
+html[data-palette="kali-pili"] .watermark-yellow,
+html[data-palette="sand"] .watermark-yellow {
+  display: block !important;
+}
+
+/* Dark theme uses Yellow/Gold luminous animal watermarks */
+html.dark .watermark-red,
+html[data-theme="dark"] .watermark-red {
+  display: none !important;
+}
+html.dark .watermark-yellow,
+html[data-theme="dark"] .watermark-yellow {
+  display: block !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):not([data-palette="vermilion"]) .watermark-red {
+    display: none !important;
+  }
+  html:not([data-theme="light"]):not([data-palette="vermilion"]) .watermark-yellow {
+    display: block !important;
+  }
+}
+
+/* Chapter Stack Deck Tokens & Smooth Animation */
+#chapter-stack {
+  --stack-card-w: 350px;
+}
+@media (min-width: 1024px) {
+  #chapter-stack {
+    --stack-card-w: 370px;
+  }
+}
+@media (min-width: 1280px) {
+  #chapter-stack {
+    --stack-card-w: 390px;
+  }
+}
+
+.chapter-deck-card {
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.35s ease,
+              border-color 0.3s ease,
+              opacity 0.3s ease;
+  will-change: transform;
+  box-shadow: -6px 0 20px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -1px rgba(0, 0, 0, 0.04);
+}
+
+html.dark .chapter-deck-card {
+  box-shadow: -6px 0 24px -3px rgba(0, 0, 0, 0.45), 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+}
+
+.chapter-mobile-card {
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.35s ease,
+              border-color 0.3s ease,
+              opacity 0.3s ease;
+  will-change: transform;
+  box-shadow: 0 -6px 20px -3px rgba(0, 0, 0, 0.08);
+}
+
+html.dark .chapter-mobile-card {
+  box-shadow: 0 -6px 24px -3px rgba(0, 0, 0, 0.45);
+}
+
+
 

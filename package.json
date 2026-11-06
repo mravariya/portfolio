@@ -6,10 +6,10 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
-    "build:zip": "astro build && (cd dist && zip -rq ../portfolio-dist.zip . && cd ..)",
+    "build": "astro build && mkdir -p dist/404 && cp dist/404.html dist/404/index.html",
+    "build:zip": "npm run build && (cd dist && zip -rq ../portfolio-dist.zip . && cd ..)",
     "zip": "cd dist && zip -rq ../portfolio-dist.zip . && cd ..",
-    "deploy": "astro build && npx wrangler pages deploy dist",
+    "deploy": "npm run build && npx wrangler pages deploy dist",
     "preview": "astro preview",
     "astro": "astro"
   },

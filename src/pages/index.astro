@@ -8,6 +8,8 @@ const chapters = [
     subtitle: 'Writings & Pedagogy',
     desc: 'Long-form essays on computer science education, Socratic AI debugging interfaces, and cognitive scaffolding.',
     href: '/articles',
+    watermarkRed: '/watermarks/owl-red.png',
+    watermarkYellow: '/watermarks/owl-yellow.png',
   },
   {
     letter: 'B',
@@ -15,6 +17,8 @@ const chapters = [
     subtitle: 'Reading Shelf & Summaries',
     desc: 'Interactive 3D reading shelf featuring curated volumes, margin notes, and algorithmic treatises.',
     href: '/books',
+    watermarkRed: '/watermarks/turtle-red.png',
+    watermarkYellow: '/watermarks/turtle-yellow.png',
   },
   {
     letter: 'C',
@@ -22,6 +26,8 @@ const chapters = [
     subtitle: 'Brutalist Repositories',
     desc: 'Swiss-brutalist software catalog spanning computational engines, real-time telemetry, and workflow automations.',
     href: '/code',
+    watermarkRed: '/watermarks/kite-red.png',
+    watermarkYellow: '/watermarks/kite-yellow.png',
   },
   {
     letter: 'D',
@@ -29,6 +35,8 @@ const chapters = [
     subtitle: 'Learning Architecture',
     desc: 'Visual thinking rubrics, tactile hardware prototyping labs, and experiential educational systems.',
     href: '/design',
+    watermarkRed: '/watermarks/sughriv-red.png',
+    watermarkYellow: '/watermarks/sughriv-yellow.png',
   },
   {
     letter: 'E',
@@ -36,6 +44,8 @@ const chapters = [
     subtitle: 'Curriculum & Cambridge CS',
     desc: 'Authentic computational inquiry, Cambridge International syllabus benchmarking, and modern AI pedagogical frameworks.',
     href: '/education',
+    watermarkRed: '/watermarks/elephant-red.png',
+    watermarkYellow: '/watermarks/elephant-yellow.png',
   },
   {
     letter: 'F',
@@ -43,6 +53,8 @@ const chapters = [
     subtitle: 'Fieldwork & Experiments',
     desc: 'Empirical hackathon leadership with Devfolio and Google, maker robotics experiments, and rapid prototyping.',
     href: '/findings',
+    watermarkRed: '/watermarks/mongoose-red.png',
+    watermarkYellow: '/watermarks/mongoose-yellow.png',
   },
   {
     letter: 'G',
@@ -50,6 +62,8 @@ const chapters = [
     subtitle: 'Encrypted Dispatch',
     desc: 'Vintage interactive Macintosh terminal for direct inquiries, advisory consultations, and collaborations.',
     href: '/get-in-touch',
+    watermarkRed: '/watermarks/parrot-red.png',
+    watermarkYellow: '/watermarks/parrot-yellow.png',
   },
 ];
 ---
@@ -59,69 +73,388 @@ const chapters = [
   description="Personal portfolio & digital exhibition of Mahesh Ravariya: Cambridge Computer Science Educator, Technologist, Design Thinker, and Public Policy Scholar."
 >
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-    <!-- Hero Introduction -->
-    <header class="max-w-3xl mb-16 sm:mb-20">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xs border border-[var(--border-color)] bg-[var(--bg-surface)] text-xs font-mono text-[var(--accent)] font-semibold mb-6">
-        <span>●</span>
-        <span>INDEX & EXHIBITION ARCHIVE</span>
+    <!-- Hero Introduction with Right-side Middle Ambient Watermark -->
+    <div class="relative mb-16 sm:mb-20">
+      <header class="max-w-3xl relative z-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xs border border-[var(--border-color)] bg-[var(--bg-surface)] text-xs font-mono text-[var(--accent)] font-semibold mb-6">
+          <span>●</span>
+          <span>INDEX & EXHIBITION ARCHIVE</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-bold text-[var(--text-primary)] tracking-tight leading-[1.05] mb-6">
+          Mahesh Ravariya
+        </h1>
+
+        <p class="text-xl sm:text-2xl text-[var(--text-secondary)] font-body leading-relaxed mb-4">
+          Educator × Technologist × Designer × Builder × Policy Thinker
+        </p>
+
+        <p class="text-base sm:text-lg text-[var(--text-muted)] font-body leading-relaxed max-w-2xl">
+          Bridging Cambridge International Computer Science pedagogy with cutting-edge software architecture, human-centered design thinking, and public policy frameworks.
+        </p>
+      </header>
+
+      <!-- Ambient Indian Folk Art Watermark on Right Side of Middle (Desi Design / Lotus Offering) -->
+      <div
+        id="home-ambient-watermark"
+        class="pointer-events-none select-none absolute right-0 top-1/2 -translate-y-1/2 z-0 opacity-12 dark:opacity-18 sm:opacity-14 sm:dark:opacity-20 transition-opacity duration-700 max-w-[240px] sm:max-w-[320px] md:max-w-[380px] lg:max-w-[440px]"
+        aria-hidden="true"
+      >
+        <!-- Desi Design Variant -->
+        <div id="wm-desi-design">
+          <img
+            src="/watermarks/desi-design-red.png"
+            alt=""
+            class="watermark-red w-full h-auto object-contain drop-shadow-sm"
+            loading="eager"
+            width="482"
+            height="493"
+          />
+          <img
+            src="/watermarks/desi-design-yellow.png"
+            alt=""
+            class="watermark-yellow w-full h-auto object-contain drop-shadow-sm"
+            loading="eager"
+            width="482"
+            height="493"
+          />
+        </div>
+
+        <!-- Lotus Offering Variant -->
+        <div id="wm-lotus-offering" class="hidden">
+          <img
+            src="/watermarks/lotus-offering-red.png"
+            alt=""
+            class="watermark-red w-full h-auto object-contain drop-shadow-sm max-h-[380px] sm:max-h-[440px] mx-auto"
+            loading="eager"
+            width="218"
+            height="446"
+          />
+          <img
+            src="/watermarks/lotus-offering-yellow.png"
+            alt=""
+            class="watermark-yellow w-full h-auto object-contain drop-shadow-sm max-h-[380px] sm:max-h-[440px] mx-auto"
+            loading="eager"
+            width="218"
+            height="446"
+          />
+        </div>
       </div>
+    </div>
 
-      <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-bold text-[var(--text-primary)] tracking-tight leading-[1.05] mb-6">
-        Mahesh Ravariya
-      </h1>
+    <!-- Randomize Watermark on Every Refresh -->
+    <script is:inline>
+      (function() {
+        try {
+          const isLotus = Math.random() < 0.5;
+          const desi = document.getElementById('wm-desi-design');
+          const lotus = document.getElementById('wm-lotus-offering');
+          if (desi && lotus) {
+            if (isLotus) {
+              desi.classList.add('hidden');
+              lotus.classList.remove('hidden');
+            } else {
+              desi.classList.remove('hidden');
+              lotus.classList.add('hidden');
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
 
-      <p class="text-xl sm:text-2xl text-[var(--text-secondary)] font-body leading-relaxed mb-4">
-        Educator × Technologist × Designer × Builder × Policy Thinker
-      </p>
-
-      <p class="text-base sm:text-lg text-[var(--text-muted)] font-body leading-relaxed max-w-2xl">
-        Bridging Cambridge International Computer Science pedagogy with cutting-edge software architecture, human-centered design thinking, and public policy frameworks.
-      </p>
-    </header>
-
-    <!-- Alphabetical Chapters Grid (A to G) -->
-    <section aria-label="Exhibition Chapters">
+    <!-- Alphabetical Chapters Stack Deck (A to G) -->
+    <section aria-label="Exhibition Chapters" class="relative">
       <div class="flex items-center justify-between mb-8 pb-3 border-b border-[var(--border-color)]">
-        <h2 class="text-xs font-mono font-bold tracking-widest uppercase text-[var(--text-muted)]">
-          // PORTFOLIO CHAPTERS (A — G)
-        </h2>
-        <span class="text-xs font-mono text-[var(--accent)]">
-          7 SECTIONS INDEXED
+        <div class="flex items-center gap-2">
+          <h2 class="text-xs font-mono font-bold tracking-widest uppercase text-[var(--text-muted)]">
+            // PORTFOLIO CHAPTERS (A — G)
+          </h2>
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-xs bg-[var(--accent)]/10 text-[var(--accent)] text-[10px] font-mono font-semibold">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-[var(--accent)]"></span>
+            <span>STACKED DECK</span>
+          </span>
+        </div>
+        <span class="text-xs font-mono text-[var(--accent)] font-semibold hidden sm:inline-block">
+          HOVER CARD TO EXPAND & REVEAL →
         </span>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {chapters.map((ch) => (
+      <!-- Desktop & Tablet Interactive Card Stack (A to G) -->
+      <div
+        id="chapter-stack"
+        class="hidden md:block relative isolate w-full h-[470px] lg:h-[490px] mb-8 select-none"
+      >
+        {chapters.map((ch, index) => (
           <a
             href={ch.href}
-            class="group flex flex-col justify-between p-6 sm:p-7 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] hover:border-[var(--accent)] hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+            data-index={index}
+            class="chapter-deck-card group absolute top-0 bottom-0 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] flex flex-col justify-between p-6 sm:p-7 overflow-hidden cursor-pointer shadow-md focus:outline-none"
+            style={`left: calc(${index} * ((100% - var(--stack-card-w, 350px)) / 6)); z-index: ${index + 10}; width: var(--stack-card-w, 350px);`}
           >
-            <div>
-              <div class="flex items-center justify-between mb-6">
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xs font-mono font-bold text-sm bg-[var(--accent)] text-white shadow-xs group-hover:scale-110 transition-transform">
-                  {ch.letter}
-                </span>
-                <span class="font-mono text-xs text-[var(--text-muted)] uppercase tracking-wider">
-                  {ch.subtitle}
-                </span>
-              </div>
-
-              <h3 class="text-2xl font-display font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors mb-2.5">
-                {ch.title}
-              </h3>
-
-              <p class="text-sm text-[var(--text-secondary)] leading-relaxed font-body">
-                {ch.desc}
-              </p>
+            <!-- Folk Art Animal Watermark (Right-aligned, theme-adaptive) -->
+            <div class="absolute -right-3 -bottom-3 sm:-right-2 sm:-bottom-2 pointer-events-none select-none z-0 opacity-15 dark:opacity-20 group-hover:opacity-35 dark:group-hover:opacity-50 group-hover:scale-105 group-hover:-rotate-2 transition-all duration-500 ease-out">
+              <img
+                src={ch.watermarkRed}
+                alt=""
+                aria-hidden="true"
+                class="watermark-red w-32 sm:w-36 md:w-40 h-auto object-contain"
+                loading="lazy"
+                width="300"
+                height="300"
+              />
+              <img
+                src={ch.watermarkYellow}
+                alt=""
+                aria-hidden="true"
+                class="watermark-yellow w-32 sm:w-36 md:w-40 h-auto object-contain"
+                loading="lazy"
+                width="300"
+                height="300"
+              />
             </div>
 
-            <div class="mt-6 pt-4 border-t border-[var(--border-color)]/60 flex items-center justify-between text-xs font-mono text-[var(--accent)] font-semibold">
-              <span>EXPLORE CHAPTER</span>
-              <span class="group-hover:translate-x-1 transition-transform">→</span>
+            <div class="relative z-10 flex flex-col justify-between h-full">
+              <div>
+                <div class="flex items-center justify-between mb-5">
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-xs font-mono font-bold text-sm bg-[var(--accent)] text-white shadow-xs group-hover:scale-110 transition-transform shrink-0">
+                    {ch.letter}
+                  </span>
+                  <span class="font-mono text-[11px] text-[var(--text-muted)] uppercase tracking-wider truncate ml-2">
+                    {ch.subtitle}
+                  </span>
+                </div>
+
+                <h3 class="text-2xl font-display font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors mb-3">
+                  {ch.title}
+                </h3>
+
+                <p class="text-sm text-[var(--text-secondary)] leading-relaxed font-body">
+                  {ch.desc}
+                </p>
+              </div>
+
+              <div class="pt-4 border-t border-[var(--border-color)]/60 flex items-center justify-between text-xs font-mono text-[var(--accent)] font-semibold">
+                <span>EXPLORE CHAPTER</span>
+                <span class="group-hover:translate-x-1.5 transition-transform duration-300">→</span>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <!-- Mobile Stacked Deck View (< md) -->
+      <div
+        id="chapter-stack-mobile"
+        class="md:hidden relative isolate w-full h-[620px] mb-8 select-none"
+      >
+        {chapters.map((ch, index) => (
+          <a
+            href={ch.href}
+            data-mobile-index={index}
+            class="chapter-mobile-card group absolute left-0 right-0 h-[280px] rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] flex flex-col justify-between p-5 overflow-hidden shadow-md focus:outline-none"
+            style={`top: calc(${index} * 50px); z-index: ${index + 10};`}
+          >
+            <!-- Folk Art Animal Watermark (Right-aligned, theme-adaptive) -->
+            <div class="absolute -right-2 -bottom-2 pointer-events-none select-none z-0 opacity-15 dark:opacity-20 group-hover:opacity-35 dark:group-hover:opacity-50 transition-opacity">
+              <img
+                src={ch.watermarkRed}
+                alt=""
+                aria-hidden="true"
+                class="watermark-red w-28 h-auto object-contain"
+                loading="lazy"
+                width="200"
+                height="200"
+              />
+              <img
+                src={ch.watermarkYellow}
+                alt=""
+                aria-hidden="true"
+                class="watermark-yellow w-28 h-auto object-contain"
+                loading="lazy"
+                width="200"
+                height="200"
+              />
+            </div>
+
+            <div class="relative z-10 flex flex-col justify-between h-full">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="inline-flex items-center justify-center w-7 h-7 rounded-xs font-mono font-bold text-xs bg-[var(--accent)] text-white shadow-xs shrink-0">
+                    {ch.letter}
+                  </span>
+                  <span class="font-mono text-[10px] text-[var(--text-muted)] uppercase tracking-wider truncate ml-2">
+                    {ch.subtitle}
+                  </span>
+                </div>
+
+                <h3 class="text-xl font-display font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors mb-2">
+                  {ch.title}
+                </h3>
+
+                <p class="text-xs text-[var(--text-secondary)] leading-relaxed font-body line-clamp-2">
+                  {ch.desc}
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-[var(--border-color)]/60 flex items-center justify-between text-xs font-mono text-[var(--accent)] font-semibold">
+                <span>EXPLORE CHAPTER</span>
+                <span>→</span>
+              </div>
             </div>
           </a>
         ))}
       </div>
     </section>
+
+    <!-- Interactive Card Deck Hover & Push Script -->
+    <script>
+      // Desktop Stack Deck Interaction
+      const desktopStack = document.getElementById('chapter-stack');
+      if (desktopStack) {
+        const cards = Array.from(desktopStack.querySelectorAll('.chapter-deck-card')) as HTMLElement[];
+        let isScrolling = false;
+        let scrollTimeout: any = null;
+
+        function resetCards() {
+          cards.forEach((c, cIdx) => {
+            c.style.transform = 'translate(0px, 0px) scale(1)';
+            c.style.opacity = '1';
+            c.style.zIndex = String(cIdx + 10);
+            c.style.borderColor = '';
+            c.style.boxShadow = '';
+          });
+        }
+
+        // On scroll, immediately reset cards and suppress hover animations until scroll settles
+        window.addEventListener('scroll', () => {
+          isScrolling = true;
+          resetCards();
+          if (scrollTimeout) clearTimeout(scrollTimeout);
+          scrollTimeout = setTimeout(() => {
+            isScrolling = false;
+          }, 120);
+        }, { passive: true });
+
+        cards.forEach((card, idx) => {
+          function revealCard() {
+            // Suppress hover fan-out while actively scrolling
+            if (isScrolling) return;
+
+            const rect = desktopStack.getBoundingClientRect();
+            // If the card deck is partially scrolled under the header (rect.top < 20)
+            // or scrolled out of view, don't trigger the fan-out
+            if (rect.top < 20 || rect.bottom < 180) {
+              return;
+            }
+
+            const isWide = window.innerWidth >= 1280;
+            const pushRight = isWide ? 190 : 160;
+            const pushLeft = isWide ? -40 : -30;
+
+            // Header clearance check: lift only if there is sufficient headroom below header
+            const clearance = rect.top - 64;
+            const liftY = clearance > 40 ? -6 : 0;
+
+            cards.forEach((c, cIdx) => {
+              if (cIdx < idx) {
+                // Cards to the left: push left slightly
+                c.style.transform = `translateX(${pushLeft}px) scale(0.98)`;
+                c.style.opacity = '0.75';
+                c.style.zIndex = String(cIdx + 1);
+                c.style.borderColor = '';
+                c.style.boxShadow = '';
+              } else if (cIdx === idx) {
+                // Hovered card: elevate and reveal completely without bursting upward into header
+                c.style.transform = `translateY(${liftY}px) scale(1.015)`;
+                c.style.opacity = '1';
+                c.style.zIndex = '30';
+                c.style.borderColor = 'var(--accent)';
+                c.style.boxShadow = '0 20px 40px -12px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--accent)';
+              } else {
+                // Cards to the right: push right to reveal card idx
+                c.style.transform = `translateX(${pushRight}px) scale(0.98)`;
+                c.style.opacity = '0.75';
+                c.style.zIndex = String(cIdx + 1);
+                c.style.borderColor = '';
+                c.style.boxShadow = '';
+              }
+            });
+          }
+
+          card.addEventListener('mouseenter', revealCard);
+          card.addEventListener('focus', revealCard);
+        });
+
+        desktopStack.addEventListener('mouseleave', resetCards);
+      }
+
+      // Mobile Stack Deck Interaction
+      const mobileStack = document.getElementById('chapter-stack-mobile');
+      if (mobileStack) {
+        const mCards = Array.from(mobileStack.querySelectorAll('.chapter-mobile-card')) as HTMLElement[];
+        let activeIdx: number | null = null;
+
+        function resetMobileCards() {
+          activeIdx = null;
+          mCards.forEach((c, cIdx) => {
+            c.style.transform = 'translate(0px, 0px) scale(1)';
+            c.style.opacity = '1';
+            c.style.zIndex = String(cIdx + 10);
+            c.style.borderColor = '';
+            c.style.boxShadow = '';
+          });
+        }
+
+        window.addEventListener('scroll', () => {
+          if (activeIdx !== null) {
+            resetMobileCards();
+          }
+        }, { passive: true });
+
+        mCards.forEach((card, idx) => {
+          function activateMobile(e?: Event) {
+            if (activeIdx === idx) return;
+            activeIdx = idx;
+
+            mCards.forEach((c, cIdx) => {
+              if (cIdx < idx) {
+                c.style.transform = `translateY(-20px) scale(0.98)`;
+                c.style.opacity = '0.75';
+                c.style.zIndex = String(cIdx + 1);
+                c.style.borderColor = '';
+                c.style.boxShadow = '';
+              } else if (cIdx === idx) {
+                c.style.transform = `translateY(0px) scale(1.02)`;
+                c.style.opacity = '1';
+                c.style.zIndex = '30';
+                c.style.borderColor = 'var(--accent)';
+                c.style.boxShadow = '0 20px 40px -10px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--accent)';
+              } else {
+                c.style.transform = `translateY(220px) scale(0.98)`;
+                c.style.opacity = '0.75';
+                c.style.zIndex = String(cIdx + 1);
+                c.style.borderColor = '';
+                c.style.boxShadow = '';
+              }
+            });
+          }
+
+          card.addEventListener('mouseenter', activateMobile);
+          card.addEventListener('click', (e) => {
+            if (activeIdx !== idx) {
+              e.preventDefault();
+              activateMobile(e);
+            }
+          });
+        });
+
+        // Reset mobile stack when tapping outside
+        document.addEventListener('click', (e) => {
+          if (!mobileStack.contains(e.target as Node)) {
+            resetMobileCards();
+          }
+        });
+      }
+    </script>
   </div>
 </BaseLayout>

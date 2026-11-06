@@ -71,7 +71,9 @@ const overflowArticles = unpinnedArticles.slice(6); // Any further articles in l
 
     {allDesignArticles.length === 0 && (
       <div class="py-20 text-center border border-dashed border-[var(--border-color)] rounded-2xl bg-[var(--bg-surface)] p-8 max-w-2xl mx-auto my-12">
-        <span class="text-4xl mb-4 block">🎨</span>
+        <div class="w-12 h-12 rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+        </div>
         <h2 class="text-2xl font-display font-bold text-[var(--text-primary)] mb-2">No Design Articles Published Yet</h2>
         <p class="text-sm font-body text-[var(--text-secondary)] leading-relaxed mb-4">
           Add your Markdown (<code>.md</code>) or MDX (<code>.mdx</code>) documents to <code>src/content/design/</code> to populate this brick gallery.
@@ -119,8 +121,9 @@ const overflowArticles = unpinnedArticles.slice(6); // Any further articles in l
 
             <!-- Big Expressive Typography (Reference Aesthetic) -->
             <div class="my-auto py-8 sm:py-12">
-              <span class="inline-block px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider bg-[var(--accent)]/15 text-[var(--accent)] mb-4">
-                📌 Pinned #01 • {pinned1.data.badge || pinned1.data.category}
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider bg-[var(--accent)]/15 text-[var(--accent)] mb-4">
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)]"></span>
+                <span>Pinned #01 • {pinned1.data.badge || pinned1.data.category}</span>
               </span>
               <h2 class="text-2xl sm:text-3xl lg:text-4xl xl:text-[40px] font-display font-black text-[var(--text-primary)] tracking-tight leading-[1.12] uppercase group-hover:text-[var(--accent)] transition-colors">
                 {pinned1.data.heroSubtitle || pinned1.data.title}
@@ -141,7 +144,6 @@ const overflowArticles = unpinnedArticles.slice(6); // Any further articles in l
                 <span class="font-mono text-[11px] text-[var(--accent)] font-semibold group-hover:translate-x-1 transition-transform">
                   Read Article →
                 </span>
-                <span class="text-sm">🏛️</span>
               </div>
             </div>
           </a>
@@ -159,8 +161,9 @@ const overflowArticles = unpinnedArticles.slice(6); // Any further articles in l
               class="bento-brick flex-1 group relative bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-3xl p-6 flex flex-col justify-between overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1.5 hover:border-[var(--accent)]/50 transition-all duration-300 no-underline text-inherit cursor-pointer min-h-[190px]"
             >
               <div class="flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
-                <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold bg-amber-500/15 text-amber-500">
-                  📌 Pinned #02
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-mono text-[10px] font-bold bg-amber-500/15 text-amber-500">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  <span>Pinned #02</span>
                 </span>
                 <span>{pinned2.data.year || '2026'}</span>
               </div>
@@ -265,8 +268,9 @@ const overflowArticles = unpinnedArticles.slice(6); // Any further articles in l
               </div>
 
               <div class="text-center">
-                <span class="font-mono text-[10px] text-amber-500 font-bold uppercase tracking-wider block mb-0.5">
-                  📌 Pinned #03
+                <span class="inline-flex items-center gap-1 font-mono text-[10px] text-amber-500 font-bold uppercase tracking-wider mb-0.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  <span>Pinned #03</span>
                 </span>
                 <h4 class="font-display font-bold text-xs sm:text-sm text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-1">
                   {pinned3.data.title}

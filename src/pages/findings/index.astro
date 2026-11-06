@@ -5,486 +5,1247 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 // Fetch all markdown findings
 const allFindingsRaw = await getCollection('findings');
 
-// Filter active findings (not draft)
-const allFindings = allFindingsRaw.filter((p) => !p.data.draft);
-
-// Separate top 2 pinned findings
-// Requirement: "Then you see top 2 pined articles."
-const pinnedFindings = allFindings
-  .filter((p) => p.data.pinned)
-  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
-  .slice(0, 2);
-
-// Backfill pinned if fewer than 2 are explicitly marked pinned
-const unpinnedFindings = allFindings
-  .filter((p) => !pinnedFindings.some((pinned) => pinned.id === p.id))
+// Filter active findings (not draft) and sort chronologically newest first
+const allFindings = allFindingsRaw
+  .filter((p) => !p.data.draft)
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
 
-while (pinnedFindings.length < 2 && unpinnedFindings.length > 0) {
-  pinnedFindings.push(unpinnedFindings.shift()!);
+// -------------------------------------------------------------
+// EXTRACT DATE ARCHIVE METRICS (Years and Months)
+// -------------------------------------------------------------
+const monthNames = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+interface MonthData {
+  monthNum: number;
+  monthName: string;
+  yearMonth: string;
+  count: number;
 }
 
-// Initial 6 findings for 3-column view
-// Requirement: "Then 3 colomun view of 6 articles and load more option where articles is listed from latest to olderst."
-const initialSix = unpinnedFindings.slice(0, 6);
-const remainingFindings = unpinnedFindings.slice(6);
+interface YearData {
+  year: number;
+  count: number;
+  months: MonthData[];
+}
 
-// Collect unique categories for filter pills
-const allCategories = Array.from(new Set(allFindings.map((a) => a.data.category))).sort();
+const yearMap = new Map<number, { count: number; monthMap: Map<number, number> }>();
+
+allFindings.forEach((finding) => {
+  const d = finding.data.pubDate;
+  const y = d.getFullYear();
+  const m = d.getMonth();
+
+  if (!yearMap.has(y)) {
+    yearMap.set(y, { count: 0, monthMap: new Map() });
+  }
+  const entry = yearMap.get(y)!;
+  entry.count += 1;
+  entry.monthMap.set(m, (entry.monthMap.get(m) || 0) + 1);
+});
+
+const dateArchive: YearData[] = Array.from(yearMap.entries())
+  .sort((a, b) => b[0] - a[0])
+  .map(([year, val]) => {
+    const months: MonthData[] = Array.from(val.monthMap.entries())
+      .sort((a, b) => b[0] - a[0])
+      .map(([mNum, count]) => {
+        const mm = String(mNum + 1).padStart(2, '0');
+        return {
+          monthNum: mNum,
+          monthName: monthNames[mNum],
+          yearMonth: `${year}-${mm}`,
+          count,
+        };
+      });
+    return {
+      year,
+      count: val.count,
+      months,
+    };
+  });
+
+// -------------------------------------------------------------
+// EXTRACT TAXONOMY (Categories/Tools, Subcategories, Tags)
+// -------------------------------------------------------------
+const categoryCounts = new Map<string, number>();
+const subCategoryCounts = new Map<string, number>();
+const tagCounts = new Map<string, number>();
+
+allFindings.forEach((finding) => {
+  // Category / Tool Type
+  const cat = finding.data.category;
+  if (cat) {
+    categoryCounts.set(cat, (categoryCounts.get(cat) || 0) + 1);
+  }
+
+  // Subcategory
+  const sub = finding.data.subCategory;
+  if (sub) {
+    subCategoryCounts.set(sub, (subCategoryCounts.get(sub) || 0) + 1);
+  }
+
+  // Tags
+  if (Array.isArray(finding.data.tags)) {
+    finding.data.tags.forEach((t: string) => {
+      const cleanTag = t.trim();
+      if (cleanTag) {
+        tagCounts.set(cleanTag, (tagCounts.get(cleanTag) || 0) + 1);
+      }
+    });
+  }
+});
+
+const sortedCategories = Array.from(categoryCounts.entries()).sort((a, b) => b[1] - a[1]);
+const sortedSubCategories = Array.from(subCategoryCounts.entries()).sort((a, b) => b[1] - a[1]);
+const sortedTags = Array.from(tagCounts.entries()).sort((a, b) => b[1] - a[1]);
+
+// -------------------------------------------------------------
+// DYNAMIC SUB-HEADING TICKER ITEMS
+// -------------------------------------------------------------
+interface TickerItem {
+  type: 'finding' | 'category' | 'subCategory' | 'tag';
+  badge: string;
+  text: string;
+  value?: string;
+  href?: string;
+}
+
+const tickerItems: TickerItem[] = [];
+
+// Add published findings titles
+allFindings.forEach((finding) => {
+  tickerItems.push({
+    type: 'finding',
+    badge: (finding.data.toolType || finding.data.category).toUpperCase(),
+    text: `"${finding.data.title}"`,
+    href: `/findings/${finding.id}`,
+  });
+});
+
+// Add prominent categories / tools
+sortedCategories.forEach(([cat, count]) => {
+  tickerItems.push({
+    type: 'category',
+    badge: 'TOOL / PLATFORM',
+    text: `${cat} (${count} labs)`,
+    value: cat,
+  });
+});
+
+// Add prominent subcategories
+sortedSubCategories.slice(0, 4).forEach(([sub, count]) => {
+  tickerItems.push({
+    type: 'subCategory',
+    badge: 'RESEARCH DOMAIN',
+    text: `${sub} (${count})`,
+    value: sub,
+  });
+});
+
+// Add top tags
+sortedTags.slice(0, 4).forEach(([tag]) => {
+  tickerItems.push({
+    type: 'tag',
+    badge: 'TAG',
+    text: `#${tag}`,
+    value: tag,
+  });
+});
+
+if (tickerItems.length === 0) {
+  tickerItems.push({
+    type: 'category',
+    badge: 'COMING SOON',
+    text: 'Empirical research, telemetry dashboards & Jupyter notebooks',
+  });
+}
 ---
 
 <BaseLayout
-  title="Findings — Fieldwork, Experiments & Prototyping | Mahesh Ravariya"
-  description="Empirical observations, hackathon leadership, maker robotics experiments, and rapid prototyping field reports by Mahesh Ravariya."
+  title="Findings — Data Analysis, Jupyter Notebooks & Dashboards | Mahesh Ravariya"
+  description="Empirical learning telemetry, interactive dashboards, Google Colab experiments, and reproducible research notebooks by Mahesh Ravariya."
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-24 min-h-[85vh]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 min-h-[85vh]">
     <!-- ========================================================================= -->
-    <!-- HEADER SECTION (FYLLA Inspired + GSAP Character Typing Effect)            -->
+    <!-- HEADER SECTION: TYPING TITLE + DYNAMIC ROTATING TICKER                   -->
     <!-- ========================================================================= -->
-    <header class="mb-12 pb-8 border-b border-[var(--border-color)]">
+    <header class="mb-8 pb-6 border-b border-[var(--border-color)]">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div>
-          <!-- Badge: F for {Findings} -->
-          <div class="flex items-center gap-2.5 mb-3">
+        <div class="flex-1">
+          <!-- Badge: F for {Findings} (FIELDWORK & PROTOTYPING text removed as requested) -->
+          <div class="flex items-center gap-2.5 mb-2.5">
             <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm font-mono text-xs font-bold bg-[var(--accent)] text-white shadow-xs">
               F
             </span>
-            <span class="font-mono text-xs text-[var(--accent)] uppercase tracking-widest font-semibold">
-              // FIELDWORK & PROTOTYPING
+            <span class="font-mono text-xs text-[var(--accent)] uppercase tracking-wider font-semibold">
+              FINDINGS • DATA ANALYSES • NOTEBOOKS • DASHBOARDS
             </span>
           </div>
 
-          <!-- Animated GSAP Typing Title -->
+          <!-- Typing Title: Types "Findings" and remains as Findings -->
           <h1 class="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-[var(--text-primary)] tracking-tight min-h-[1.2em] flex items-center">
             <span id="typing-title-text" class="inline-block">Findings</span>
-            <span id="typing-cursor" class="inline-block ml-1 w-1.5 h-9 sm:h-11 bg-[var(--accent)] animate-pulse"></span>
+            <span id="typing-cursor" class="inline-block ml-1.5 w-1.5 h-9 sm:h-11 bg-[var(--accent)] animate-pulse"></span>
           </h1>
 
-          <p class="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed mt-3">
-            A research repository of empirical classroom trials, hackathon field reports, hardware maker experiments, and public governance sandboxes.
-          </p>
-        </div>
+          <!-- Dynamic Sub-Heading: Cycles through published analyses, tools, topics, tags -->
+          <div class="mt-4 flex flex-wrap items-center gap-2 text-xs font-mono">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] font-semibold border border-[var(--accent)]/20">
+              <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent)] opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-[var(--accent)]"></span>
+              </span>
+              <span id="ticker-badge" class="tracking-wider">LAB REPORT</span>
+            </span>
 
-        <!-- Category Filter Pills -->
-        <div class="flex flex-wrap gap-2 items-center self-start md:self-end" id="category-filter-bar">
-          <button
-            type="button"
-            data-cat="all"
-            class="cat-filter-btn active-cat px-3 py-1 rounded-full font-mono text-xs font-semibold bg-[var(--accent)] text-white border border-[var(--accent)] transition-all cursor-pointer shadow-xs"
-          >
-            All ({allFindings.length})
-          </button>
-          {allCategories.map((cat) => (
-            <button
-              type="button"
-              data-cat={cat}
-              class="cat-filter-btn px-3 py-1 rounded-full font-mono text-xs font-medium bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-color)] hover:border-[var(--accent)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+            <a
+              id="dynamic-subhead-ticker"
+              href="/findings"
+              class="group inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--accent)] transition-all text-[var(--text-primary)] hover:text-[var(--accent)] cursor-pointer shadow-xs max-w-full truncate"
+              title="Click to reveal or visit"
             >
-              {cat}
-            </button>
-          ))}
+              <span id="ticker-text" class="truncate font-medium">Loading published research analyses...</span>
+              <span id="ticker-icon" class="text-[var(--accent)] group-hover:translate-x-1 group-hover:-translate-y-0.5 transition-transform font-bold shrink-0">↗</span>
+            </a>
+
+            <!-- Mini Carousel Controls -->
+            <div class="inline-flex items-center gap-1.5 ml-auto text-[var(--text-muted)] text-[11px]">
+              <button id="ticker-prev" type="button" aria-label="Previous analysis" class="px-2 py-0.5 rounded-sm bg-[var(--bg-surface)] hover:text-[var(--text-primary)] border border-[var(--border-color)] transition-colors cursor-pointer">‹</button>
+              <span id="ticker-counter" class="tabular-nums font-mono text-[10px]">1 / {tickerItems.length}</span>
+              <button id="ticker-next" type="button" aria-label="Next analysis" class="px-2 py-0.5 rounded-sm bg-[var(--bg-surface)] hover:text-[var(--text-primary)] border border-[var(--border-color)] transition-colors cursor-pointer">›</button>
+            </div>
+          </div>
+
+          <p class="text-sm sm:text-base text-[var(--text-secondary)] max-w-3xl leading-relaxed mt-3">
+            An empirical laboratory containing reproducible Jupyter notebooks, Google Colab experiments, longitudinal assessment dashboards, and live fieldwork telemetry.
+          </p>
         </div>
       </div>
     </header>
 
-    {allFindings.length === 0 && (
-      <div class="py-20 text-center border border-dashed border-[var(--border-color)] rounded-2xl bg-[var(--bg-surface)] p-8 max-w-2xl mx-auto my-12">
-        <span class="text-4xl mb-4 block">🔬</span>
-        <h2 class="text-2xl font-display font-bold text-[var(--text-primary)] mb-2">No Findings Published Yet</h2>
-        <p class="text-sm font-body text-[var(--text-secondary)] leading-relaxed mb-4">
-          Add your Markdown (<code>.md</code>) or MDX (<code>.mdx</code>) files to <code>src/content/findings/</code> to populate this section.
-        </p>
-        <span class="text-xs font-mono text-[var(--accent)] font-semibold uppercase tracking-wider">// Ready for field notes</span>
-      </div>
-    )}
-
     <!-- ========================================================================= -->
-    <!-- SECTION 1: TOP 2 PINNED FINDINGS (2-Column Hero Layout)                   -->
+    <!-- TOP CONTROLS BAR: SEARCH, ACTIVE FILTERS, SORT BY, GROUP BY               -->
     <!-- ========================================================================= -->
-    {pinnedFindings.length > 0 && (
-    <section class="mb-16">
-      <div class="flex items-center justify-between mb-6">
-        <div class="flex items-center gap-2">
-          <span class="text-amber-500 font-mono text-xs">📌</span>
-          <h2 class="font-display font-bold text-xl sm:text-2xl text-[var(--text-primary)]">
-            Featured Fieldwork & Sprints
-          </h2>
-        </div>
-        <span class="font-mono text-xs text-[var(--text-muted)]">
-          2 Pinned Reads
-        </span>
-      </div>
-
-      <!-- 2-Column Pinned Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
-        {pinnedFindings.map((finding) => {
-          const words = finding.body ? finding.body.trim().split(/\s+/).length : 500;
-          const readingTime = Math.max(1, Math.ceil(words / 200));
-          return (
-            <article class="group flex flex-col justify-between finding-card" data-category={finding.data.category}>
-              <a href={`/findings/${finding.id}`} class="block no-underline text-inherit cursor-pointer">
-                <!-- Large Hero Photo -->
-                <div class="w-full aspect-[16/10] rounded-2xl overflow-hidden border border-[var(--border-color)] shadow-sm bg-[var(--bg-surface)] mb-5 relative group-hover:shadow-xl transition-all duration-300">
-                  <img
-                    src={finding.data.image || '/images/covers/editorial-5.svg'}
-                    alt={finding.data.imageAlt || finding.data.title}
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="eager"
-                  />
-                  <!-- Pinned Badge Pill -->
-                  <div class="absolute top-4 left-4">
-                    <span class="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold bg-amber-500 text-white shadow-md uppercase tracking-wider">
-                      📌 Pinned
-                    </span>
-                  </div>
-                </div>
-
-                <!-- Category and Subcategory: "category / subcategory" -->
-                <div class="font-mono text-xs text-[var(--accent)] uppercase tracking-wider font-semibold mb-2">
-                  {finding.data.category} / {finding.data.subCategory}
-                </div>
-
-                <!-- Finding Title -->
-                <h3 class="font-display font-bold text-xl sm:text-2xl lg:text-[26px] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-snug mb-3">
-                  {finding.data.title}
-                </h3>
-
-                <!-- Tags formatted as literal bracketed array ["tag1", "tag2"] -->
-                {finding.data.tags && finding.data.tags.length > 0 && (
-                  <div class="font-mono text-xs text-[var(--text-muted)] mb-3">
-                    <span class="bg-[var(--bg-surface)] px-2.5 py-1 rounded-xs border border-[var(--border-color)]">
-                      [{finding.data.tags.map((t: string) => `"${t}"`).join(', ')}]
-                    </span>
-                  </div>
-                )}
-
-                <!-- Short Excerpt -->
-                <p class="text-sm sm:text-base text-[var(--text-secondary)] line-clamp-2 leading-relaxed mb-4">
-                  {finding.data.description}
-                </p>
-              </a>
-
-              <!-- Card Footer with Date & Read trigger -->
-              <div class="pt-4 border-t border-[var(--border-color)]/70 flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
-                <time datetime={finding.data.pubDate.toISOString()}>
-                  {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(finding.data.pubDate)}
-                </time>
-                <div class="flex items-center gap-3">
-                  <span>{readingTime} min read</span>
-                  <a
-                    href={`/findings/${finding.id}`}
-                    class="font-mono font-bold text-[var(--accent)] hover:translate-x-1 transition-transform inline-flex items-center gap-1"
-                  >
-                    <span>Read Full</span>
-                    <span>→</span>
-                  </a>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-    </section>
-    )}
-
-    <!-- ========================================================================= -->
-    <!-- SECTION 2: 3-COLUMN VIEW OF 6 FINDINGS (Latest to Oldest)                 -->
-    <!-- ========================================================================= -->
-    {initialSix.length > 0 && (
-    <section class="mb-16">
-      <div class="flex items-center justify-between mb-8 pb-3 border-b border-[var(--border-color)]">
-        <div class="flex items-center gap-2">
-          <span class="text-[var(--accent)] font-mono text-xs">●</span>
-          <h2 class="font-display font-bold text-xl sm:text-2xl text-[var(--text-primary)]">
-            Chronological Archive (Latest to Oldest)
-          </h2>
-        </div>
-        <span class="font-mono text-xs text-[var(--text-muted)]">
-          {unpinnedFindings.length} Recent Fieldwork Reports
-        </span>
-      </div>
-
-      <!-- 3-Column Grid -->
-      <div id="findings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-        <!-- 1. Initial 6 Findings -->
-        {initialSix.map((finding) => {
-          const words = finding.body ? finding.body.trim().split(/\s+/).length : 500;
-          const readingTime = Math.max(1, Math.ceil(words / 200));
-          return (
-            <article class="group flex flex-col justify-between finding-card" data-category={finding.data.category}>
-              <a href={`/findings/${finding.id}`} class="block no-underline text-inherit cursor-pointer">
-                <!-- Photo with rounded-xl -->
-                <div class="w-full aspect-[16/10] rounded-xl overflow-hidden border border-[var(--border-color)] shadow-xs bg-[var(--bg-surface)] mb-4 relative group-hover:shadow-lg transition-all duration-300">
-                  <img
-                    src={finding.data.image || '/images/covers/editorial-4.svg'}
-                    alt={finding.data.imageAlt || finding.data.title}
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                  />
-                </div>
-
-                <!-- Category and Subcategory: "category / subcategory" -->
-                <div class="font-mono text-[11px] text-[var(--accent)] uppercase tracking-wider font-semibold mb-1.5">
-                  {finding.data.category} / {finding.data.subCategory}
-                </div>
-
-                <!-- Title -->
-                <h3 class="font-display font-bold text-base sm:text-lg text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-snug mb-2 line-clamp-2">
-                  {finding.data.title}
-                </h3>
-
-                <!-- Tags formatted as literal bracketed array ["tag1", "tag2"] -->
-                {finding.data.tags && finding.data.tags.length > 0 && (
-                  <div class="font-mono text-[11px] text-[var(--text-muted)] mb-3">
-                    <span class="bg-[var(--bg-surface)] px-2 py-0.5 rounded-xs border border-[var(--border-color)] block truncate">
-                      [{finding.data.tags.map((t: string) => `"${t}"`).join(', ')}]
-                    </span>
-                  </div>
-                )}
-
-                <!-- Short Excerpt -->
-                <p class="text-xs sm:text-sm text-[var(--text-secondary)] line-clamp-2 leading-relaxed mb-4">
-                  {finding.data.description}
-                </p>
-              </a>
-
-              <!-- Footer with Date & Reading Time -->
-              <div class="pt-3 border-t border-[var(--border-color)]/60 flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
-                <time datetime={finding.data.pubDate.toISOString()}>
-                  {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(finding.data.pubDate)}
-                </time>
-                <div class="flex items-center gap-2">
-                  <span>{readingTime}m read</span>
-                  <a href={`/findings/${finding.id}`} class="font-bold text-[var(--accent)] hover:translate-x-0.5 transition-transform">
-                    Read →
-                  </a>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-
-        <!-- 2. Remaining Findings (Loaded dynamically via Load More) -->
-        {remainingFindings.map((finding) => {
-          const words = finding.body ? finding.body.trim().split(/\s+/).length : 500;
-          const readingTime = Math.max(1, Math.ceil(words / 200));
-          return (
-            <article class="group flex flex-col justify-between finding-card finding-card-hidden hidden" data-category={finding.data.category}>
-              <a href={`/findings/${finding.id}`} class="block no-underline text-inherit cursor-pointer">
-                <!-- Photo with rounded-xl -->
-                <div class="w-full aspect-[16/10] rounded-xl overflow-hidden border border-[var(--border-color)] shadow-xs bg-[var(--bg-surface)] mb-4 relative group-hover:shadow-lg transition-all duration-300">
-                  <img
-                    src={finding.data.image || '/images/covers/editorial-6.svg'}
-                    alt={finding.data.imageAlt || finding.data.title}
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                  />
-                </div>
-
-                <!-- Category and Subcategory: "category / subcategory" -->
-                <div class="font-mono text-[11px] text-[var(--accent)] uppercase tracking-wider font-semibold mb-1.5">
-                  {finding.data.category} / {finding.data.subCategory}
-                </div>
-
-                <!-- Title -->
-                <h3 class="font-display font-bold text-base sm:text-lg text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-snug mb-2 line-clamp-2">
-                  {finding.data.title}
-                </h3>
-
-                <!-- Tags formatted as literal bracketed array ["tag1", "tag2"] -->
-                {finding.data.tags && finding.data.tags.length > 0 && (
-                  <div class="font-mono text-[11px] text-[var(--text-muted)] mb-3">
-                    <span class="bg-[var(--bg-surface)] px-2 py-0.5 rounded-xs border border-[var(--border-color)] block truncate">
-                      [{finding.data.tags.map((t: string) => `"${t}"`).join(', ')}]
-                    </span>
-                  </div>
-                )}
-
-                <!-- Short Excerpt -->
-                <p class="text-xs sm:text-sm text-[var(--text-secondary)] line-clamp-2 leading-relaxed mb-4">
-                  {finding.data.description}
-                </p>
-              </a>
-
-              <!-- Footer with Date & Reading Time -->
-              <div class="pt-3 border-t border-[var(--border-color)]/60 flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
-                <time datetime={finding.data.pubDate.toISOString()}>
-                  {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(finding.data.pubDate)}
-                </time>
-                <div class="flex items-center gap-2">
-                  <span>{readingTime}m read</span>
-                  <a href={`/findings/${finding.id}`} class="font-bold text-[var(--accent)] hover:translate-x-0.5 transition-transform">
-                    Read →
-                  </a>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-
-      <!-- Load More Button Option -->
-      {remainingFindings.length > 0 && (
-        <div id="load-more-wrapper" class="mt-12 text-center">
+    <div class="mb-8 p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] shadow-xs">
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+        <!-- 1. Search Bar -->
+        <div class="relative flex-1">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--text-muted)]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </span>
+          <input
+            type="text"
+            id="findings-search-input"
+            placeholder="Search findings by title, dataset, tool, or tags..."
+            class="w-full pl-10 pr-10 py-2.5 rounded-xl font-body text-sm bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-color)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)] transition-all placeholder-[var(--text-muted)]"
+          />
           <button
             type="button"
-            id="btn-load-more"
-            class="px-6 py-3 rounded-full font-mono text-xs font-bold uppercase tracking-wider bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all cursor-pointer shadow-xs hover:shadow-md"
+            id="findings-search-clear"
+            aria-label="Clear search"
+            class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-[var(--text-muted)] hover:text-[var(--accent)] cursor-pointer text-base leading-none"
           >
-            Load More Findings ({remainingFindings.length} Remaining) ↓
+            &times;
           </button>
         </div>
-      )}
-    </section>
-    )}
+
+        <!-- 2. Sort By and Group By Buttons -->
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <!-- Sort By Dropdown -->
+          <div class="flex items-center gap-1.5 font-mono text-xs">
+            <span class="text-[var(--text-muted)]">Sort:</span>
+            <div class="relative inline-block">
+              <select
+                id="sort-select"
+                class="appearance-none px-3 py-2 pr-7 rounded-lg font-mono text-xs font-semibold bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-color)] hover:border-[var(--accent)] focus:border-[var(--accent)] focus:outline-none cursor-pointer shadow-xs transition-colors"
+              >
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="title-asc">Title (A — Z)</option>
+                <option value="title-desc">Title (Z — A)</option>
+                <option value="readtime">Reading Time</option>
+              </select>
+              <span class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--text-muted)] text-[10px]">▼</span>
+            </div>
+          </div>
+
+          <!-- Group By Toggle -->
+          <div class="flex items-center gap-1.5 font-mono text-xs">
+            <span class="text-[var(--text-muted)]">Group By:</span>
+            <div class="inline-flex rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-0.5 shadow-xs">
+              <button
+                type="button"
+                data-group="none"
+                class="group-btn active-group px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer bg-[var(--accent)] text-white"
+              >
+                Grid
+              </button>
+              <button
+                type="button"
+                data-group="year"
+                class="group-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                Year
+              </button>
+              <button
+                type="button"
+                data-group="category"
+                class="group-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                Tool
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Filters Row -->
+      <div id="active-filters-row" class="hidden mt-3 pt-3 border-t border-[var(--border-color)]/70 flex flex-wrap items-center gap-2">
+        <span class="font-mono text-xs text-[var(--text-muted)] mr-1">Active Filters:</span>
+        <div id="active-chips-container" class="flex flex-wrap items-center gap-1.5"></div>
+        <button
+          type="button"
+          id="btn-clear-all-filters"
+          class="font-mono text-xs font-bold text-[var(--accent)] hover:underline ml-auto cursor-pointer"
+        >
+          Clear All &times;
+        </button>
+      </div>
+    </div>
 
     <!-- ========================================================================= -->
-    <!-- FYLLA NEWSLETTER / DISPATCH BANNER                                        -->
+    <!-- MAIN 2-COLUMN LAYOUT: LEFT SIDEBAR + FINDINGS GRID                        -->
     <!-- ========================================================================= -->
-    <div class="mt-20 p-8 sm:p-12 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-color)] flex flex-col md:flex-row items-start md:items-center justify-between gap-8 shadow-sm">
+    <div class="flex flex-col lg:flex-row items-start gap-8 lg:gap-10">
+      
+      <!-- ===================================================================== -->
+      <!-- LEFT SIDEBAR: 2 DISTINCT SECTIONS                                      -->
+      <!-- 1. DATE ARCHIVE (Years & Months)                                       -->
+      <!-- 2. TOOL TYPE & TAXONOMY (Jupyter, Colab, Dashboards, Topics, Tags)     -->
+      <!-- ===================================================================== -->
+      <aside class="w-full lg:w-72 xl:w-80 shrink-0 space-y-6 lg:sticky lg:top-24">
+        
+        <!-- SECTION A: DATE ARCHIVE (Publish Date) -->
+        <div class="rounded-2xl p-5 bg-[var(--bg-surface)] border border-[var(--border-color)] shadow-xs">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-[var(--border-color)]">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <h2 class="font-display font-bold text-base text-[var(--text-primary)]">
+                Date Archive
+              </h2>
+            </div>
+            <button
+              type="button"
+              id="reset-date-filter"
+              class="font-mono text-[11px] text-[var(--accent)] hover:underline cursor-pointer"
+            >
+              All Dates
+            </button>
+          </div>
+
+          <p class="font-mono text-[11px] text-[var(--text-muted)] mb-3">
+            Filter research findings by year & month:
+          </p>
+
+          <div class="space-y-2.5">
+            {dateArchive.map((yearItem) => (
+              <div class="year-group border border-[var(--border-color)]/70 rounded-xl p-2.5 bg-[var(--bg-card)]">
+                <!-- Year Header -->
+                <button
+                  type="button"
+                  data-filter-year={yearItem.year}
+                  class="date-filter-btn year-btn w-full flex items-center justify-between font-mono text-xs font-bold text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors cursor-pointer text-left py-0.5"
+                >
+                  <span class="flex items-center gap-1.5">
+                    <span class="text-[var(--accent)]">●</span>
+                    <span>{yearItem.year}</span>
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-color)]">
+                    {yearItem.count} {yearItem.count === 1 ? 'lab' : 'labs'}
+                  </span>
+                </button>
+
+                <!-- Months List -->
+                <div class="mt-2 pt-2 border-t border-[var(--border-color)]/50 grid grid-cols-2 gap-1.5">
+                  {yearItem.months.map((m) => (
+                    <button
+                      type="button"
+                      data-filter-year-month={m.yearMonth}
+                      class="date-filter-btn month-btn flex items-center justify-between px-2 py-1 rounded-md font-mono text-[11px] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:bg-[var(--bg-surface)] transition-all cursor-pointer"
+                    >
+                      <span>{m.monthName}</span>
+                      <span class="text-[10px] opacity-70">({m.count})</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- SECTION B: TOOL TYPE & TAXONOMY -->
+        <div class="rounded-2xl p-5 bg-[var(--bg-surface)] border border-[var(--border-color)] shadow-xs">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-[var(--border-color)]">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+              <h2 class="font-display font-bold text-base text-[var(--text-primary)]">
+                Tool & Taxonomy
+              </h2>
+            </div>
+            <button
+              type="button"
+              id="reset-taxonomy-filter"
+              class="font-mono text-[11px] text-[var(--accent)] hover:underline cursor-pointer"
+            >
+              Reset All
+            </button>
+          </div>
+
+          <!-- 1. Tool Categories (Jupyter, Colab, Dashboard) -->
+          <div class="mb-4">
+            <span class="font-mono text-[10px] uppercase font-bold tracking-wider text-[var(--text-muted)] block mb-2">
+              // TOOL / PLATFORM
+            </span>
+            <div class="space-y-1">
+              <button
+                type="button"
+                data-filter-category="all"
+                class="cat-taxonomy-btn active-tax-cat w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg font-mono text-xs font-semibold bg-[var(--accent)] text-white transition-all cursor-pointer"
+              >
+                <span>All Platforms</span>
+                <span>({allFindings.length})</span>
+              </button>
+              {sortedCategories.map(([cat, count]) => (
+                <button
+                  type="button"
+                  data-filter-category={cat}
+                  class="cat-taxonomy-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg font-mono text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] border border-transparent hover:border-[var(--border-color)] transition-all cursor-pointer"
+                >
+                  <span class="flex items-center gap-1.5">
+                    {cat.toLowerCase().includes('jupyter') && <span class="font-mono text-[9px] px-1 rounded-xs bg-[var(--accent)]/10 text-[var(--accent)] font-bold">NB</span>}
+                    {cat.toLowerCase().includes('colab') && <span class="font-mono text-[9px] px-1 rounded-xs bg-amber-500/10 text-amber-500 font-bold">LAB</span>}
+                    {cat.toLowerCase().includes('dashboard') && <span class="font-mono text-[9px] px-1 rounded-xs bg-blue-500/10 text-blue-500 font-bold">VIZ</span>}
+                    <span>{cat}</span>
+                  </span>
+                  <span class="text-[11px] opacity-75">({count})</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <!-- 2. Sub-Categories (Research Domains) -->
+          {sortedSubCategories.length > 0 && (
+            <div class="mb-4 pt-3 border-t border-[var(--border-color)]/70">
+              <span class="font-mono text-[10px] uppercase font-bold tracking-wider text-[var(--text-muted)] block mb-2">
+                // RESEARCH DOMAIN
+              </span>
+              <div class="flex flex-wrap gap-1.5">
+                {sortedSubCategories.map(([sub, count]) => (
+                  <button
+                    type="button"
+                    data-filter-subcategory={sub}
+                    class="subcat-taxonomy-btn px-2.5 py-1 rounded-md font-mono text-[11px] font-medium bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-color)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all cursor-pointer"
+                  >
+                    <span>{sub}</span>
+                    <span class="ml-1 opacity-60">({count})</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <!-- 3. Tags -->
+          {sortedTags.length > 0 && (
+            <div class="pt-3 border-t border-[var(--border-color)]/70">
+              <span class="font-mono text-[10px] uppercase font-bold tracking-wider text-[var(--text-muted)] block mb-2">
+                // TOP TAGS
+              </span>
+              <div class="flex flex-wrap gap-1.5">
+                {sortedTags.map(([tag, count]) => (
+                  <button
+                    type="button"
+                    data-filter-tag={tag}
+                    class="tag-taxonomy-btn px-2 py-0.5 rounded-sm font-mono text-[10px] bg-[var(--bg-card)] text-[var(--text-muted)] border border-[var(--border-color)] hover:border-[var(--accent)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+                  >
+                    #{tag}
+                    <span class="opacity-60 ml-0.5">({count})</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </aside>
+
+      <!-- ===================================================================== -->
+      <!-- RIGHT CONTENT AREA: FEEDBACK HEADER + DYNAMIC FINDINGS CONTAINER      -->
+      <!-- ===================================================================== -->
+      <main class="flex-1 w-full min-w-0">
+        <!-- Result Counter & Quick Summary -->
+        <div class="flex items-center justify-between mb-6 pb-2 border-b border-[var(--border-color)]">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-mono text-[var(--accent)]">●</span>
+            <span id="results-count-text" class="font-mono text-xs font-semibold text-[var(--text-primary)]">
+              Showing {allFindings.length} of {allFindings.length} published analyses
+            </span>
+          </div>
+          <span class="font-mono text-xs text-[var(--text-muted)] hidden sm:inline-block">
+            Empirical Corpus
+          </span>
+        </div>
+
+        <!-- Zero Results Empty State -->
+        <div id="no-results-box" class="hidden py-16 text-center border border-dashed border-[var(--border-color)] rounded-2xl bg-[var(--bg-surface)] p-8 my-6">
+          <svg class="w-10 h-10 mx-auto text-[var(--text-muted)] mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+          <h3 class="text-xl font-display font-bold text-[var(--text-primary)] mb-2">No Matching Findings Found</h3>
+          <p class="text-sm font-body text-[var(--text-secondary)] max-w-md mx-auto mb-5 leading-relaxed">
+            No lab findings match the current filter criteria. Try searching for different terms or clearing active filters.
+          </p>
+          <button
+            type="button"
+            id="empty-state-reset-btn"
+            class="px-5 py-2 rounded-full font-mono text-xs font-bold uppercase tracking-wider bg-[var(--accent)] text-white hover:opacity-90 transition-opacity cursor-pointer shadow-xs"
+          >
+            Reset All Filters ↺
+          </button>
+        </div>
+
+        <!-- Findings Container (Populated or rearranged by script) -->
+        <div id="findings-container" class="w-full">
+          <!-- Standard Grid View -->
+          <div id="findings-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+            {allFindings.length === 0 && (
+              <div class="col-span-full py-20 px-8 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-color)] text-center shadow-xs">
+                <div class="w-12 h-12 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center mx-auto mb-4">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                </div>
+                <h3 class="font-display font-bold text-xl sm:text-2xl text-[var(--text-primary)] mb-2">No Findings Published Yet</h3>
+                <p class="font-body text-sm text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
+                  Data science investigations, Jupyter notebooks, student telemetry profiles, and interactive dashboards will appear here soon.
+                </p>
+              </div>
+            )}
+            {allFindings.map((finding) => {
+              const words = finding.body ? finding.body.trim().split(/\s+/).length : 500;
+              const readingTime = Math.max(1, Math.ceil(words / 200));
+              const d = finding.data.pubDate;
+              const y = d.getFullYear();
+              const mm = String(d.getMonth() + 1).padStart(2, '0');
+              const yearMonth = `${y}-${mm}`;
+              const tagsStr = Array.isArray(finding.data.tags) ? finding.data.tags.join(',') : '';
+
+              return (
+                <article
+                  class="group relative flex flex-col justify-between finding-card rounded-2xl p-5 sm:p-6 bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--border-hover)] hover:shadow-lg transition-all duration-300 overflow-hidden"
+                  data-id={finding.id}
+                  data-title={finding.data.title.toLowerCase()}
+                  data-description={finding.data.description.toLowerCase()}
+                  data-year={y}
+                  data-year-month={yearMonth}
+                  data-category={finding.data.category}
+                  data-subcategory={finding.data.subCategory}
+                  data-tags={tagsStr.toLowerCase()}
+                  data-timestamp={d.getTime()}
+                  data-readtime={readingTime}
+                >
+                  <!-- Animal Watermark: Mongoose for Findings (matches Light/Dark & BEST Red/Kali-Pili) -->
+                  <div class="absolute -right-3 -bottom-3 sm:-right-2 sm:-bottom-2 pointer-events-none select-none z-0 opacity-15 dark:opacity-20 group-hover:opacity-35 dark:group-hover:opacity-50 group-hover:scale-105 group-hover:-rotate-2 transition-all duration-500 ease-out">
+                    <img
+                      src="/watermarks/mongoose-red.png"
+                      alt=""
+                      aria-hidden="true"
+                      class="watermark-red w-32 sm:w-36 md:w-40 h-auto object-contain"
+                      loading="lazy"
+                      width="300"
+                      height="300"
+                    />
+                    <img
+                      src="/watermarks/mongoose-yellow.png"
+                      alt=""
+                      aria-hidden="true"
+                      class="watermark-yellow w-32 sm:w-36 md:w-40 h-auto object-contain"
+                      loading="lazy"
+                      width="300"
+                      height="300"
+                    />
+                  </div>
+
+                  <!-- Card Main Content (Relative z-10 for text clarity over watermark) -->
+                  <div class="relative z-10 flex flex-col justify-between h-full">
+                    <div>
+                      <a href={`/findings/${finding.id}`} class="block no-underline text-inherit cursor-pointer">
+                        <!-- Cover Image with Smooth Hover Effect -->
+                        <div class="w-full aspect-[16/10] rounded-xl overflow-hidden border border-[var(--border-color)] shadow-xs bg-[var(--bg-card)] mb-4 relative group-hover:shadow-md transition-all duration-300">
+                          <img
+                            src={finding.data.image || '/images/covers/editorial-2.svg'}
+                            alt={finding.data.imageAlt || finding.data.title}
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            loading="lazy"
+                          />
+                          
+                          <!-- Badges overlay -->
+                          <div class="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
+                            <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-[var(--accent)] text-white shadow-xs uppercase tracking-wider">
+                              {finding.data.toolType || finding.data.category}
+                            </span>
+                            {finding.data.pinned && (
+                              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[10px] font-bold bg-amber-500 text-white shadow-xs uppercase tracking-wider">
+                                <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                                <span>Pinned</span>
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <!-- Category & Subcategory -->
+                        <div class="flex items-center gap-2 font-mono text-xs text-[var(--accent)] uppercase tracking-wider font-semibold mb-2">
+                          <span>{finding.data.category}</span>
+                          <span class="text-[var(--text-muted)]">/</span>
+                          <span class="text-[var(--text-secondary)]">{finding.data.subCategory}</span>
+                        </div>
+
+                        <!-- Finding Title -->
+                        <h3 class="font-display font-bold text-lg sm:text-xl text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-snug mb-2.5">
+                          {finding.data.title}
+                        </h3>
+
+                        <!-- Tags formatted as literal bracketed array ["tag1", "tag2"] -->
+                        {finding.data.tags && finding.data.tags.length > 0 && (
+                          <div class="font-mono text-[11px] text-[var(--text-muted)] mb-3">
+                            <span class="bg-[var(--bg-card)] px-2 py-0.5 rounded-xs border border-[var(--border-color)] inline-block truncate max-w-full">
+                              [{finding.data.tags.map((t: string) => `"${t}"`).join(', ')}]
+                            </span>
+                          </div>
+                        )}
+
+                        <!-- Excerpt -->
+                        <p class="text-xs sm:text-sm text-[var(--text-secondary)] line-clamp-2 leading-relaxed mb-4 font-body">
+                          {finding.data.description}
+                        </p>
+                      </a>
+                    </div>
+
+                    <!-- Footer: Date, External URL Trigger, and Read Full -->
+                    <div class="pt-3 border-t border-[var(--border-color)]/70 flex items-center justify-between text-xs font-mono text-[var(--text-muted)]">
+                      <time datetime={finding.data.pubDate.toISOString()}>
+                        {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(finding.data.pubDate)}
+                      </time>
+                      <div class="flex items-center gap-2.5">
+                        {finding.data.colabUrl && (
+                          <a
+                            href={finding.data.colabUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="px-2 py-0.5 rounded-md bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--accent)] text-[var(--text-primary)] text-[10px] font-mono transition-colors"
+                            title="Open Google Colab Notebook"
+                          >
+                            Colab ↗
+                          </a>
+                        )}
+                        {finding.data.notebookUrl && (
+                          <a
+                            href={finding.data.notebookUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="px-2 py-0.5 rounded-md bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--accent)] text-[var(--text-primary)] text-[10px] font-mono transition-colors"
+                            title="Open Jupyter Notebook on GitHub"
+                          >
+                            Notebook ↗
+                          </a>
+                        )}
+                        {finding.data.dashboardUrl && (
+                          <a
+                            href={finding.data.dashboardUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="px-2 py-0.5 rounded-md bg-[var(--bg-card)] border border-[var(--border-color)] hover:border-[var(--accent)] text-[var(--text-primary)] text-[10px] font-mono transition-colors"
+                            title="Open Live Dashboard"
+                          >
+                            Dash ↗
+                          </a>
+                        )}
+                        <a
+                          href={`/findings/${finding.id}`}
+                          class="font-mono font-bold text-[var(--accent)] hover:translate-x-1 transition-transform inline-flex items-center gap-1"
+                        >
+                          <span>Full Log</span>
+                          <span>→</span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- CONTINUOUS TELEMETRY DISPATCH BANNER                                      -->
+    <!-- ========================================================================= -->
+    <div class="mt-20 p-8 sm:p-12 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-color)] flex flex-col md:flex-row items-start md:items-center justify-between gap-8 shadow-xs">
       <div>
         <span class="font-mono text-xs uppercase tracking-widest text-[var(--accent)] font-semibold block mb-2">
-          // FIELD COLLABORATION
+          // REPRODUCIBLE RESEARCH & PIPELINES
         </span>
         <h3 class="text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)]">
-          Prototyping Labs & Advisory Inquiries
+          Explore Experimental Notebooks & Collaborative Telemetry
         </h3>
         <p class="text-sm text-[var(--text-secondary)] max-w-xl mt-2 leading-relaxed font-body">
-          Looking to establish a school maker studio, organize hackathon bootcamps, or conduct empirical pedagogy research? Let's connect.
+          Looking to audit learning analytics logs, replicate edge computer vision experiments, or integrate telemetry into your school hackathon? Let's talk.
         </p>
       </div>
 
       <a
         href="/get-in-touch"
-        class="px-6 py-3 rounded-full font-mono text-xs font-bold uppercase tracking-wider bg-[var(--accent)] text-white hover:opacity-90 transition-opacity shadow-sm flex-shrink-0"
+        class="px-6 py-3 rounded-full font-mono text-xs font-bold uppercase tracking-wider bg-[var(--accent)] text-white hover:opacity-90 transition-opacity shadow-sm shrink-0"
       >
         Get In Touch →
       </a>
     </div>
-
   </div>
 </BaseLayout>
 
-<script>
-  import { gsap } from 'gsap';
-  import { TextPlugin } from 'gsap/TextPlugin';
-
-  gsap.registerPlugin(TextPlugin);
-
+<!-- Client-side script handling typing title, rotating ticker, and multi-dimensional filtering -->
+<script is:inline define:vars={{ tickerItems }}>
   document.addEventListener('DOMContentLoaded', () => {
     // -------------------------------------------------------------
-    // 1. GSAP CHARACTER-BY-CHARACTER TYPING FOR "Findings"
+    // 1. GSAP TYPING TITLE FOR "Findings"
+    // Requirement: Findings heading in typing mode remains as "Findings"
     // -------------------------------------------------------------
     const titleEl = document.getElementById('typing-title-text');
-    const words = [
-      "Findings",
-      "Fieldwork Discoveries",
-      "Framework Experiments",
-      "Forge Sprints",
-      "Future Tech Insights",
-      "Foundation Research"
-    ];
+    if (titleEl) {
+      const targetWord = "Findings";
+      titleEl.textContent = "";
+      let charIndex = 0;
+      const typeInterval = setInterval(() => {
+        if (charIndex <= targetWord.length) {
+          titleEl.textContent = targetWord.slice(0, charIndex);
+          charIndex++;
+        } else {
+          clearInterval(typeInterval);
+        }
+      }, 95);
+    }
 
-    let wordIdx = 0;
-    let isTyping = true;
+    // -------------------------------------------------------------
+    // 2. DYNAMIC SUB-HEADING TICKER (Cycles Findings, Tools, Topics, Tags)
+    // -------------------------------------------------------------
+    const tickerBadge = document.getElementById('ticker-badge');
+    const tickerLink = document.getElementById('dynamic-subhead-ticker');
+    const tickerText = document.getElementById('ticker-text');
+    const tickerCounter = document.getElementById('ticker-counter');
+    const btnPrev = document.getElementById('ticker-prev');
+    const btnNext = document.getElementById('ticker-next');
 
-    async function runTypingCycle() {
-      if (!titleEl) return;
-      while (isTyping) {
-        const nextWord = words[wordIdx];
+    let tickerIdx = 0;
+    let tickerTimer = null;
+    let isTickerHovered = false;
 
-        // Type character by character
-        await new Promise((resolve) => {
-          gsap.to(titleEl, {
-            duration: nextWord.length * 0.08,
-            text: nextWord,
-            ease: "none",
-            onComplete: () => resolve(true),
-          });
-        });
+    function renderTickerItem(index) {
+      if (!tickerItems || tickerItems.length === 0) return;
+      tickerIdx = (index + tickerItems.length) % tickerItems.length;
+      const item = tickerItems[tickerIdx];
 
-        // Pause on completed word
-        await new Promise((r) => setTimeout(r, 2200));
+      if (tickerBadge) tickerBadge.textContent = item.badge;
+      if (tickerText) tickerText.textContent = item.text;
+      if (tickerCounter) tickerCounter.textContent = `${tickerIdx + 1} / ${tickerItems.length}`;
 
-        // Delete character by character
-        await new Promise((resolve) => {
-          gsap.to(titleEl, {
-            duration: nextWord.length * 0.04,
-            text: "",
-            ease: "none",
-            onComplete: () => resolve(true),
-          });
-        });
-
-        // Brief breath before next word
-        await new Promise((r) => setTimeout(r, 350));
-        wordIdx = (wordIdx + 1) % words.length;
+      if (tickerLink) {
+        if (item.type === 'finding' && item.href) {
+          tickerLink.setAttribute('href', item.href);
+          tickerLink.removeAttribute('data-action');
+        } else {
+          tickerLink.setAttribute('href', '#findings-container');
+          tickerLink.setAttribute('data-action', `${item.type}:${item.value}`);
+        }
       }
     }
 
-    runTypingCycle();
+    function nextTicker() {
+      renderTickerItem(tickerIdx + 1);
+    }
+    function prevTicker() {
+      renderTickerItem(tickerIdx - 1);
+    }
 
-    // -------------------------------------------------------------
-    // 2. LOAD MORE OPTION FOR 3-COLUMN ARCHIVE
-    // -------------------------------------------------------------
-    const btnLoadMore = document.getElementById('btn-load-more');
-    const hiddenCards = document.querySelectorAll('.finding-card-hidden');
-
-    let currentOffset = 0;
-    const BATCH_SIZE = 6;
-
-    btnLoadMore?.addEventListener('click', () => {
-      const nextBatch = Array.from(hiddenCards).slice(currentOffset, currentOffset + BATCH_SIZE);
-
-      if (nextBatch.length > 0) {
-        nextBatch.forEach((el) => {
-          el.classList.remove('hidden');
-          gsap.fromTo(el,
-            { opacity: 0, y: 24 },
-            { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }
-          );
-        });
-
-        currentOffset += BATCH_SIZE;
-
-        const remaining = Array.from(hiddenCards).slice(currentOffset);
-        if (remaining.length > 0) {
-          btnLoadMore.textContent = `Load More Findings (${remaining.length} Remaining) ↓`;
-        } else {
-          btnLoadMore.textContent = 'All Findings Displayed ✓';
-          btnLoadMore.classList.add('opacity-50', 'pointer-events-none');
+    function startTickerTimer() {
+      clearInterval(tickerTimer);
+      tickerTimer = setInterval(() => {
+        if (!isTickerHovered) {
+          nextTicker();
         }
+      }, 3600);
+    }
+
+    btnNext?.addEventListener('click', (e) => {
+      e.preventDefault();
+      nextTicker();
+      startTickerTimer();
+    });
+
+    btnPrev?.addEventListener('click', (e) => {
+      e.preventDefault();
+      prevTicker();
+      startTickerTimer();
+    });
+
+    tickerLink?.addEventListener('mouseenter', () => { isTickerHovered = true; });
+    tickerLink?.addEventListener('mouseleave', () => { isTickerHovered = false; });
+
+    // Handle ticker link click: if finding -> direct visit; if filter -> apply filter!
+    tickerLink?.addEventListener('click', (e) => {
+      const action = tickerLink.getAttribute('data-action');
+      if (action) {
+        e.preventDefault();
+        const [type, val] = action.split(':');
+        if (type === 'category') {
+          setFilter('category', val);
+        } else if (type === 'subCategory') {
+          setFilter('subCategory', val);
+        } else if (type === 'tag') {
+          setFilter('tag', val);
+        }
+        document.getElementById('findings-container')?.scrollIntoView({ behavior: 'smooth' });
       }
     });
 
+    renderTickerItem(0);
+    startTickerTimer();
+
     // -------------------------------------------------------------
-    // 3. CATEGORY FILTERING
+    // 3. MULTI-DIMENSIONAL FILTERING, SORTING & GROUPING STATE
     // -------------------------------------------------------------
-    const filterBtns = document.querySelectorAll('.cat-filter-btn');
-    const allFindingCards = document.querySelectorAll('.finding-card');
+    const state = {
+      search: '',
+      year: null,
+      yearMonth: null,
+      category: 'all',
+      subCategory: null,
+      tag: null,
+      sort: 'newest',
+      group: 'none',
+    };
 
-    filterBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        filterBtns.forEach((b) => {
-          b.classList.remove('active-cat', 'bg-[var(--accent)]', 'text-white', 'border-[var(--accent)]');
-          b.classList.add('bg-[var(--bg-surface)]', 'text-[var(--text-secondary)]', 'border-[var(--border-color)]');
-        });
-        btn.classList.add('active-cat', 'bg-[var(--accent)]', 'text-white', 'border-[var(--accent)]');
-        btn.classList.remove('bg-[var(--bg-surface)]', 'text-[var(--text-secondary)]', 'border-[var(--border-color)]');
+    const searchInput = document.getElementById('findings-search-input');
+    const searchClear = document.getElementById('findings-search-clear');
+    const sortSelect = document.getElementById('sort-select');
+    const groupBtns = document.querySelectorAll('.group-btn');
+    const activeFiltersRow = document.getElementById('active-filters-row');
+    const activeChipsContainer = document.getElementById('active-chips-container');
+    const btnClearAll = document.getElementById('btn-clear-all-filters');
+    const emptyStateReset = document.getElementById('empty-state-reset-btn');
+    const resultsCountText = document.getElementById('results-count-text');
+    const noResultsBox = document.getElementById('no-results-box');
+    const findingsContainer = document.getElementById('findings-container');
 
-        const selectedCat = btn.getAttribute('data-cat');
+    // Date Archive Buttons
+    const yearBtns = document.querySelectorAll('.year-btn');
+    const monthBtns = document.querySelectorAll('.month-btn');
+    const resetDateBtn = document.getElementById('reset-date-filter');
 
-        allFindingCards.forEach((card) => {
-          const cardCat = card.getAttribute('data-category');
-          if (selectedCat === 'all' || cardCat === selectedCat) {
-            // Keep card visible unless it was in the hidden load-more queue
-            if (!card.classList.contains('finding-card-hidden') || !card.classList.contains('hidden')) {
-              (card as HTMLElement).style.display = 'flex';
-            }
-          } else {
-            (card as HTMLElement).style.display = 'none';
+    // Taxonomy Buttons
+    const catTaxBtns = document.querySelectorAll('.cat-taxonomy-btn');
+    const subcatTaxBtns = document.querySelectorAll('.subcat-taxonomy-btn');
+    const tagTaxBtns = document.querySelectorAll('.tag-taxonomy-btn');
+    const resetTaxBtn = document.getElementById('reset-taxonomy-filter');
+
+    // Collect all finding card DOM elements
+    const allFindingElements = Array.from(document.querySelectorAll('.finding-card'));
+    const totalFindingsCount = allFindingElements.length;
+
+    function setFilter(type, value) {
+      if (type === 'search') state.search = value.trim().toLowerCase();
+      if (type === 'year') { state.year = value; state.yearMonth = null; }
+      if (type === 'yearMonth') { state.yearMonth = value; state.year = null; }
+      if (type === 'category') state.category = value;
+      if (type === 'subCategory') state.subCategory = value;
+      if (type === 'tag') state.tag = value;
+      if (type === 'sort') state.sort = value;
+      if (type === 'group') state.group = value;
+
+      applyState();
+    }
+
+    function clearFilter(type) {
+      if (type === 'search') {
+        state.search = '';
+        if (searchInput) searchInput.value = '';
+        searchClear?.classList.add('hidden');
+      }
+      if (type === 'date') {
+        state.year = null;
+        state.yearMonth = null;
+      }
+      if (type === 'category') state.category = 'all';
+      if (type === 'subCategory') state.subCategory = null;
+      if (type === 'tag') state.tag = null;
+
+      applyState();
+    }
+
+    function clearAllFilters() {
+      state.search = '';
+      if (searchInput) searchInput.value = '';
+      searchClear?.classList.add('hidden');
+      state.year = null;
+      state.yearMonth = null;
+      state.category = 'all';
+      state.subCategory = null;
+      state.tag = null;
+      applyState();
+    }
+
+    function applyState() {
+      // 1. Filter elements
+      const matchingElements = allFindingElements.filter((el) => {
+        // Search
+        if (state.search) {
+          const title = el.getAttribute('data-title') || '';
+          const desc = el.getAttribute('data-description') || '';
+          const tags = el.getAttribute('data-tags') || '';
+          const sub = (el.getAttribute('data-subcategory') || '').toLowerCase();
+          const cat = (el.getAttribute('data-category') || '').toLowerCase();
+          const q = state.search;
+          if (!title.includes(q) && !desc.includes(q) && !tags.includes(q) && !sub.includes(q) && !cat.includes(q)) {
+            return false;
           }
+        }
+
+        // Year
+        if (state.year && el.getAttribute('data-year') !== String(state.year)) {
+          return false;
+        }
+
+        // Year-Month
+        if (state.yearMonth && el.getAttribute('data-year-month') !== state.yearMonth) {
+          return false;
+        }
+
+        // Category
+        if (state.category && state.category !== 'all' && el.getAttribute('data-category') !== state.category) {
+          return false;
+        }
+
+        // SubCategory
+        if (state.subCategory && el.getAttribute('data-subcategory') !== state.subCategory) {
+          return false;
+        }
+
+        // Tag
+        if (state.tag) {
+          const tags = el.getAttribute('data-tags') || '';
+          const tagsArr = tags.split(',').map((t) => t.trim().toLowerCase());
+          if (!tagsArr.includes(state.tag.toLowerCase())) {
+            return false;
+          }
+        }
+
+        return true;
+      });
+
+      // 2. Sort matching elements
+      matchingElements.sort((a, b) => {
+        const timeA = Number(a.getAttribute('data-timestamp') || 0);
+        const timeB = Number(b.getAttribute('data-timestamp') || 0);
+        const titleA = a.getAttribute('data-title') || '';
+        const titleB = b.getAttribute('data-title') || '';
+        const readA = Number(a.getAttribute('data-readtime') || 0);
+        const readB = Number(b.getAttribute('data-readtime') || 0);
+
+        if (state.sort === 'newest') return timeB - timeA;
+        if (state.sort === 'oldest') return timeA - timeB;
+        if (state.sort === 'title-asc') return titleA.localeCompare(titleB);
+        if (state.sort === 'title-desc') return titleB.localeCompare(titleA);
+        if (state.sort === 'readtime') return readA - readB;
+        return 0;
+      });
+
+      // 3. Render matching elements based on group mode
+      renderFindings(matchingElements);
+
+      // 4. Update UI feedback (counter, active chips, empty state)
+      updateFeedback(matchingElements.length);
+      updateSidebarActiveClasses();
+    }
+
+    function renderFindings(items) {
+      if (!findingsContainer) return;
+
+      if (items.length === 0) {
+        findingsContainer.innerHTML = '';
+        noResultsBox?.classList.remove('hidden');
+        return;
+      }
+
+      noResultsBox?.classList.add('hidden');
+
+      if (state.group === 'none') {
+        // Standard 2-column responsive grid
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8';
+        items.forEach((item) => {
+          grid.appendChild(item);
         });
+        findingsContainer.innerHTML = '';
+        findingsContainer.appendChild(grid);
+      } else if (state.group === 'year') {
+        // Group by Year
+        findingsContainer.innerHTML = '';
+        const yearGroups = new Map();
+        items.forEach((item) => {
+          const y = item.getAttribute('data-year') || 'Archive';
+          if (!yearGroups.has(y)) yearGroups.set(y, []);
+          yearGroups.get(y).push(item);
+        });
+
+        const sortedYearKeys = Array.from(yearGroups.keys()).sort((a, b) => Number(b) - Number(a));
+        sortedYearKeys.forEach((y) => {
+          const groupWrapper = document.createElement('section');
+          groupWrapper.className = 'mb-12';
+          groupWrapper.innerHTML = `
+            <div class="flex items-center justify-between pb-3 mb-6 border-b border-[var(--border-color)]">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md font-mono text-xs font-bold bg-[var(--accent)] text-white">●</span>
+                <h3 class="font-display font-bold text-xl sm:text-2xl text-[var(--text-primary)]">${y} Archive</h3>
+              </div>
+              <span class="font-mono text-xs text-[var(--text-muted)]">${yearGroups.get(y).length} analyses</span>
+            </div>
+          `;
+          const subGrid = document.createElement('div');
+          subGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8';
+          yearGroups.get(y).forEach((item) => subGrid.appendChild(item));
+          groupWrapper.appendChild(subGrid);
+          findingsContainer.appendChild(groupWrapper);
+        });
+      } else if (state.group === 'category') {
+        // Group by Platform / Tool
+        findingsContainer.innerHTML = '';
+        const catGroups = new Map();
+        items.forEach((item) => {
+          const cat = item.getAttribute('data-category') || 'General';
+          if (!catGroups.has(cat)) catGroups.set(cat, []);
+          catGroups.get(cat).push(item);
+        });
+
+        catGroups.forEach((catItems, catName) => {
+          const groupWrapper = document.createElement('section');
+          groupWrapper.className = 'mb-12';
+          groupWrapper.innerHTML = `
+            <div class="flex items-center justify-between pb-3 mb-6 border-b border-[var(--border-color)]">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-md font-mono text-[11px] font-bold bg-[var(--accent)] text-white">LAB</span>
+                <h3 class="font-display font-bold text-xl sm:text-2xl text-[var(--text-primary)]">${catName}</h3>
+              </div>
+              <span class="font-mono text-xs text-[var(--text-muted)]">${catItems.length} labs</span>
+            </div>
+          `;
+          const subGrid = document.createElement('div');
+          subGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8';
+          catItems.forEach((item) => subGrid.appendChild(item));
+          groupWrapper.appendChild(subGrid);
+          findingsContainer.appendChild(groupWrapper);
+        });
+      }
+    }
+
+    function updateFeedback(count) {
+      if (resultsCountText) {
+        resultsCountText.textContent = `Showing ${count} of ${totalFindingsCount} published analyses`;
+      }
+
+      // Render Active Chips
+      const chips = [];
+      if (state.search) chips.push({ label: `Search: "${state.search}"`, type: 'search' });
+      if (state.year) chips.push({ label: `Year: ${state.year}`, type: 'date' });
+      if (state.yearMonth) chips.push({ label: `Month: ${state.yearMonth}`, type: 'date' });
+      if (state.category && state.category !== 'all') chips.push({ label: `Tool: ${state.category}`, type: 'category' });
+      if (state.subCategory) chips.push({ label: `Domain: ${state.subCategory}`, type: 'subCategory' });
+      if (state.tag) chips.push({ label: `Tag: #${state.tag}`, type: 'tag' });
+
+      if (chips.length > 0) {
+        activeFiltersRow?.classList.remove('hidden');
+        if (activeChipsContainer) {
+          activeChipsContainer.innerHTML = '';
+          chips.forEach((c) => {
+            const chipEl = document.createElement('button');
+            chipEl.type = 'button';
+            chipEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono text-xs bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer shadow-xs';
+            chipEl.innerHTML = `<span>${c.label}</span> <span class="font-bold font-mono text-xs leading-none">&times;</span>`;
+            chipEl.addEventListener('click', () => clearFilter(c.type));
+            activeChipsContainer.appendChild(chipEl);
+          });
+        }
+      } else {
+        activeFiltersRow?.classList.add('hidden');
+        if (activeChipsContainer) activeChipsContainer.innerHTML = '';
+      }
+    }
+
+    function updateSidebarActiveClasses() {
+      // 1. Year buttons
+      yearBtns.forEach((btn) => {
+        const y = Number(btn.getAttribute('data-filter-year'));
+        if (state.year === y) {
+          btn.classList.add('text-[var(--accent)]', 'font-black');
+        } else {
+          btn.classList.remove('text-[var(--accent)]', 'font-black');
+        }
+      });
+
+      // 2. Month buttons
+      monthBtns.forEach((btn) => {
+        const ym = btn.getAttribute('data-filter-year-month');
+        if (state.yearMonth === ym) {
+          btn.classList.add('bg-[var(--accent)]', 'text-white');
+          btn.classList.remove('text-[var(--text-secondary)]');
+        } else {
+          btn.classList.remove('bg-[var(--accent)]', 'text-white');
+          btn.classList.add('text-[var(--text-secondary)]');
+        }
+      });
+
+      // 3. Category buttons
+      catTaxBtns.forEach((btn) => {
+        const cat = btn.getAttribute('data-filter-category');
+        if (state.category === cat) {
+          btn.classList.add('bg-[var(--accent)]', 'text-white');
+          btn.classList.remove('text-[var(--text-secondary)]');
+        } else {
+          btn.classList.remove('bg-[var(--accent)]', 'text-white');
+          btn.classList.add('text-[var(--text-secondary)]');
+        }
+      });
+
+      // 4. Subcategory buttons
+      subcatTaxBtns.forEach((btn) => {
+        const sub = btn.getAttribute('data-filter-subcategory');
+        if (state.subCategory === sub) {
+          btn.classList.add('bg-[var(--accent)]', 'text-white', 'border-[var(--accent)]');
+          btn.classList.remove('text-[var(--text-secondary)]');
+        } else {
+          btn.classList.remove('bg-[var(--accent)]', 'text-white', 'border-[var(--accent)]');
+          btn.classList.add('text-[var(--text-secondary)]');
+        }
+      });
+
+      // 5. Tag buttons
+      tagTaxBtns.forEach((btn) => {
+        const t = btn.getAttribute('data-filter-tag');
+        if (state.tag === t) {
+          btn.classList.add('bg-[var(--accent)]', 'text-white', 'border-[var(--accent)]');
+          btn.classList.remove('text-[var(--text-muted)]');
+        } else {
+          btn.classList.remove('bg-[var(--accent)]', 'text-white', 'border-[var(--accent)]');
+          btn.classList.add('text-[var(--text-muted)]');
+        }
+      });
+    }
+
+    // -------------------------------------------------------------
+    // 4. EVENT LISTENERS SETUP
+    // -------------------------------------------------------------
+    // Search Input
+    searchInput?.addEventListener('input', (e) => {
+      const val = e.target.value;
+      if (val) {
+        searchClear?.classList.remove('hidden');
+      } else {
+        searchClear?.classList.add('hidden');
+      }
+      setFilter('search', val);
+    });
+
+    searchClear?.addEventListener('click', () => {
+      clearFilter('search');
+    });
+
+    // Sort Dropdown
+    sortSelect?.addEventListener('change', (e) => {
+      setFilter('sort', e.target.value);
+    });
+
+    // Group By Buttons
+    groupBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        groupBtns.forEach((b) => {
+          b.classList.remove('active-group', 'bg-[var(--accent)]', 'text-white');
+          b.classList.add('text-[var(--text-secondary)]');
+        });
+        btn.classList.add('active-group', 'bg-[var(--accent)]', 'text-white');
+        btn.classList.remove('text-[var(--text-secondary)]');
+        const g = btn.getAttribute('data-group');
+        setFilter('group', g);
+      });
+    });
+
+    // Reset Buttons
+    btnClearAll?.addEventListener('click', clearAllFilters);
+    emptyStateReset?.addEventListener('click', clearAllFilters);
+    resetDateBtn?.addEventListener('click', () => clearFilter('date'));
+    resetTaxBtn?.addEventListener('click', () => {
+      clearFilter('category');
+      clearFilter('subCategory');
+      clearFilter('tag');
+    });
+
+    // Date Archive Year & Month clicks
+    yearBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const y = Number(btn.getAttribute('data-filter-year'));
+        if (state.year === y) {
+          clearFilter('date');
+        } else {
+          setFilter('year', y);
+        }
+      });
+    });
+
+    monthBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ym = btn.getAttribute('data-filter-year-month');
+        if (state.yearMonth === ym) {
+          clearFilter('date');
+        } else {
+          setFilter('yearMonth', ym);
+        }
+      });
+    });
+
+    // Taxonomy Category, Subcategory & Tag clicks
+    catTaxBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.getAttribute('data-filter-category');
+        setFilter('category', cat);
+      });
+    });
+
+    subcatTaxBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sub = btn.getAttribute('data-filter-subcategory');
+        if (state.subCategory === sub) {
+          clearFilter('subCategory');
+        } else {
+          setFilter('subCategory', sub);
+        }
+      });
+    });
+
+    tagTaxBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tag = btn.getAttribute('data-filter-tag');
+        if (state.tag === tag) {
+          clearFilter('tag');
+        } else {
+          setFilter('tag', tag);
+        }
       });
     });
   });

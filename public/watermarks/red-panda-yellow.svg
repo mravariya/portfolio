@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" fill="#B07B37" color="#B07B37">
+    
+        <g stroke="none">
+            <!-- Cute cat-like bear face with white whisker pads -->
+            <path d="M 150 75 C 120 75, 100 95, 100 125 C 100 155, 125 180, 150 185 C 175 180, 200 155, 200 125 C 200 95, 180 75, 150 75 Z" opacity="0.5"/>
+            <!-- Big pointed fuzzy ears -->
+            <path d="M 110 85 C 95 60, 115 50, 130 65 Z"/>
+            <path d="M 190 85 C 205 60, 185 50, 170 65 Z"/>
+            <!-- Facial markings & dark tear stripes -->
+            <circle cx="132" cy="120" r="4"/>
+            <circle cx="168" cy="120" r="4"/>
+            <path d="M 143 145 C 140 155, 145 160, 150 160 C 155 160, 160 155, 157 145 Z"/>
+            <path d="M 132 128 L 135 150 M 168 128 L 165 150" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <!-- Body curled on bamboo branch -->
+            <path d="M 90 170 C 70 190, 80 230, 110 240 C 140 250, 180 245, 210 230 C 230 215, 220 180, 190 170 Z" opacity="0.35"/>
+            <!-- Thick ringed bushy tail -->
+            <path d="M 205 220 C 240 215, 265 180, 255 150 C 245 140, 230 150, 235 170 C 240 185, 225 200, 205 210 Z"/>
+        </g>
+        
+</svg>

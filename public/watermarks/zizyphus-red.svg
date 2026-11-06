@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" fill="#B85D43" color="#B85D43">
+    
+        <g stroke="none">
+            <!-- Intricate traditional Indian Ayurvedic botanical plant stem -->
+            <path d="M 150 270 Q 145 200 150 150 Q 155 100 150 40" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <!-- Branching thorny sprigs -->
+            <path d="M 148 210 Q 110 195 90 165" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+            <path d="M 152 180 Q 190 165 210 135" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+            <path d="M 149 130 Q 115 110 95 80" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M 151 100 Q 185 85 205 55" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <!-- Jujube leaves (ovate 3-veined) -->
+            <path d="M 90 165 C 75 155, 75 140, 90 135 C 105 140, 105 155, 90 165 Z"/>
+            <path d="M 210 135 C 225 125, 225 110, 210 105 C 195 110, 195 125, 210 135 Z"/>
+            <path d="M 95 80 C 80 70, 80 55, 95 50 C 110 55, 110 70, 95 80 Z"/>
+            <path d="M 205 55 C 220 45, 220 30, 205 25 C 190 30, 190 45, 205 55 Z"/>
+            <path d="M 150 40 C 135 25, 135 10, 150 5 C 165 10, 165 25, 150 40 Z"/>
+            <!-- Jujube wild drupe berries -->
+            <circle cx="115" cy="180" r="10" opacity="0.8"/>
+            <circle cx="185" cy="150" r="10" opacity="0.8"/>
+            <circle cx="120" cy="98" r="9" opacity="0.8"/>
+            <circle cx="180" cy="70" r="9" opacity="0.8"/>
+        </g>
+        
+</svg>

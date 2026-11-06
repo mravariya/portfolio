@@ -1,1421 +1,351 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
-// Fetch and sort all active blog posts from latest to oldest
-const allPostsRaw = await getCollection('blog');
+// Fetch and sort all active books posts from latest to oldest
+const allPostsRaw = await getCollection('books');
 const posts = allPostsRaw
   .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
 
-// Curated Paper Store tactile journal configurations inspired by FiftyThree Paper
-interface PaperBookConfig {
-  shortTitle: string;
-  author: string;
-  badge: string;
-  hook: string;
-  motif: 'petals' | 'concentric' | 'network' | 'profile' | 'lattice';
-  palette: {
-    coverBg: string;
-    spineColor: string;
-    motifColor: string;
-    accentColor: string;
-    border: string;
-  };
+// Partition into 3 pinned books and remaining chronological books
+const pinnedPosts = posts.filter((p) => p.data.pinned || p.data.featured).slice(0, 3);
+
+// If less than 3 are explicitly pinned, take from the top to ensure exactly 3 are featured
+const pinnedIds = new Set(pinnedPosts.map((p) => p.id));
+if (pinnedPosts.length < 3) {
+  for (const post of posts) {
+    if (!pinnedIds.has(post.id)) {
+      pinnedPosts.push(post);
+      pinnedIds.add(post.id);
+      if (pinnedPosts.length === 3) break;
+    }
+  }
 }
 
-const paperMetaById: Record<string, PaperBookConfig> = {
-  'computational-thinking-cambridge-cs': {
-    shortTitle: 'Computational Thinking',
-    author: 'Cambridge CS • Pedagogy',
-    badge: 'Pedagogy',
-    hook: 'Decomposing complex problems into manageable algorithmic abstractions.',
-    motif: 'petals',
-    palette: {
-      coverBg: 'linear-gradient(145deg, #df795d 0%, #c2593d 100%)',
-      spineColor: '#2d1810',
-      motifColor: '#fdf2e9',
-      accentColor: '#df795d',
-      border: '#c2593d',
-    },
-  },
-  'visible-thinking-routines-computer-science': {
-    shortTitle: 'Visible Thinking',
-    author: 'Harvard Project Zero',
-    badge: 'Cognition',
-    hook: 'Externalizing student mental models during complex algorithm design.',
-    motif: 'network',
-    palette: {
-      coverBg: 'linear-gradient(145deg, #2b5d91 0%, #193f66 100%)',
-      spineColor: '#0a1a2b',
-      motifColor: '#93cbf0',
-      accentColor: '#2b5d91',
-      border: '#193f66',
-    },
-  },
-  'pedagogical-ai-in-the-classroom': {
-    shortTitle: 'AI in Education',
-    author: 'EdTech & GenAI',
-    badge: 'Framework',
-    hook: 'Moving from novelty to pedagogical purpose without losing learner agency.',
-    motif: 'concentric',
-    palette: {
-      coverBg: 'linear-gradient(145deg, #2b6c50 0%, #1a4432 100%)',
-      spineColor: '#081c15',
-      motifColor: '#95d5b2',
-      accentColor: '#2b6c50',
-      border: '#1a4432',
-    },
-  },
-  'algorithmic-accountability-public-policy': {
-    shortTitle: 'Algorithmic Policy',
-    author: 'The Takshashila Institution',
-    badge: 'Policy',
-    hook: 'Why code is law: digital infrastructure, public interest, and regulatory governance.',
-    motif: 'profile',
-    palette: {
-      coverBg: 'linear-gradient(145deg, #e5ab3b 0%, #c48c23 100%)',
-      spineColor: '#382506',
-      motifColor: '#241a0d',
-      accentColor: '#e5ab3b',
-      border: '#c48c23',
-    },
-  },
-  'industry-hackathons-learner-agency': {
-    shortTitle: 'Applied Hackathons',
-    author: 'Maker Pedagogy • MLH',
-    badge: 'Maker Sprint',
-    hook: 'High-velocity builder sprints cultivating technical grit and software intuition.',
-    motif: 'lattice',
-    palette: {
-      coverBg: 'linear-gradient(145deg, #282c35 0%, #16191f 100%)',
-      spineColor: '#f59e0b',
-      motifColor: '#e2e8f0',
-      accentColor: '#f59e0b',
-      border: '#f59e0b',
-    },
-  },
-};
+// Remaining books in latest-to-oldest order
+const remainingPosts = posts.filter((p) => !pinnedIds.has(p.id));
 
-// Fallback generator for future or dynamic posts ensuring realistic Paper notebook styling
-function getFallbackPaperMeta(post: any, idx: number): PaperBookConfig {
-  const motifs: Array<'petals' | 'concentric' | 'network' | 'profile' | 'lattice'> = [
-    'petals', 'concentric', 'network', 'profile', 'lattice'
-  ];
-  const palettes = [
-    {
-      coverBg: 'linear-gradient(145deg, #8b3a62 0%, #5c1e3e 100%)',
-      spineColor: '#230a17',
-      motifColor: '#fce7f3',
-      accentColor: '#ec4899',
-      border: '#8b3a62',
-    },
-    {
-      coverBg: 'linear-gradient(145deg, #0284c7 0%, #0369a1 100%)',
-      spineColor: '#082f49',
-      motifColor: '#bae6fd',
-      accentColor: '#0284c7',
-      border: '#0284c7',
-    },
-    {
-      coverBg: 'linear-gradient(145deg, #d97706 0%, #b45309 100%)',
-      spineColor: '#451a03',
-      motifColor: '#fef3c7',
-      accentColor: '#d97706',
-      border: '#d97706',
-    },
-  ];
-
-  const rawTitle = post.data.title || 'Untitled Book';
-  let shortTitle = rawTitle;
-  if (rawTitle.includes(':')) {
-    shortTitle = rawTitle.split(':')[0].trim();
-  }
-  if (shortTitle.length > 28) {
-    shortTitle = shortTitle.substring(0, 25).trim() + '...';
-  }
-
-  return {
-    shortTitle,
-    author: post.data.category || 'Reading Notes',
-    badge: post.data.subCategory || 'Reflections',
-    hook: post.data.description || 'Chapter summaries and personal marginalia.',
-    motif: motifs[idx % motifs.length],
-    palette: palettes[idx % palettes.length],
-  };
+// Helper for reading time calculation
+function getReadingTime(body?: string) {
+  const words = body ? body.trim().split(/\s+/).length : 600;
+  return Math.max(1, Math.ceil(words / 200));
 }
 
-// Pre-render all markdown contents at build time for instant reader modal access
-const renderedPosts = await Promise.all(
-  posts.map(async (post, idx) => {
-    const { Content } = await render(post);
-    const words = post.body ? post.body.trim().split(/\s+/).length : 600;
-    const readingTime = Math.max(1, Math.ceil(words / 200));
-
-    const paperMeta = paperMetaById[post.id] || getFallbackPaperMeta(post, idx);
-
-    return {
-      post,
-      Content,
-      readingTime,
-      paperMeta,
-      volNumber: idx + 1,
-    };
-  })
-);
-
-// Collect all unique tags across all posts
-const allTags = Array.from(
-  new Set(
-    posts.flatMap((p) => p.data.tags || [])
-  )
-).sort();
-
-// 3 Pinned Blogs for Blog Mode (featured first, then latest)
-const featuredPosts = renderedPosts.filter((b) => b.post.data.featured);
-const remainingPosts = renderedPosts.filter((b) => !b.post.data.featured);
-const pinnedThree = [...featuredPosts, ...remainingPosts].slice(0, 3);
+// Collect all unique tags
+const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags || []))).sort();
+const allCategories = Array.from(new Set(posts.map((p) => p.data.category))).filter(Boolean);
 ---
 
 <BaseLayout
   title="Books I'm Reading — Summaries & Reflections | Mahesh Ravariya"
   description="Explore book summaries, reading notes, and personal thoughts by Mahesh Ravariya across computer science pedagogy, AI in education, public policy, and builder culture."
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-24 min-h-[85vh]">
-    <!-- Page Header & Mode Switcher -->
-    <header class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[var(--border-color)]">
-      <div>
-        <div class="flex items-center gap-2 mb-2">
-          <span class="inline-flex items-center justify-center w-6 h-6 rounded-xs font-mono text-xs font-bold bg-[var(--accent)] text-white">
-            B
-          </span>
-          <span class="font-mono text-xs text-[var(--accent)] uppercase tracking-widest">
-            // READING SANCTUARY & THE NOTEBOOK COLLECTION
-          </span>
-        </div>
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[var(--text-primary)] tracking-tight mb-3">
-          Books I'm Reading & Reflections
-        </h1>
-        <p class="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-          A personal collection of books I am reading—synthesized with chapter summaries, core takeaways, and personal reflections. Browse through the tactile notebook gallery or switch to chronological notes below.
-        </p>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-24 min-h-[85vh]">
+    
+    <!-- Blog Header -->
+    <header class="mb-12 pb-8 border-b border-[var(--border-color)]">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-xs font-mono text-xs font-bold bg-[var(--accent)] text-white">
+          B
+        </span>
+        <span class="font-mono text-xs text-[var(--accent)] uppercase tracking-widest font-semibold">
+          // READING SANCTUARY & THE BOOK LOG
+        </span>
       </div>
 
-      <!-- Mode Switcher Pill -->
-      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-        <span class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)] select-none">
-          Display Mode:
-        </span>
-        <div
-          role="radiogroup"
-          aria-label="View Mode"
-          class="inline-flex p-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-color)] shadow-inner"
-        >
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[var(--text-primary)] tracking-tight mb-4">
+        Books I'm Reading & Reflections
+      </h1>
+
+      <p class="text-base sm:text-lg text-[var(--text-secondary)] max-w-3xl leading-relaxed mb-6 font-body">
+        A personal log of books shaping my work across computer science pedagogy, human-centered design, algorithmic policy, and cognitive science. Each entry is written as a deep-dive blog synthesis with key insights, pedagogical takeaways, and actionable applications for educators and technologists.
+      </p>
+
+      <!-- Category / Tag Filter Pills -->
+      {allCategories.length > 0 && (
+        <div class="flex flex-wrap gap-2 pt-2 items-center" id="category-filter-bar">
+          <span class="font-mono text-xs text-[var(--text-muted)] uppercase tracking-wider mr-1">
+            Filter:
+          </span>
           <button
             type="button"
-            id="btn-mode-bookshelf"
-            role="radio"
-            aria-checked="true"
-            class="mode-toggle-btn active-mode flex items-center gap-2 px-4 py-2 rounded-full font-mono text-xs font-semibold transition-all duration-200 cursor-pointer text-white bg-[var(--accent)] shadow-sm"
+            data-category="all"
+            class="cat-filter-btn active-cat px-3 py-1 rounded-full font-mono text-xs font-semibold bg-[var(--accent)] text-white border border-[var(--accent)] transition-all cursor-pointer shadow-xs"
           >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path>
-              <path d="M6 6h10"></path>
-              <path d="M6 10h10"></path>
-              <path d="M6 14h6"></path>
-            </svg>
-            <span>Bookshelf Mode</span>
+            All Notes ({posts.length})
           </button>
-          <button
-            type="button"
-            id="btn-mode-blog"
-            role="radio"
-            aria-checked="false"
-            class="mode-toggle-btn flex items-center gap-2 px-4 py-2 rounded-full font-mono text-xs font-semibold transition-all duration-200 cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect width="18" height="18" x="3" y="3" rx="2"></rect>
-              <path d="M3 9h18"></path>
-              <path d="M9 21V9"></path>
-            </svg>
-            <span>Blog Mode</span>
-          </button>
+          {allCategories.map((cat) => (
+            <button
+              type="button"
+              data-category={cat}
+              class="cat-filter-btn px-3 py-1 rounded-full font-mono text-xs font-medium bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-color)] hover:border-[var(--accent)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+            >
+              {cat}
+            </button>
+          ))}
         </div>
-      </div>
+      )}
     </header>
 
-    {renderedPosts.length === 0 && (
+    {posts.length === 0 && (
       <div class="py-20 text-center border border-dashed border-[var(--border-color)] rounded-2xl bg-[var(--bg-surface)] p-8 max-w-2xl mx-auto my-12">
-        <span class="text-4xl mb-4 block">📚</span>
-        <h2 class="text-2xl font-display font-bold text-[var(--text-primary)] mb-2">No Books in Collection Yet</h2>
+        <h2 class="text-2xl font-display font-bold text-[var(--text-primary)] mb-2">No Book Notes Found</h2>
         <p class="text-sm font-body text-[var(--text-secondary)] leading-relaxed mb-4">
-          Add your Markdown (<code>.md</code>) or MDX (<code>.mdx</code>) book summaries to <code>src/content/blog/</code> to populate this interactive 3D bookshelf.
+          Add Markdown (<code class="font-mono text-xs">.md</code>) book notes to <code class="font-mono text-xs">src/content/books/</code> to populate this reading log.
         </p>
-        <span class="text-xs font-mono text-[var(--accent)] font-semibold uppercase tracking-wider">// Ready for reading shelf</span>
       </div>
     )}
 
-    <!-- ========================================================================= -->
-    <!-- VIEW 1: BOOKSHELF MODE (Paper Store Notebook Gallery)                     -->
-    <!-- ========================================================================= -->
-    {renderedPosts.length > 0 && (
-    <section id="bookshelf-view" class="transition-opacity duration-300">
-      <!-- Tag / Category Filter Bar -->
-      <div class="mb-10 p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-[var(--accent)] animate-pulse"></span>
-            <span class="font-mono text-xs uppercase tracking-wider text-[var(--text-primary)] font-bold">
-              Filter by Topic & Category
-            </span>
-          </div>
-          <span class="font-mono text-[11px] text-[var(--text-muted)]">
-            Click any journal to open 3D reader • {renderedPosts.length} volumes in collection
-          </span>
-        </div>
-
-        <div class="flex flex-wrap gap-2 items-center" id="tag-filter-container">
-          <button
-            type="button"
-            data-tag="all"
-            class="tag-filter-btn active-tag px-3.5 py-1.5 rounded-full font-mono text-xs font-semibold border border-[var(--accent)] bg-[var(--accent)] text-white transition-all cursor-pointer shadow-xs"
-          >
-            ✦ All Books ({renderedPosts.length})
-          </button>
-          {allTags.map((tag) => {
-            const count = renderedPosts.filter((b) => b.post.data.tags?.includes(tag)).length;
-            return (
-              <button
-                type="button"
-                data-tag={tag}
-                class="tag-filter-btn px-3 py-1.5 rounded-full font-mono text-xs font-medium border border-[var(--border-color)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
-              >
-                #{tag} <span class="text-[10px] opacity-70">({count})</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <!-- The Paper Store Showcase Stage -->
-      <div class="paper-store-stage relative rounded-3xl p-6 sm:p-8 lg:p-12 border border-[var(--border-color)] bg-[var(--bg-surface)] shadow-xl overflow-hidden transition-colors duration-300">
-        <!-- Gallery Wall Texture & Subtle Downlight -->
-        <div
-          class="absolute inset-0 pointer-events-none opacity-20 dark:opacity-10"
-          style="background-image: radial-gradient(var(--border-color) 1px, transparent 1px); background-size: 24px 24px;"
-        ></div>
-        <div class="absolute inset-0 pointer-events-none bg-gradient-to-b from-white/40 dark:from-white/[0.02] via-transparent to-black/[0.04] dark:to-black/30"></div>
-
-        <!-- 5-Column Notebook Grid (Front-Facing Vertical Journals) -->
-        <div
-          id="paper-notebooks-grid"
-          class="relative z-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 sm:gap-7 lg:gap-8"
-        >
-          {renderedPosts.map((item) => (
-            <div
-              class="paper-book-card group flex flex-col justify-between transition-all duration-300"
-              data-post-id={item.post.id}
-              data-book-tags={JSON.stringify(item.post.data.tags || [])}
-            >
-              <!-- 1. Above Notebook: Metadata Header -->
-              <div class="mb-3.5 text-center sm:text-left">
-                <div class="flex items-center justify-between gap-2 mb-1.5">
-                  <span class="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] font-bold truncate">
-                    {item.paperMeta.badge}
-                  </span>
-                  <span class="font-mono text-[10px] text-[var(--text-muted)] flex-shrink-0">
-                    {item.readingTime}m read
-                  </span>
-                </div>
-                <h3 class="font-display font-bold text-base sm:text-lg text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-snug line-clamp-1">
-                  {item.paperMeta.shortTitle}
-                </h3>
-                <p class="font-mono text-xs text-[var(--text-secondary)] truncate">
-                  {item.paperMeta.author}
-                </p>
+    {posts.length > 0 && (
+      <div class="space-y-16">
+        
+        <!-- SECTION 1: 3 PINNED BOOKS -->
+        {pinnedPosts.length > 0 && (
+          <section id="pinned-books-section">
+            <div class="flex items-center justify-between mb-6 pb-2 border-b border-[var(--border-color)]">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[var(--accent)] animate-pulse"></span>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
+                  Pinned Reading Notes
+                </h2>
               </div>
-
-              <!-- 2. The Tactile Paper Notebook (FiftyThree Style) -->
-              <div
-                class="paper-notebook relative aspect-[1/1.42] w-full max-w-[210px] mx-auto rounded-r-2xl overflow-hidden cursor-pointer select-none transition-all duration-300 ease-out group-hover:-translate-y-2.5 group-hover:scale-[1.02]"
-                style={`background: ${item.paperMeta.palette.coverBg};`}
-                data-post-id={item.post.id}
-              >
-                <!-- Left Flat Spine Tape -->
-                <div
-                  class="absolute left-0 top-0 bottom-0 w-4 sm:w-5 z-20 shadow-[2px_0_4px_rgba(0,0,0,0.35)]"
-                  style={`background: ${item.paperMeta.palette.spineColor};`}
-                >
-                  <div class="absolute right-0.5 top-0 bottom-0 w-[1px] bg-white/20"></div>
-                </div>
-
-                <!-- Vertical Spine Crease Shadow -->
-                <div class="absolute left-4 sm:left-5 top-0 bottom-0 w-3 bg-gradient-to-r from-black/25 via-black/10 to-transparent z-10 pointer-events-none"></div>
-
-                <!-- Tactile Lighting Gradient -->
-                <div class="absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-black/25 pointer-events-none z-10"></div>
-
-                <!-- Right Paper Block Edge Depth -->
-                <div class="absolute right-0 top-0 bottom-0 w-2 pointer-events-none z-10 bg-gradient-to-l from-[#faf6ee]/90 to-transparent"></div>
-
-                <!-- Center Motif Artwork (or Book Photo if available) -->
-                <div
-                  class="relative z-10 h-full flex flex-col items-center justify-center p-4 pl-7 sm:pl-8 text-center"
-                  style={`color: ${item.paperMeta.palette.motifColor};`}
-                >
-                  {item.post.data.image ? (
-                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-md overflow-hidden border border-white/25 shadow-md mb-2 bg-white/10 p-1 flex items-center justify-center">
-                      <img src={item.post.data.image} alt={item.post.data.title} class="w-full h-full object-contain" />
-                    </div>
-                  ) : null}
-
-                  <!-- Vector Artwork Motif -->
-                  <div class="motif-container my-auto transform group-hover:scale-110 transition-transform duration-300">
-                    {item.paperMeta.motif === 'petals' && (
-                      <svg viewBox="0 0 100 100" class="w-16 h-16 sm:w-20 sm:h-20 mx-auto" fill="none" stroke="currentColor">
-                        <circle cx="50" cy="50" r="10" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2" />
-                        <path d="M50 20 C42 32 42 42 50 50 C58 42 58 32 50 20 Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="2" />
-                        <path d="M50 80 C42 68 42 58 50 50 C58 58 58 68 50 80 Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="2" />
-                        <path d="M20 50 C32 42 42 42 50 50 C42 58 32 58 20 50 Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="2" />
-                        <path d="M80 50 C68 42 58 42 50 50 C58 58 68 58 80 50 Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="2" />
-                        <path d="M29 29 C40 34 44 42 50 50 C42 44 34 40 29 29 Z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="2" />
-                        <path d="M71 71 C60 66 56 58 50 50 C58 56 66 60 71 71 Z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="2" />
-                        <path d="M71 29 C66 40 58 44 50 50 C56 42 60 34 71 29 Z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="2" />
-                        <path d="M29 71 C34 60 42 56 50 50 C44 58 40 66 29 71 Z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="2" />
-                      </svg>
-                    )}
-                    {item.paperMeta.motif === 'concentric' && (
-                      <svg viewBox="0 0 100 100" class="w-16 h-16 sm:w-20 sm:h-20 mx-auto" fill="none" stroke="currentColor">
-                        <circle cx="50" cy="50" r="8" fill="currentColor" fill-opacity="0.6" />
-                        <circle cx="50" cy="50" r="18" stroke="currentColor" stroke-width="2" stroke-dasharray="4 2" />
-                        <circle cx="50" cy="50" r="28" stroke="currentColor" stroke-width="2.5" />
-                        <circle cx="50" cy="50" r="38" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 3" />
-                        <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="1" stroke-opacity="0.6" />
-                      </svg>
-                    )}
-                    {item.paperMeta.motif === 'network' && (
-                      <svg viewBox="0 0 100 100" class="w-16 h-16 sm:w-20 sm:h-20 mx-auto" fill="none" stroke="currentColor">
-                        <circle cx="50" cy="50" r="7" fill="currentColor" />
-                        <line x1="50" y1="50" x2="30" y2="28" stroke="currentColor" stroke-width="2" />
-                        <line x1="50" y1="50" x2="72" y2="30" stroke="currentColor" stroke-width="2" />
-                        <line x1="50" y1="50" x2="25" y2="68" stroke="currentColor" stroke-width="2" />
-                        <line x1="50" y1="50" x2="75" y2="70" stroke="currentColor" stroke-width="2" />
-                        <line x1="50" y1="50" x2="50" y2="82" stroke="currentColor" stroke-width="2" />
-                        <line x1="30" y1="28" x2="16" y2="38" stroke="currentColor" stroke-width="1.5" />
-                        <line x1="72" y1="30" x2="84" y2="42" stroke="currentColor" stroke-width="1.5" />
-                        <circle cx="30" cy="28" r="4.5" fill="currentColor" fill-opacity="0.8" />
-                        <circle cx="72" cy="30" r="4.5" fill="currentColor" fill-opacity="0.8" />
-                        <circle cx="25" cy="68" r="4" fill="currentColor" fill-opacity="0.8" />
-                        <circle cx="75" cy="70" r="4" fill="currentColor" fill-opacity="0.8" />
-                        <circle cx="50" cy="82" r="3.5" fill="currentColor" fill-opacity="0.8" />
-                        <circle cx="16" cy="38" r="3" fill="currentColor" fill-opacity="0.5" />
-                        <circle cx="84" cy="42" r="3" fill="currentColor" fill-opacity="0.5" />
-                      </svg>
-                    )}
-                    {item.paperMeta.motif === 'profile' && (
-                      <svg viewBox="0 0 100 100" class="w-16 h-16 sm:w-20 sm:h-20 mx-auto" fill="none" stroke="currentColor">
-                        <path d="M34 78 C34 70 38 64 45 62 C43 56 42 50 42 44 C42 28 54 18 66 22 C74 25 78 34 76 44 C75 50 72 55 68 59 C67 65 69 72 72 78" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                        <path d="M48 40 C52 38 56 42 54 46" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                        <circle cx="62" cy="32" r="4" fill="currentColor" />
-                        <path d="M62 20 L62 24 M74 32 L70 32 M71 23 L68 26" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                      </svg>
-                    )}
-                    {item.paperMeta.motif === 'lattice' && (
-                      <svg viewBox="0 0 100 100" class="w-16 h-16 sm:w-20 sm:h-20 mx-auto" fill="none" stroke="currentColor">
-                        <polygon points="50,15 85,35 50,55 15,35" stroke="currentColor" stroke-width="2.5" fill="currentColor" fill-opacity="0.25" />
-                        <polygon points="15,35 50,55 50,85 15,65" stroke="currentColor" stroke-width="2.5" fill="currentColor" fill-opacity="0.15" />
-                        <polygon points="85,35 50,55 50,85 85,65" stroke="currentColor" stroke-width="2.5" fill="currentColor" fill-opacity="0.35" />
-                        <circle cx="50" cy="50" r="3" fill="currentColor" />
-                      </svg>
-                    )}
-                  </div>
-
-                  <!-- Bottom Foil Monogram -->
-                  <div class="w-full text-center pb-2 opacity-80 group-hover:opacity-100 transition-opacity">
-                    <span class="font-mono text-[9px] uppercase tracking-widest block truncate px-2">
-                      {item.paperMeta.shortTitle}
-                    </span>
-                  </div>
-                </div>
-
-                <!-- Hanging Satin Silk Bookmark Ribbon -->
-                <div
-                  class="absolute -bottom-2 right-6 w-3 h-4.5 rounded-b-xs shadow-md pointer-events-none transition-transform duration-300 group-hover:translate-y-1"
-                  style={`background: ${item.paperMeta.palette.accentColor}; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);`}
-                ></div>
-              </div>
-
-              <!-- 3. Below Notebook: Summary Hook & Trigger -->
-              <div class="mt-4 pt-3 border-t border-[var(--border-color)] flex flex-col justify-between flex-1">
-                <p class="text-xs text-[var(--text-secondary)] line-clamp-2 leading-relaxed mb-3">
-                  {item.paperMeta.hook}
-                </p>
-                <button
-                  type="button"
-                  class="open-book-trigger inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[var(--accent)] hover:translate-x-1 transition-all cursor-pointer self-start"
-                  data-post-id={item.post.id}
-                >
-                  <span>Read Notes</span>
-                  <span>→</span>
-                </button>
-              </div>
+              <span class="font-mono text-xs text-[var(--text-muted)]">
+                3 Featured Volumes
+              </span>
             </div>
-          ))}
-        </div>
-      </div>
-    </section>
 
-    <!-- ========================================================================= -->
-    <!-- VIEW 2: BLOG MODE                                                         -->
-    <!-- ========================================================================= -->
-    <section id="blog-view" class="hidden transition-opacity duration-300">
-      <!-- Top Section: 3 Pinned Book Summaries -->
-      <div class="mb-16">
-        <div class="flex items-center justify-between mb-6 pb-3 border-b border-[var(--border-color)]">
-          <div class="flex items-center gap-2">
-            <span class="text-[var(--accent)] font-mono text-sm">📌</span>
-            <h2 class="font-display text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">
-              Featured Book Summaries & Thoughts
-            </h2>
-          </div>
-          <span class="font-mono text-xs text-[var(--text-muted)]">
-            3 Featured Reads
-          </span>
-        </div>
-
-        <!-- Pinned Layout: 1 Hero Featured + 2 Split Companion Cards -->
-        <div class="space-y-6">
-          <!-- Hero Pinned Book Note #1 -->
-          {pinnedThree[0] && (
-            <article class="group relative p-8 sm:p-10 lg:p-12 rounded-xl border-2 border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--accent)] transition-all duration-300 shadow-md flex flex-col justify-between">
-              <div>
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                  <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-xs font-mono text-xs font-bold bg-[var(--accent)] text-white tracking-wider uppercase">
-                      📌 Featured Read
-                    </span>
-                    <span class="px-2.5 py-1 rounded-xs font-mono text-xs font-semibold bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)]">
-                      {pinnedThree[0].post.data.category}
-                    </span>
-                  </div>
-                  <div class="flex items-center gap-3 font-mono text-xs text-[var(--text-muted)]">
-                    <time datetime={pinnedThree[0].post.data.pubDate.toISOString()}>
-                      {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(pinnedThree[0].post.data.pubDate)}
-                    </time>
-                    <span>•</span>
-                    <span>{pinnedThree[0].readingTime} min read</span>
-                  </div>
-                </div>
-
-                <h3 class="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors mb-4 leading-tight">
-                  <button
-                    type="button"
-                    class="open-book-trigger text-left cursor-pointer hover:underline"
-                    data-post-id={pinnedThree[0].post.id}
-                  >
-                    {pinnedThree[0].post.data.title}
-                  </button>
-                </h3>
-
-                <p class="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed mb-6 font-body">
-                  {pinnedThree[0].post.data.description}
-                </p>
-              </div>
-
-              <div class="pt-6 border-t border-[var(--border-color)] flex flex-wrap items-center justify-between gap-4">
-                <div class="flex flex-wrap gap-2">
-                  {pinnedThree[0].post.data.tags?.map((tag: string) => (
-                    <span class="font-mono text-xs text-[var(--text-muted)] bg-[var(--bg-card)] px-2.5 py-1 rounded-xs border border-[var(--border-color)]">
-                      #{tag}
-                    </span>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  class="open-book-trigger inline-flex items-center gap-2 font-mono text-xs font-bold text-[var(--accent)] hover:translate-x-1 transition-transform cursor-pointer"
-                  data-post-id={pinnedThree[0].post.id}
+            <!-- Pinned Layout: 1 Lead Hero Article + 2 Side-by-Side Cards -->
+            <div class="space-y-6">
+              
+              <!-- Lead Pinned Book #1 -->
+              {pinnedPosts[0] && (
+                <article
+                  class="book-card-item group relative p-6 sm:p-8 lg:p-10 rounded-2xl border-2 border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--accent)] transition-all duration-300 shadow-sm"
+                  data-category={pinnedPosts[0].data.category}
                 >
-                  <span>Read Summary & Thoughts</span>
-                  <span>→</span>
-                </button>
-              </div>
-            </article>
-          )}
-
-          <!-- Pinned Book Notes #2 & #3 -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {pinnedThree.slice(1, 3).map((item) => (
-              <article class="group relative p-7 sm:p-8 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--accent)] transition-all duration-300 shadow-sm flex flex-col justify-between">
-                <div>
-                  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <span class="px-2 py-0.5 rounded-xs font-mono text-[11px] font-bold bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 uppercase tracking-wider">
-                      📌 Featured
-                    </span>
-                    <span class="font-mono text-xs text-[var(--text-muted)]">
-                      {item.readingTime} min read
-                    </span>
+                  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-2">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs font-mono text-xs font-bold bg-[var(--accent)] text-white tracking-wider uppercase">
+                        <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                        <span>Pinned Read</span>
+                      </span>
+                      <span class="px-2.5 py-1 rounded-xs font-mono text-xs font-semibold bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)]">
+                        {pinnedPosts[0].data.category}
+                      </span>
+                      {pinnedPosts[0].data.subCategory && (
+                        <span class="hidden sm:inline-block px-2.5 py-1 rounded-xs font-mono text-xs text-[var(--text-muted)] bg-[var(--bg-card)] border border-[var(--border-color)]">
+                          {pinnedPosts[0].data.subCategory}
+                        </span>
+                      )}
+                    </div>
+                    <div class="flex items-center gap-3 font-mono text-xs text-[var(--text-muted)]">
+                      <time datetime={pinnedPosts[0].data.pubDate.toISOString()}>
+                        {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(pinnedPosts[0].data.pubDate)}
+                      </time>
+                      <span>•</span>
+                      <span>{getReadingTime(pinnedPosts[0].body)} min read</span>
+                    </div>
                   </div>
 
-                  <h3 class="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors mb-3 leading-snug">
-                    <button
-                      type="button"
-                      class="open-book-trigger text-left cursor-pointer hover:underline"
-                      data-post-id={item.post.id}
-                    >
-                      {item.post.data.title}
-                    </button>
+                  {pinnedPosts[0].data.bookAuthor && (
+                    <p class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent)] mb-2">
+                      Author: {pinnedPosts[0].data.bookAuthor}
+                    </p>
+                  )}
+
+                  <h3 class="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors mb-4 leading-tight">
+                    <a href={`/books/${pinnedPosts[0].id}`} class="hover:underline">
+                      {pinnedPosts[0].data.title}
+                    </a>
                   </h3>
 
-                  <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed mb-4">
-                    {item.post.data.description}
+                  <p class="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed mb-6 font-body max-w-4xl">
+                    {pinnedPosts[0].data.description}
                   </p>
-                </div>
 
-                <div class="pt-4 border-t border-[var(--border-color)] flex flex-wrap items-center justify-between gap-3">
-                  <time class="font-mono text-xs text-[var(--text-muted)]" datetime={item.post.data.pubDate.toISOString()}>
-                    {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(item.post.data.pubDate)}
-                  </time>
-                  <button
-                    type="button"
-                    class="open-book-trigger inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[var(--accent)] hover:translate-x-0.5 transition-transform cursor-pointer"
-                    data-post-id={item.post.id}
-                  >
-                    <span>Read Summary & Thoughts</span>
-                    <span>→</span>
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </div>
+                  <div class="pt-6 border-t border-[var(--border-color)] flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex flex-wrap gap-2 items-center">
+                      {pinnedPosts[0].data.tags?.map((tag: string) => (
+                        <span class="font-mono text-xs text-[var(--text-muted)] bg-[var(--bg-card)] px-2.5 py-1 rounded-xs border border-[var(--border-color)]">
+                          #{tag}
+                        </span>
+                      ))}
+                      <span class="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[var(--accent)] bg-[var(--accent)]/10 px-2 py-0.5 rounded-xs border border-[var(--accent)]/20">
+                        <span>•</span>
+                        <span>Deep-Dive Synthesis</span>
+                      </span>
+                    </div>
 
-      <!-- Bottom Section: All Book Summaries from Latest to Oldest in 2-Column View -->
-      <div>
-        <div class="flex items-center justify-between mb-6 pb-3 border-b border-[var(--border-color)]">
-          <div class="flex items-center gap-2">
-            <span class="font-mono text-xs text-[var(--accent)]">●</span>
-            <h2 class="font-display text-2xl font-bold text-[var(--text-primary)]">
-              All Reading Summaries & Reflections
-            </h2>
-          </div>
-          <span class="font-mono text-xs text-[var(--text-muted)]">
-            {renderedPosts.length} Total Book Summaries
-          </span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {renderedPosts.map((item) => (
-            <article class="p-6 sm:p-7 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--accent)] transition-all duration-200 shadow-xs flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between gap-2 text-xs font-mono text-[var(--text-muted)] mb-3">
-                  <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)]">
-                    {item.post.data.category}
-                  </span>
-                  <div class="flex items-center gap-2">
-                    <time datetime={item.post.data.pubDate.toISOString()}>
-                      {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(item.post.data.pubDate)}
-                    </time>
-                    <span>•</span>
-                    <span>{item.readingTime}m read</span>
+                    <a
+                      href={`/books/${pinnedPosts[0].id}`}
+                      class="inline-flex items-center gap-2 font-mono text-xs font-bold text-[var(--accent)] hover:translate-x-1 transition-transform"
+                    >
+                      <span>Read Full Blog Notes</span>
+                      <span>→</span>
+                    </a>
                   </div>
-                </div>
+                </article>
+              )}
 
-                <h3 class="text-lg sm:text-xl font-display font-bold text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors mb-2.5 leading-snug">
-                  <button
-                    type="button"
-                    class="open-book-trigger text-left cursor-pointer hover:underline"
-                    data-post-id={item.post.id}
-                  >
-                    {item.post.data.title}
-                  </button>
-                </h3>
+              <!-- Pinned Books #2 & #3 (2 Columns) -->
+              {pinnedPosts.length > 1 && (
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {pinnedPosts.slice(1, 3).map((post) => (
+                    <article
+                      class="book-card-item group relative p-6 sm:p-7 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--accent)] transition-all duration-300 shadow-xs flex flex-col justify-between"
+                      data-category={post.data.category}
+                    >
+                      <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                          <div class="flex items-center gap-1.5">
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs font-mono text-[11px] font-bold bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 uppercase tracking-wider">
+                              <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)]"></span>
+                              <span>Pinned</span>
+                            </span>
+                            <span class="px-2 py-0.5 rounded-xs font-mono text-xs bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)]">
+                              {post.data.category}
+                            </span>
+                          </div>
+                          <span class="font-mono text-xs text-[var(--text-muted)]">
+                            {getReadingTime(post.body)} min read
+                          </span>
+                        </div>
 
-                <p class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed mb-4 line-clamp-3">
-                  {item.post.data.description}
-                </p>
-              </div>
+                        {post.data.bookAuthor && (
+                          <p class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent)] mb-1.5">
+                            By {post.data.bookAuthor}
+                          </p>
+                        )}
 
-              <div class="pt-4 border-t border-[var(--border-color)] flex items-center justify-between gap-3">
-                <div class="flex flex-wrap gap-1.5">
-                  {item.post.data.tags?.slice(0, 3).map((tag: string) => (
-                    <span class="font-mono text-[10px] text-[var(--text-muted)] bg-[var(--bg-card)] px-2 py-0.5 rounded-xs border border-[var(--border-color)]">
-                      #{tag}
-                    </span>
+                        <h3 class="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors mb-3 leading-snug">
+                          <a href={`/books/${post.id}`} class="hover:underline">
+                            {post.data.title}
+                          </a>
+                        </h3>
+
+                        <p class="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed mb-5 line-clamp-3">
+                          {post.data.description}
+                        </p>
+                      </div>
+
+                      <div class="pt-4 border-t border-[var(--border-color)] flex flex-wrap items-center justify-between gap-3">
+                        <time class="font-mono text-xs text-[var(--text-muted)]" datetime={post.data.pubDate.toISOString()}>
+                          {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(post.data.pubDate)}
+                        </time>
+                        <a
+                          href={`/books/${post.id}`}
+                          class="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[var(--accent)] hover:translate-x-1 transition-transform"
+                        >
+                          <span>Read Notes</span>
+                          <span>→</span>
+                        </a>
+                      </div>
+                    </article>
                   ))}
                 </div>
-                <button
-                  type="button"
-                  class="open-book-trigger font-mono text-xs font-semibold text-[var(--accent)] hover:translate-x-1 transition-transform cursor-pointer"
-                  data-post-id={item.post.id}
-                >
-                  Read Summary & Thoughts →
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-    )}
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- 3D BOOK OPENING ANIMATION STAGE & READING SANCTUARY MODAL                 -->
-  <!-- ========================================================================= -->
-  <div
-    id="book-reader-modal"
-    class="fixed inset-0 z-50 hidden opacity-0 transition-opacity duration-300"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="reader-current-title"
-    data-lenis-prevent
-  >
-    <!-- Dark Backdrop with Vintage Library Atmosphere -->
-    <div
-      id="modal-backdrop"
-      class="absolute inset-0 bg-black/85 backdrop-blur-md cursor-pointer"
-    ></div>
-
-    <!-- Container -->
-    <div class="relative w-full h-full flex items-center justify-center p-3 sm:p-6 lg:p-10 pointer-events-none">
-      
-      <!-- Phase 1: 3D Book Opening Effect Animation Container -->
-      <div
-        id="book-3d-stage"
-        class="absolute pointer-events-auto flex items-center justify-center transition-all duration-700 ease-out z-20"
-        style="perspective: 1800px;"
-      >
-        <div
-          id="book-3d-object"
-          class="relative w-[280px] sm:w-[340px] h-[400px] sm:h-[480px] rounded-r-2xl shadow-2xl transition-transform duration-700"
-          style="transform-style: preserve-3d;"
-        >
-          <!-- Back Book Base / Right Paper Page Block (Visible when cover swings open) -->
-          <div
-            id="book-page-block"
-            class="absolute inset-0 rounded-r-2xl bg-[#faf6ee] border-r-8 border-b-8 border-[#e2d8c3] shadow-2xl flex flex-col justify-between p-6 sm:p-8 text-left select-none overflow-hidden"
-          >
-            <!-- Ruled Notebook Background -->
-            <div
-              class="absolute inset-0 opacity-15 pointer-events-none"
-              style="background-image: repeating-linear-gradient(transparent, transparent 23px, #7a6448 23px, #7a6448 24px);"
-            ></div>
-
-            <!-- Top Page Folio Header -->
-            <div class="relative z-10 flex items-center justify-between border-b border-[#ebdcc4] pb-2 text-[#7a6448]">
-              <span class="font-mono text-[10px] uppercase tracking-wider font-semibold">PAGE 01 // OVERVIEW</span>
-              <span id="page-block-reading-time" class="font-mono text-[10px]">5 MIN READ</span>
+              )}
             </div>
+          </section>
+        )}
 
-            <!-- Center Content Summary Teaser -->
-            <div class="relative z-10 my-auto space-y-3 py-4">
-              <span id="page-block-category" class="inline-block px-2 py-0.5 rounded-xs font-mono text-[10px] uppercase font-bold bg-[#ebdcc4] text-[#4a3b2c]">
-                Pedagogy
+        <!-- SECTION 2: CHRONOLOGICAL BOOKS (LATEST TO OLDEST) -->
+        {remainingPosts.length > 0 && (
+          <section id="chronological-books-section">
+            <div class="flex items-center justify-between mb-6 pb-2 border-b border-[var(--border-color)]">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs text-[var(--accent)]">●</span>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
+                  All Reading Summaries (Latest to Oldest)
+                </h2>
+              </div>
+              <span class="font-mono text-xs text-[var(--text-muted)]">
+                {remainingPosts.length} Volumes
               </span>
-              <h4 id="page-block-title" class="font-display font-bold text-lg sm:text-xl text-[#2c1f14] leading-snug">
-                Title
-              </h4>
-              <p id="page-block-desc" class="font-body text-xs sm:text-sm text-[#5a4836] leading-relaxed line-clamp-4 italic">
-                Description
-              </p>
             </div>
 
-            <!-- Bottom Page Footer -->
-            <div class="relative z-10 flex items-center justify-between border-t border-[#ebdcc4] pt-2 text-[#8a7258] font-mono text-[10px]">
-              <span>Opening full reading drawer...</span>
-              <span>✦</span>
-            </div>
-          </div>
-
-          <!-- Front Cover (Swings open 175 degrees with DOUBLE-SIDED faces) -->
-          <!-- CRITICAL: Uses transform-style: preserve-3d and backface-visibility: hidden to prevent reversed text -->
-          <div
-            id="book-cover-front"
-            class="absolute inset-0 rounded-r-2xl transition-transform duration-800 ease-in-out cursor-pointer"
-            style="transform-origin: left center; transform-style: preserve-3d;"
-          >
-            <!-- Face A: Exterior Front Cover (Visible when closed, hidden past 90deg) -->
-            <div
-              id="cover-front-face"
-              class="absolute inset-0 rounded-r-2xl shadow-2xl flex flex-col justify-between p-6 sm:p-8 select-none overflow-hidden"
-              style="backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(0deg);"
-            >
-              <!-- Left Spine Tape -->
-              <div
-                id="cover-front-spine"
-                class="absolute left-0 top-0 bottom-0 w-6 bg-black/40 shadow-[2px_0_4px_rgba(0,0,0,0.4)]"
-              ></div>
-
-              <!-- Decorative Border -->
-              <div class="absolute inset-3 border-2 border-white/20 rounded-xl pointer-events-none flex flex-col justify-between p-3">
-                <div class="flex justify-between text-white/50 text-xs"><span>✦</span><span>✦</span></div>
-                <div class="flex justify-between text-white/50 text-xs"><span>✦</span><span>✦</span></div>
-              </div>
-
-              <!-- Header on Cover -->
-              <div class="relative z-10 text-center pl-4">
-                <span id="book-cover-badge" class="font-mono text-[10px] tracking-widest uppercase text-white/80">
-                  BOOK SUMMARY & REFLECTIONS
-                </span>
-              </div>
-
-              <!-- Center Title & Motif on Cover -->
-              <div class="relative z-10 text-center px-4 pl-6 space-y-2">
-                <div id="book-cover-motif-box" class="w-16 h-16 mx-auto mb-2 opacity-90 text-white">
-                  <!-- Injected motif SVG -->
-                </div>
-                <h3
-                  id="book-cover-title"
-                  class="font-display text-xl sm:text-2xl font-bold tracking-tight text-white drop-shadow-md"
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="all-books-grid">
+              {remainingPosts.map((post) => (
+                <article
+                  class="book-card-item group p-6 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--accent)] transition-all duration-200 shadow-xs flex flex-col justify-between"
+                  data-category={post.data.category}
                 >
-                  Book Title
-                </h3>
-                <p id="book-cover-author" class="font-mono text-xs text-white/80 tracking-wider">
-                  MAHESH RAVARIYA
-                </p>
-              </div>
+                  <div>
+                    <div class="flex items-center justify-between gap-2 text-xs font-mono text-[var(--text-muted)] mb-3">
+                      <span class="px-2 py-0.5 rounded-xs bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] font-medium">
+                        {post.data.category}
+                      </span>
+                      <span>{getReadingTime(post.body)}m read</span>
+                    </div>
 
-              <!-- Footer on Cover -->
-              <div class="relative z-10 text-center pl-4">
-                <span id="book-cover-date" class="font-mono text-[10px] text-white/70 tracking-widest uppercase">
-                  READING LOG 2026
-                </span>
-              </div>
-            </div>
+                    {post.data.bookAuthor && (
+                      <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                        By {post.data.bookAuthor}
+                      </p>
+                    )}
 
-            <!-- Face B: Interior Backside of Front Cover (Endpaper / Ex Libris Bookplate) -->
-            <!-- CRITICAL: When cover rotates -175deg, this back face becomes visible (+5deg relative to viewer) -->
-            <!-- NO reversed/mirrored text occurs because backface-visibility is hidden and transform is rotateY(180deg) -->
-            <div
-              id="cover-back-face"
-              class="absolute inset-0 rounded-l-2xl shadow-2xl flex flex-col justify-between p-6 sm:p-8 select-none overflow-hidden bg-[#faf6ee] text-[#2c221e] border-r-4 border-[#e2d8c3]"
-              style="backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(180deg);"
-            >
-              <!-- Subtle Marble / Linen Endpaper Texture -->
-              <div
-                class="absolute inset-0 opacity-10 pointer-events-none"
-                style="background-image: radial-gradient(#8b7355 0.75px, transparent 0.75px); background-size: 10px 10px;"
-              ></div>
+                    <h3 class="text-lg sm:text-xl font-display font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors mb-2.5 leading-snug">
+                      <a href={`/books/${post.id}`} class="hover:underline">
+                        {post.data.title}
+                      </a>
+                    </h3>
 
-              <!-- Architectural Ex Libris Bookplate -->
-              <div class="relative z-10 w-full h-full border border-[#d8cdb8] rounded-l-xl p-5 flex flex-col justify-between bg-white/40 shadow-inner">
-                <!-- Top Header -->
-                <div class="flex items-center justify-between text-[#8b7355] border-b border-[#ebdcc4] pb-2">
-                  <span class="font-mono text-[10px] tracking-widest uppercase font-semibold">✦ EX LIBRIS ✦</span>
-                  <span class="font-mono text-[10px] tracking-widest text-[#a69279]">BIBLIOTHECA</span>
-                </div>
-
-                <!-- Center Monogram Crest & Ownership -->
-                <div class="text-center my-auto space-y-2 py-4">
-                  <div class="w-12 h-12 mx-auto rounded-full border-2 border-[#b8a78e] flex items-center justify-center font-display font-bold text-base text-[#4a3927] bg-[#f5ede2] shadow-sm">
-                    MR
+                    <p class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed mb-4 line-clamp-3">
+                      {post.data.description}
+                    </p>
                   </div>
-                  <h4 class="font-display font-bold text-base text-[#3d2e20] tracking-wide">
-                    Mahesh Ravariya
-                  </h4>
-                  <div class="w-12 h-0.5 bg-[#b8a78e]/50 mx-auto"></div>
-                  <p class="font-mono text-[10px] text-[#6d5b49] uppercase tracking-wider">
-                    Personal Reading Notes & Critical Reflections
-                  </p>
-                  <p class="font-display italic text-xs text-[#7d6b58] max-w-[200px] mx-auto">
-                    "Synthesizing pedagogy, computational thinking, and public policy."
-                  </p>
-                </div>
 
-                <!-- Bottom Endpaper Folio -->
-                <div class="flex items-center justify-between text-[#8b7355] border-t border-[#ebdcc4] pt-2 font-mono text-[9px]">
-                  <span>SANCTUARY ARCHIVE</span>
-                  <span id="cover-back-vol">VOL. 2026</span>
-                </div>
-              </div>
+                  <div class="pt-4 border-t border-[var(--border-color)] flex items-center justify-between gap-2">
+                    <time class="font-mono text-xs text-[var(--text-muted)]" datetime={post.data.pubDate.toISOString()}>
+                      {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(post.data.pubDate)}
+                    </time>
+                    <a
+                      href={`/books/${post.id}`}
+                      class="font-mono text-xs font-semibold text-[var(--accent)] hover:translate-x-1 transition-transform"
+                    >
+                      Read Notes →
+                    </a>
+                  </div>
+                </article>
+              ))}
             </div>
-          </div>
-        </div>
+          </section>
+        )}
+
       </div>
+    )}
 
-      <!-- Phase 2: Full Reading Sanctuary (Opens smoothly as the book finishes opening) -->
-      <div
-        id="reader-content-box"
-        class="relative w-full max-w-4xl max-h-[90vh] h-[90vh] pointer-events-auto bg-[var(--bg-canvas)] text-[var(--text-primary)] rounded-xl border border-[var(--border-color)] shadow-2xl flex flex-col min-h-0 overflow-hidden opacity-0 scale-95 transition-all duration-500 z-30"
-        data-lenis-prevent
-      >
-        <!-- Reader Navigation Bar -->
-        <header class="flex items-center justify-between px-6 py-4 border-b border-[var(--border-color)] bg-[var(--bg-surface)] flex-shrink-0">
-          <div class="flex items-center gap-3">
-            <button
-              type="button"
-              id="btn-close-reader"
-              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full font-mono text-xs font-semibold bg-[var(--bg-canvas)] border border-[var(--border-color)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
-              title="Return to bookshelf (Escape)"
-            >
-              <span>←</span>
-              <span>Back to Bookshelf</span>
-            </button>
-            <span class="text-xs font-mono text-[var(--text-muted)] hidden sm:inline">
-              [Esc]
-            </span>
-          </div>
-
-          <!-- Controls: Font Sizing & Standalone Page Link -->
-          <div class="flex items-center gap-2 sm:gap-4">
-            <div class="flex items-center gap-1 bg-[var(--bg-canvas)] px-2 py-1 rounded-xs border border-[var(--border-color)]">
-              <button
-                type="button"
-                id="font-size-dec"
-                class="font-mono text-xs px-1.5 py-0.5 hover:text-[var(--accent)] cursor-pointer"
-                title="Decrease font size"
-              >
-                A-
-              </button>
-              <span class="text-[10px] font-mono text-[var(--text-muted)]">|</span>
-              <button
-                type="button"
-                id="font-size-inc"
-                class="font-mono text-xs px-1.5 py-0.5 hover:text-[var(--accent)] cursor-pointer"
-                title="Increase font size"
-              >
-                A+
-              </button>
-            </div>
-
-            <a
-              id="reader-standalone-link"
-              href="#"
-              class="font-mono text-xs text-[var(--accent)] hover:underline inline-flex items-center gap-1"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Open full dedicated article page"
-            >
-              <span>Standalone Page</span>
-              <span>↗</span>
-            </a>
-          </div>
-        </header>
-
-        <!-- Reader Scrollable Document Body -->
-        <div
-          id="reader-scrollable-body"
-          class="overflow-y-auto overscroll-contain flex-1 min-h-0 px-6 sm:px-10 lg:px-14 py-8 sm:py-12 touch-pan-y"
-          data-lenis-prevent
-        >
-          <!-- Article Metadata Banner -->
-          <div class="mb-8 pb-6 border-b border-[var(--border-color)]">
-            <div class="flex flex-wrap items-center gap-3 text-xs font-mono text-[var(--text-muted)] mb-3">
-              <span
-                id="reader-category"
-                class="px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--accent)] font-semibold"
-              >
-                Category
-              </span>
-              <span id="reader-pubdate">Date</span>
-              <span>•</span>
-              <span id="reader-time">5 min read</span>
-            </div>
-
-            <h1
-              id="reader-current-title"
-              class="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[var(--text-primary)] tracking-tight mb-4"
-            >
-              Post Title
-            </h1>
-
-            <p
-              id="reader-description"
-              class="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed italic border-l-2 border-[var(--accent)] pl-4 my-3 font-body"
-            >
-              Description
-            </p>
-
-            <div id="reader-tags" class="flex flex-wrap gap-2 pt-2">
-              <!-- Tags populated dynamically -->
-            </div>
-          </div>
-
-          <!-- The Rendered Markdown Content Slots -->
-          <div id="reader-rendered-content" class="prose prose-neutral dark:prose-invert max-w-none font-body text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">
-            {renderedPosts.map((item) => (
-              <div id={`markdown-article-${item.post.id}`} class="markdown-article-chunk hidden">
-                <item.Content />
-              </div>
-            ))}
-          </div>
-
-          <!-- Article Footer & Navigation -->
-          <div class="mt-14 pt-8 border-t border-[var(--border-color)] flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-              <img
-                src="/logo.png"
-                alt="Mahesh Ravariya"
-                class="site-theme-logo w-8 h-8 object-contain"
-              />
-              <div>
-                <p class="font-display font-bold text-sm text-[var(--text-primary)]">Mahesh Ravariya</p>
-                <p class="font-mono text-xs text-[var(--text-muted)]">Educator • Technologist • Public Policy Scholar</p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              id="btn-finish-reading"
-              class="px-4 py-2 rounded-full font-mono text-xs font-semibold bg-[var(--accent)] text-white hover:opacity-90 transition-opacity cursor-pointer shadow-sm"
-            >
-              Finished Reading (Return to Bookshelf)
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 </BaseLayout>
 
-<style>
-  /* ========================================================================= */
-  /* PAPER STORE TACTILE NOTEBOOK CARDS & REALISTIC PAPER EDGES               */
-  /* ========================================================================= */
-  .paper-store-stage {
-    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  }
-
-  :global(.dark) .paper-store-stage,
-  :global([data-theme="dark"]) .paper-store-stage {
-    box-shadow: 0 25px 50px -15px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  }
-
-  /* Tactile Multi-layer Drop Shadow simulating real paper notebook depth */
-  .paper-notebook {
-    box-shadow:
-      4px 0 0 #ebe3d3,
-      8px 0 0 #dfd4bf,
-      12px 6px 20px rgba(0, 0, 0, 0.16);
-  }
-
-  :global(.dark) .paper-notebook,
-  :global([data-theme="dark"]) .paper-notebook {
-    box-shadow:
-      4px 0 0 #2b2824,
-      8px 0 0 #1e1b18,
-      12px 6px 20px rgba(0, 0, 0, 0.6);
-  }
-
-  .paper-book-card:hover .paper-notebook {
-    box-shadow:
-      5px 0 0 #ebe3d3,
-      10px 0 0 #dfd4bf,
-      16px 14px 28px rgba(0, 0, 0, 0.22);
-  }
-
-  :global(.dark) .paper-book-card:hover .paper-notebook,
-  :global([data-theme="dark"]) .paper-book-card:hover .paper-notebook {
-    box-shadow:
-      5px 0 0 #2b2824,
-      10px 0 0 #1e1b18,
-      16px 14px 28px rgba(0, 0, 0, 0.75);
-  }
-
-  /* Double-sided 3D Cover Face Isolation (Eliminates backwards/reversed text) */
-  #cover-front-face {
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    transform: rotateY(0deg);
-  }
-
-  #cover-back-face {
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    transform: rotateY(180deg);
-  }
-
-  /* Prose Article Styling inside reader */
-  :global(.prose h1), :global(.prose h2), :global(.prose h3) {
-    font-family: var(--font-display);
-    color: var(--text-primary) !important;
-    margin-top: 1.5em;
-    margin-bottom: 0.6em;
-  }
-  :global(.prose p) {
-    margin-bottom: 1.25em;
-    line-height: 1.75;
-  }
-  :global(.prose blockquote) {
-    border-left: 3px solid var(--accent);
-    padding-left: 1rem;
-    font-style: italic;
-    color: var(--text-muted);
-  }
-  :global(.prose code) {
-    font-family: var(--font-mono);
-    background-color: var(--bg-surface);
-    padding: 0.15rem 0.35rem;
-    border-radius: 3px;
-    font-size: 0.9em;
-  }
-  :global(.prose pre) {
-    background-color: var(--bg-surface) !important;
-    border: 1px solid var(--border-color);
-    padding: 1rem;
-    border-radius: 6px;
-    overflow-x: auto;
-  }
-  :global(.prose ul), :global(.prose ol) {
-    padding-left: 1.5rem;
-    margin-bottom: 1.25rem;
-  }
-  :global(.prose li) {
-    margin-bottom: 0.4rem;
-  }
-</style>
-
-<script is:inline define:vars={{ serializedPosts: renderedPosts.map(b => ({
-  id: b.post.id,
-  title: b.post.data.title,
-  description: b.post.data.description,
-  category: b.post.data.category,
-  pubDate: b.post.data.pubDate,
-  tags: b.post.data.tags || [],
-  readingTime: b.readingTime,
-  volNumber: b.volNumber,
-  paperMeta: b.paperMeta,
-})) }}>
+<script>
+  // Filter by Category client-side
   document.addEventListener('DOMContentLoaded', () => {
-    // -------------------------------------------------------------
-    // 1. VIEW MODE SWITCHER (Bookshelf Mode vs. Blog Mode)
-    // -------------------------------------------------------------
-    const btnModeBookshelf = document.getElementById('btn-mode-bookshelf');
-    const btnModeBlog = document.getElementById('btn-mode-blog');
-    const bookshelfView = document.getElementById('bookshelf-view');
-    const blogView = document.getElementById('blog-view');
+    const filterButtons = document.querySelectorAll('.cat-filter-btn');
+    const cards = document.querySelectorAll('.book-card-item');
 
-    function setViewMode(mode) {
-      if (mode === 'blog') {
-        bookshelfView.classList.add('hidden');
-        blogView.classList.remove('hidden');
-
-        btnModeBlog.classList.add('active-mode', 'text-white', 'bg-[var(--accent)]', 'shadow-sm');
-        btnModeBlog.classList.remove('text-[var(--text-secondary)]');
-        btnModeBlog.setAttribute('aria-checked', 'true');
-
-        btnModeBookshelf.classList.remove('active-mode', 'text-white', 'bg-[var(--accent)]', 'shadow-sm');
-        btnModeBookshelf.classList.add('text-[var(--text-secondary)]');
-        btnModeBookshelf.setAttribute('aria-checked', 'false');
-
-        localStorage.setItem('mahesh_books_view_mode', 'blog');
-        const url = new URL(window.location.href);
-        url.searchParams.set('mode', 'blog');
-        window.history.replaceState({}, '', url.toString());
-      } else {
-        blogView.classList.add('hidden');
-        bookshelfView.classList.remove('hidden');
-
-        btnModeBookshelf.classList.add('active-mode', 'text-white', 'bg-[var(--accent)]', 'shadow-sm');
-        btnModeBookshelf.classList.remove('text-[var(--text-secondary)]');
-        btnModeBookshelf.setAttribute('aria-checked', 'true');
-
-        btnModeBlog.classList.remove('active-mode', 'text-white', 'bg-[var(--accent)]', 'shadow-sm');
-        btnModeBlog.classList.add('text-[var(--text-secondary)]');
-        btnModeBlog.setAttribute('aria-checked', 'false');
-
-        localStorage.setItem('mahesh_books_view_mode', 'bookshelf');
-        const url = new URL(window.location.href);
-        url.searchParams.set('mode', 'bookshelf');
-        window.history.replaceState({}, '', url.toString());
-      }
-    }
-
-    btnModeBookshelf?.addEventListener('click', () => setViewMode('bookshelf'));
-    btnModeBlog?.addEventListener('click', () => setViewMode('blog'));
-
-    // Check URL param or saved mode
-    const urlParams = new URLSearchParams(window.location.search);
-    const initialMode = urlParams.get('mode') || localStorage.getItem('mahesh_books_view_mode') || 'bookshelf';
-    setViewMode(initialMode);
-
-    // -------------------------------------------------------------
-    // 2. TAG FILTERING FOR PAPER STORE NOTEBOOKS
-    // -------------------------------------------------------------
-    const tagButtons = document.querySelectorAll('.tag-filter-btn');
-    const allNotebookCards = document.querySelectorAll('.paper-book-card');
-
-    tagButtons.forEach((btn) => {
+    filterButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        tagButtons.forEach((b) => {
-          b.classList.remove('active-tag', 'border-[var(--accent)]', 'bg-[var(--accent)]', 'text-white', 'shadow-xs');
-          b.classList.add('border-[var(--border-color)]', 'bg-[var(--bg-canvas)]', 'text-[var(--text-secondary)]');
+        const cat = btn.getAttribute('data-category');
+
+        // Update active class
+        filterButtons.forEach((b) => {
+          b.classList.remove('active-cat', 'bg-[var(--accent)]', 'text-white', 'border-[var(--accent)]');
+          b.classList.add('bg-[var(--bg-surface)]', 'text-[var(--text-secondary)]', 'border-[var(--border-color)]');
         });
-        btn.classList.add('active-tag', 'border-[var(--accent)]', 'bg-[var(--accent)]', 'text-white', 'shadow-xs');
-        btn.classList.remove('border-[var(--border-color)]', 'bg-[var(--bg-canvas)]', 'text-[var(--text-secondary)]');
+        btn.classList.add('active-cat', 'bg-[var(--accent)]', 'text-white', 'border-[var(--accent)]');
+        btn.classList.remove('bg-[var(--bg-surface)]', 'text-[var(--text-secondary)]', 'border-[var(--border-color)]');
 
-        const selectedTag = btn.getAttribute('data-tag');
-
-        if (selectedTag === 'all') {
-          allNotebookCards.forEach((card) => {
-            card.style.display = 'flex';
-            card.style.opacity = '1';
-            card.style.transform = '';
-          });
-        } else {
-          allNotebookCards.forEach((card) => {
-            const bookTags = JSON.parse(card.getAttribute('data-book-tags') || '[]');
-            if (bookTags.includes(selectedTag)) {
-              card.style.display = 'flex';
-              card.style.opacity = '1';
-              card.style.transform = 'translateY(-6px)';
-              setTimeout(() => { card.style.transform = ''; }, 200);
-            } else {
-              card.style.display = 'none';
-              card.style.opacity = '0';
-            }
-          });
-        }
-      });
-    });
-
-    // -------------------------------------------------------------
-    // 3. SVG MOTIF DEFINITIONS FOR 3D STAGE
-    // -------------------------------------------------------------
-    const motifSvgs = {
-      petals: `<svg viewBox="0 0 100 100" class="w-full h-full" fill="none" stroke="currentColor">
-        <circle cx="50" cy="50" r="10" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2" />
-        <path d="M50 20 C42 32 42 42 50 50 C58 42 58 32 50 20 Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="2" />
-        <path d="M50 80 C42 68 42 58 50 50 C58 58 58 68 50 80 Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="2" />
-        <path d="M20 50 C32 42 42 42 50 50 C42 58 32 58 20 50 Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="2" />
-        <path d="M80 50 C68 42 58 42 50 50 C58 58 68 58 80 50 Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="2" />
-      </svg>`,
-      concentric: `<svg viewBox="0 0 100 100" class="w-full h-full" fill="none" stroke="currentColor">
-        <circle cx="50" cy="50" r="8" fill="currentColor" fill-opacity="0.6" />
-        <circle cx="50" cy="50" r="18" stroke="currentColor" stroke-width="2" stroke-dasharray="4 2" />
-        <circle cx="50" cy="50" r="28" stroke="currentColor" stroke-width="2.5" />
-        <circle cx="50" cy="50" r="38" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 3" />
-      </svg>`,
-      network: `<svg viewBox="0 0 100 100" class="w-full h-full" fill="none" stroke="currentColor">
-        <circle cx="50" cy="50" r="7" fill="currentColor" />
-        <line x1="50" y1="50" x2="30" y2="28" stroke="currentColor" stroke-width="2" />
-        <line x1="50" y1="50" x2="72" y2="30" stroke="currentColor" stroke-width="2" />
-        <line x1="50" y1="50" x2="25" y2="68" stroke="currentColor" stroke-width="2" />
-        <line x1="50" y1="50" x2="75" y2="70" stroke="currentColor" stroke-width="2" />
-        <circle cx="30" cy="28" r="4.5" fill="currentColor" />
-        <circle cx="72" cy="30" r="4.5" fill="currentColor" />
-        <circle cx="25" cy="68" r="4" fill="currentColor" />
-        <circle cx="75" cy="70" r="4" fill="currentColor" />
-      </svg>`,
-      profile: `<svg viewBox="0 0 100 100" class="w-full h-full" fill="none" stroke="currentColor">
-        <path d="M34 78 C34 70 38 64 45 62 C43 56 42 50 42 44 C42 28 54 18 66 22 C74 25 78 34 76 44 C75 50 72 55 68 59 C67 65 69 72 72 78" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-        <circle cx="62" cy="32" r="4" fill="currentColor" />
-      </svg>`,
-      lattice: `<svg viewBox="0 0 100 100" class="w-full h-full" fill="none" stroke="currentColor">
-        <polygon points="50,15 85,35 50,55 15,35" stroke="currentColor" stroke-width="2.5" fill="currentColor" fill-opacity="0.25" />
-        <polygon points="15,35 50,55 50,85 15,65" stroke="currentColor" stroke-width="2.5" fill="currentColor" fill-opacity="0.15" />
-        <polygon points="85,35 50,55 50,85 85,65" stroke="currentColor" stroke-width="2.5" fill="currentColor" fill-opacity="0.35" />
-      </svg>`,
-    };
-
-    // -------------------------------------------------------------
-    // 4. BOOK PULL & OPENING EFFECT + READING SANCTUARY
-    // -------------------------------------------------------------
-    const readerModal = document.getElementById('book-reader-modal');
-    const modalBackdrop = document.getElementById('modal-backdrop');
-    const book3dStage = document.getElementById('book-3d-stage');
-    const bookCoverFront = document.getElementById('book-cover-front');
-    const readerContentBox = document.getElementById('reader-content-box');
-    const btnCloseReader = document.getElementById('btn-close-reader');
-    const btnFinishReading = document.getElementById('btn-finish-reading');
-
-    const readerCurrentTitle = document.getElementById('reader-current-title');
-    const readerCategory = document.getElementById('reader-category');
-    const readerPubdate = document.getElementById('reader-pubdate');
-    const readerTime = document.getElementById('reader-time');
-    const readerDescription = document.getElementById('reader-description');
-    const readerTags = document.getElementById('reader-tags');
-    const readerStandaloneLink = document.getElementById('reader-standalone-link');
-    const readerScrollableBody = document.getElementById('reader-scrollable-body');
-
-    let currentPostId = null;
-
-    function openBook(postId) {
-      const post = serializedPosts.find((p) => p.id === postId);
-      if (!post) return;
-
-      currentPostId = postId;
-
-      // Lock background scroll and pause Lenis smooth scroller so modal scrolls internally
-      document.documentElement.style.overflow = 'hidden';
-      document.body.style.overflow = 'hidden';
-      if (typeof window !== 'undefined' && window.lenis) {
-        window.lenis.stop();
-      }
-
-      // 1. Prepare 3D Front Cover Details
-      const coverFrontFace = document.getElementById('cover-front-face');
-      const coverFrontSpine = document.getElementById('cover-front-spine');
-      const bookCoverTitle = document.getElementById('book-cover-title');
-      const bookCoverAuthor = document.getElementById('book-cover-author');
-      const bookCoverBadge = document.getElementById('book-cover-badge');
-      const bookCoverDate = document.getElementById('book-cover-date');
-      const bookCoverMotifBox = document.getElementById('book-cover-motif-box');
-      const coverBackVol = document.getElementById('cover-back-vol');
-
-      if (coverFrontFace && post.paperMeta) {
-        coverFrontFace.style.background = post.paperMeta.palette.coverBg;
-      }
-      if (coverFrontSpine && post.paperMeta) {
-        coverFrontSpine.style.background = post.paperMeta.palette.spineColor;
-      }
-      if (bookCoverTitle) bookCoverTitle.textContent = post.paperMeta?.shortTitle || post.title;
-      if (bookCoverAuthor) bookCoverAuthor.textContent = post.paperMeta?.author || 'MAHESH RAVARIYA';
-      if (bookCoverBadge) bookCoverBadge.textContent = post.paperMeta?.badge || 'READING NOTES';
-      const year = new Date(post.pubDate).getFullYear();
-      if (bookCoverDate) bookCoverDate.textContent = `READING LOG ${year}`;
-      if (coverBackVol) coverBackVol.textContent = `VOL. 0${post.volNumber || 1}`;
-
-      // Injected motif SVG on 3D cover
-      if (bookCoverMotifBox && post.paperMeta?.motif && motifSvgs[post.paperMeta.motif]) {
-        bookCoverMotifBox.innerHTML = motifSvgs[post.paperMeta.motif];
-        bookCoverMotifBox.style.color = post.paperMeta.palette.motifColor;
-      }
-
-      // 2. Prepare 3D Base Page Block (Page 01)
-      const pageBlockTitle = document.getElementById('page-block-title');
-      const pageBlockCategory = document.getElementById('page-block-category');
-      const pageBlockDesc = document.getElementById('page-block-desc');
-      const pageBlockReadingTime = document.getElementById('page-block-reading-time');
-      if (pageBlockTitle) pageBlockTitle.textContent = post.title;
-      if (pageBlockCategory) pageBlockCategory.textContent = post.category || 'Treatise';
-      if (pageBlockDesc) pageBlockDesc.textContent = post.description || '';
-      if (pageBlockReadingTime) pageBlockReadingTime.textContent = `${post.readingTime} MIN READ`;
-
-      // 3. Prepare Full Reader Drawer Content
-      readerCurrentTitle.textContent = post.title;
-      readerCategory.textContent = post.category || 'Treatise';
-      readerPubdate.textContent = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(post.pubDate));
-      readerTime.textContent = `${post.readingTime} min read`;
-      readerDescription.textContent = post.description || '';
-      readerStandaloneLink.href = `/books/${post.id}`;
-
-      // Populate tags
-      readerTags.innerHTML = '';
-      (post.tags || []).forEach((t) => {
-        const span = document.createElement('span');
-        span.className = 'font-mono text-[11px] text-[var(--text-muted)] bg-[var(--bg-surface)] px-2 py-0.5 rounded-xs border border-[var(--border-color)]';
-        span.textContent = `#${t}`;
-        readerTags.appendChild(span);
-      });
-
-      // Show markdown article chunk
-      document.querySelectorAll('.markdown-article-chunk').forEach((el) => el.classList.add('hidden'));
-      const activeChunk = document.getElementById(`markdown-article-${postId}`);
-      if (activeChunk) {
-        activeChunk.classList.remove('hidden');
-      }
-
-      // Reset scroll to top
-      if (readerScrollableBody) readerScrollableBody.scrollTop = 0;
-
-      // 4. Reveal Modal Backdrop & 3D Book Stage
-      readerModal.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        readerModal.classList.remove('opacity-0');
-        readerModal.classList.add('opacity-100');
-      });
-
-      // 5. ANIMATE BOOK OPENING
-      book3dStage.style.display = 'flex';
-      book3dStage.style.opacity = '1';
-      bookCoverFront.style.transform = 'rotateY(0deg)';
-      readerContentBox.style.opacity = '0';
-      readerContentBox.style.transform = 'scale(0.92)';
-      readerContentBox.style.display = 'none';
-
-      // Step A: Cover swings open 175 degrees
-      setTimeout(() => {
-        bookCoverFront.style.transform = 'rotateY(-175deg)';
-      }, 250);
-
-      // Step B: Reader Content spreads open and replaces 3D stage smoothly
-      setTimeout(() => {
-        readerContentBox.style.display = 'flex';
-        requestAnimationFrame(() => {
-          readerContentBox.style.opacity = '1';
-          readerContentBox.style.transform = 'scale(1)';
-          book3dStage.style.opacity = '0';
-          setTimeout(() => {
-            book3dStage.style.display = 'none';
-          }, 400);
+        // Filter cards
+        cards.forEach((card) => {
+          const itemCat = card.getAttribute('data-category');
+          if (cat === 'all' || itemCat === cat) {
+            (card as HTMLElement).style.display = '';
+          } else {
+            (card as HTMLElement).style.display = 'none';
+          }
         });
-      }, 850);
-    }
-
-    function closeBook() {
-      // Restore background scroll and resume Lenis
-      document.documentElement.style.overflow = '';
-      document.body.style.overflow = '';
-      if (typeof window !== 'undefined' && window.lenis) {
-        window.lenis.start();
-      }
-
-      // Smoothly hide reader content
-      readerContentBox.style.opacity = '0';
-      readerContentBox.style.transform = 'scale(0.95)';
-
-      readerModal.classList.remove('opacity-100');
-      readerModal.classList.add('opacity-0');
-
-      setTimeout(() => {
-        readerModal.classList.add('hidden');
-        bookCoverFront.style.transform = 'rotateY(0deg)';
-        currentPostId = null;
-      }, 300);
-    }
-
-    // Attach click triggers to book covers & cards
-    document.querySelectorAll('.paper-notebook').forEach((wrapper) => {
-      wrapper.addEventListener('click', () => {
-        const postId = wrapper.getAttribute('data-post-id');
-        if (postId) openBook(postId);
       });
     });
-
-    document.querySelectorAll('.open-book-trigger').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const postId = btn.getAttribute('data-post-id');
-        if (postId) openBook(postId);
-      });
-    });
-
-    // Close handlers
-    btnCloseReader?.addEventListener('click', closeBook);
-    btnFinishReading?.addEventListener('click', closeBook);
-    modalBackdrop?.addEventListener('click', closeBook);
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !readerModal.classList.contains('hidden')) {
-        closeBook();
-      }
-    });
-
-    // Font size controls in reader
-    let currentFontSize = 16;
-    const fontInc = document.getElementById('font-size-inc');
-    const fontDec = document.getElementById('font-size-dec');
-    const renderedContainer = document.getElementById('reader-rendered-content');
-
-    fontInc?.addEventListener('click', () => {
-      if (currentFontSize < 24) {
-        currentFontSize += 2;
-        renderedContainer.style.fontSize = `${currentFontSize}px`;
-      }
-    });
-
-    fontDec?.addEventListener('click', () => {
-      if (currentFontSize > 13) {
-        currentFontSize -= 2;
-        renderedContainer.style.fontSize = `${currentFontSize}px`;
-      }
-    });
-
-    // Check if URL has ?read=id to automatically open book
-    const readParam = urlParams.get('read');
-    if (readParam) {
-      setTimeout(() => openBook(readParam), 400);
-    }
   });
 </script>

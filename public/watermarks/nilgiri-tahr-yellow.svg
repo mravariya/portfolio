@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" fill="#B07B37" color="#B07B37">
+    
+        <g stroke="none">
+            <!-- Curved backward horns (signature of Western Ghats tahr) -->
+            <path d="M 140 85 C 130 50, 115 35, 95 30 C 90 30, 95 45, 110 65 C 120 80, 130 90, 135 95 Z"/>
+            <path d="M 160 85 C 170 50, 185 35, 205 30 C 210 30, 205 45, 190 65 C 180 80, 170 90, 165 95 Z"/>
+            <!-- Alert mountain goat head -->
+            <path d="M 150 90 C 135 90, 125 105, 125 125 C 125 145, 140 165, 150 170 C 160 165, 175 145, 175 125 C 175 105, 165 90, 150 90 Z" opacity="0.6"/>
+            <circle cx="138" cy="118" r="3.5"/>
+            <circle cx="162" cy="118" r="3.5"/>
+            <!-- 'Saddleback' silvery dorsal patch & muscular body -->
+            <path d="M 125 160 C 100 180, 85 210, 80 250 L 220 250 C 215 210, 200 180, 175 160 Z" opacity="0.35"/>
+            <!-- Crag precipice ledge -->
+            <path d="M 50 260 L 250 260 L 230 275 L 70 275 Z" opacity="0.5"/>
+        </g>
+        
+</svg>

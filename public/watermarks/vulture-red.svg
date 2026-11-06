@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" fill="#B85D43" color="#B85D43">
+    
+        <g stroke="none">
+            <!-- Soaring broad wingspan with slotted primary feathers -->
+            <path d="M 150 120 C 120 100, 60 70, 25 90 C 15 110, 30 140, 65 150 C 95 160, 130 150, 150 160 C 170 150, 205 160, 235 150 C 270 140, 285 110, 275 90 C 240 70, 180 100, 150 120 Z" opacity="0.4"/>
+            <!-- Primary feather slots -->
+            <path d="M 25 90 L 15 80 M 35 95 L 20 88 M 45 102 L 28 98 M 275 90 L 285 80 M 265 95 L 280 88 M 255 102 L 272 98" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <!-- Bare neck and hooked raptor bill -->
+            <path d="M 145 120 C 142 100, 145 80, 150 75 C 155 80, 158 100, 155 120 Z"/>
+            <path d="M 150 75 C 145 70, 148 60, 150 60 C 155 60, 158 68, 155 72 L 150 78 Z"/>
+            <!-- White ruff collar -->
+            <circle cx="150" cy="120" r="12" opacity="0.7"/>
+            <!-- Broad fan tail -->
+            <path d="M 135 160 L 125 210 L 175 210 L 165 160 Z"/>
+        </g>
+        
+</svg>

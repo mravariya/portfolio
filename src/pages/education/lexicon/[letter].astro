@@ -1,0 +1,156 @@
+---
+import { EDUCATOR_LEXICON } from '../../../data/educatorLexicon';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return EDUCATOR_LEXICON.map((item, idx) => {
+    const prev = EDUCATOR_LEXICON[(idx - 1 + EDUCATOR_LEXICON.length) % EDUCATOR_LEXICON.length];
+    const next = EDUCATOR_LEXICON[(idx + 1) % EDUCATOR_LEXICON.length];
+    return {
+      params: { letter: item.letter.toLowerCase() },
+      props: { item, prev, next },
+    };
+  });
+}
+
+const { item, prev, next } = Astro.props;
+---
+
+<BaseLayout
+  title={`Letter ${item.charPair} — Educational Lexicon & Toolbox | Mahesh Ravariya`}
+  description={`Comprehensive educational lexicon, cognitive routines, and pedagogy for Letter ${item.charPair}. Dedicated terms and articles by Mahesh Ravariya.`}
+>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    
+    <!-- Top Navigation & Breadcrumbs -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-4 border-b border-[var(--border-color)]">
+      <a
+        href="/education#lexicon-section"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-full font-mono text-xs font-semibold bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--accent)] hover:border-[var(--accent)] hover:-translate-x-1 transition-all shadow-2xs"
+      >
+        <span>←</span>
+        <span>Back to Education & Lexicon</span>
+      </a>
+
+      <!-- Quick Letter Switcher -->
+      <div class="flex items-center gap-3">
+        <a
+          href={`/education/lexicon/${prev.letter.toLowerCase()}`}
+          class="inline-flex items-center gap-1 px-3 py-1 rounded-md font-mono text-xs font-bold bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent)] transition-all"
+          title={`Previous: Letter ${prev.charPair}`}
+        >
+          <span>←</span>
+          <span>{prev.charPair}</span>
+        </a>
+        <span class="font-mono text-xs font-bold text-[var(--accent)]">{item.charPair}</span>
+        <a
+          href={`/education/lexicon/${next.letter.toLowerCase()}`}
+          class="inline-flex items-center gap-1 px-3 py-1 rounded-md font-mono text-xs font-bold bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent)] transition-all"
+          title={`Next: Letter ${next.charPair}`}
+        >
+          <span>{next.charPair}</span>
+          <span>→</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Letter Hero Header Banner -->
+    <header class="p-6 sm:p-10 rounded-3xl border border-[var(--border-color)] bg-[var(--bg-surface)] shadow-md mb-12 relative overflow-hidden">
+      <!-- Background Wildlife Watermark -->
+      <div class="absolute right-0 top-0 bottom-0 w-1/3 max-w-[280px] pointer-events-none opacity-20 dark:opacity-15 flex items-center justify-center p-4 overflow-hidden">
+        <img
+          src={item.watermark}
+          alt=""
+          aria-hidden="true"
+          width="280"
+          height="280"
+          loading="lazy"
+          decoding="async"
+          class="w-full h-full object-contain select-none"
+        />
+      </div>
+
+      <div class="relative z-10 max-w-2xl">
+        <div class="flex flex-wrap items-center gap-2.5 mb-4">
+          <span
+            class="px-3 py-1 rounded-full font-mono text-xs font-bold uppercase tracking-wider border shadow-2xs"
+            style={`background-color: ${item.accent}15; color: ${item.accent}; border-color: ${item.accent}30;`}
+          >
+            Postcard Ticket #{item.ticketNo} • {item.denomination}
+          </span>
+          <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-muted)]">
+            {item.endangeredSpecies} ({item.scientificName})
+          </span>
+        </div>
+
+        <div class="flex items-baseline gap-4 mb-3">
+          <h1
+            class="text-5xl sm:text-7xl font-bold tracking-tight text-[var(--text-primary)]"
+            style={`font-family: ${item.fontFamily}; font-weight: ${item.fontWeight || '700'}; font-style: ${item.fontStyle || 'normal'}; color: ${item.accent};`}
+          >
+            {item.charPair}
+          </h1>
+          <span class="font-display font-bold text-2xl sm:text-3xl text-[var(--text-primary)]">
+            — Lexicon Index
+          </span>
+        </div>
+
+        <p class="text-base sm:text-lg text-[var(--text-secondary)] font-body leading-relaxed">
+          Curated master vocabulary, pedagogical heuristics, inquiry routines, and cognitive frameworks under letter <strong>{item.letter}</strong>.
+        </p>
+
+        <div class="mt-4 pt-4 border-t border-[var(--border-color)]/60 flex flex-wrap items-center gap-3 text-xs font-mono text-[var(--text-muted)]">
+          <span>Postmark Origin: <strong>{item.postmarkLocation}</strong></span>
+          <span>•</span>
+          <span>Conservation: <strong>{item.endangeredStatus}</strong></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Canvas (Blank Page for User's Terms & Articles) -->
+    <main class="space-y-8">
+      <div class="p-10 sm:p-16 rounded-3xl border-2 border-dashed border-[var(--border-color)] bg-[var(--bg-card)] min-h-[380px] flex flex-col items-center justify-center text-center shadow-xs">
+        <div
+          class="w-18 h-18 rounded-2xl flex items-center justify-center text-3xl font-bold text-white shadow-md mb-5"
+          style={`background-color: ${item.accent};`}
+        >
+          {item.charPair}
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)] mb-2">
+          Blank Lexicon Page for Letter {item.charPair}
+        </h2>
+        <p class="text-sm sm:text-base text-[var(--text-secondary)] font-body max-w-lg leading-relaxed mb-6">
+          This page is ready for you to write down your terms, definitions, lesson frameworks, and link your articles for letter {item.letter}.
+        </p>
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full font-mono text-xs font-semibold bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--accent)] shadow-2xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Ready for terms & markdown content</span>
+        </div>
+      </div>
+
+      <!-- Quick A to Z Alphabet Strip -->
+      <nav aria-label="Alphabetical Navigation" class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] shadow-xs">
+        <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--text-muted)] mb-3 text-center sm:text-left">
+          Jump to Another Letter:
+        </div>
+        <div class="flex flex-wrap gap-1.5 justify-center sm:justify-start">
+          {EDUCATOR_LEXICON.map((l) => (
+            <a
+              href={`/education/lexicon/${l.letter.toLowerCase()}`}
+              class={`w-8 h-8 rounded-lg font-mono text-xs font-bold flex items-center justify-center transition-all ${
+                l.letter === item.letter
+                  ? 'bg-[var(--accent)] text-white shadow-xs scale-105'
+                  : 'bg-[var(--bg-canvas)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]'
+              }`}
+              title={`Letter ${l.charPair} — ${l.endangeredSpecies}`}
+            >
+              {l.letter}
+            </a>
+          ))}
+        </div>
+      </nav>
+    </main>
+
+  </div>
+</BaseLayout>
+

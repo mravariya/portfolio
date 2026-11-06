@@ -4,9 +4,9 @@ All written content is isolated in `src/content/` and validated against Astro Co
 
 ---
 
-## 1. Adding a Blog Post
+## 1. Adding a Book / Journal Post
 
-Create a new file in `src/content/blog/<slug>.md`:
+Create a new file in `src/content/books/<slug>.md`:
 
 ```markdown
 ---
@@ -26,7 +26,7 @@ draft: false
 
 ## 2. Adding a Project to C — Code
 
-Create a new file in `src/content/projects/<slug>.md`:
+Create a new file in `src/content/code/<slug>.md`:
 
 ```markdown
 ---

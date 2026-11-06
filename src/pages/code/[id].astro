@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
-  const items = await getCollection('projects');
+  const items = await getCollection('code');
   return items.map((item) => ({
     params: { id: item.id },
     props: { item },

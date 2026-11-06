@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" fill="#B85D43" color="#B85D43">
+    
+        <g stroke="none">
+            <!-- Magnificent Kashmir Stag Antlers (Multi-tined) -->
+            <path d="M 130 100 C 110 60, 90 40, 70 30 M 100 65 L 80 75 M 115 50 L 105 35 M 85 45 L 75 55" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path d="M 170 100 C 190 60, 210 40, 230 30 M 200 65 L 220 75 M 185 50 L 195 35 M 215 45 L 225 55" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <!-- Deer head and noble neck -->
+            <path d="M 150 95 C 135 95, 125 110, 125 130 C 125 155, 140 180, 150 185 C 160 180, 175 155, 175 130 C 175 110, 165 95, 150 95 Z" opacity="0.6"/>
+            <!-- Alert ears -->
+            <path d="M 125 110 C 105 100, 100 115, 115 125 Z"/>
+            <path d="M 175 110 C 195 100, 200 115, 185 125 Z"/>
+            <circle cx="138" cy="125" r="3.5"/>
+            <circle cx="162" cy="125" r="3.5"/>
+            <!-- Broad chest & mountain stance -->
+            <path d="M 125 175 C 105 200, 95 240, 90 270 L 210 270 C 205 240, 195 200, 175 175 Z" opacity="0.35"/>
+        </g>
+        
+</svg>

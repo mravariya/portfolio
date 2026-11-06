@@ -30,7 +30,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           id="privacy-badge"
           class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm font-mono text-[11px] font-semibold transition-all duration-300 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 shadow-2xs select-none"
         >
-          <span id="privacy-lock-icon" class="text-xs">🔒</span>
+          <span id="privacy-lock-icon" class="text-xs">
+            <svg class="w-3 h-3 inline-block align-middle" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          </span>
           <span id="privacy-badge-text">Secure 256-Bit Encrypted Dispatch • Data Private & Protected</span>
         </span>
       </div>
@@ -441,7 +443,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     // Update privacy badge to show active encryption
     if (privacyBadge && privacyBadgeText) {
       privacyBadge.classList.add('ring-2', 'ring-emerald-500/40', 'bg-emerald-500/20');
-      privacyBadgeText.textContent = "🔒 Encrypting Dispatch Cipher • End-to-End Secure & 100% Private";
+      privacyBadgeText.textContent = "Encrypting Dispatch Cipher • End-to-End Secure & 100% Private";
     }
 
     if (ideaCursorEl) {
@@ -483,7 +485,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     // Reset privacy badge state
     if (privacyBadge && privacyBadgeText) {
       privacyBadge.classList.remove('ring-2', 'ring-emerald-500/40', 'bg-emerald-500/20');
-      privacyBadgeText.textContent = "🔒 Secure 256-Bit Encrypted Dispatch • Data Private & Protected";
+      privacyBadgeText.textContent = "Secure 256-Bit Encrypted Dispatch • Data Private & Protected";
     }
 
     await sleep(250);
@@ -691,7 +693,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     // 3. Glitch & display the final Happy Mac confirmation
     setTimeout(() => {
       triggerGlitch(
-        `[ ☻ HAPPY MAC // DISPATCH RECEIVED ]\n\nThank you for reaching out${nameStr}!\n\nI have received your request and I will respond to you within 48 working hours.\n\n— Mahesh Ravariya\n  (mahesh@mravariya.pw)`,
+        `[ HAPPY MAC // DISPATCH RECEIVED ]\n\nThank you for reaching out${nameStr}!\n\nI have received your request and I will respond to you within 48 working hours.\n\n— Mahesh Ravariya\n  (mahesh@mravariya.pw)`,
         "> STATUS: 200 OK • DELIVERED"
       );
 

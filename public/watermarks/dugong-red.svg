@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" fill="#B85D43" color="#B85D43">
+    
+        <g stroke="none">
+            <!-- Hydrodynamic sea cow body -->
+            <path d="M 60 150 C 70 120, 110 100, 160 105 C 210 110, 255 135, 265 160 C 265 185, 220 205, 160 200 C 110 195, 70 180, 60 150 Z" opacity="0.45"/>
+            <!-- Broad muzzle and head -->
+            <path d="M 230 135 C 255 140, 275 155, 270 175 C 260 190, 240 185, 225 175 Z"/>
+            <circle cx="245" cy="150" r="3.5"/>
+            <!-- Pectoral flipper -->
+            <path d="M 185 180 C 180 215, 155 230, 145 220 C 140 210, 155 185, 170 175 Z" opacity="0.7"/>
+            <!-- Fluked dolphin-like tail -->
+            <path d="M 80 150 C 55 145, 30 125, 25 110 C 20 125, 35 150, 45 155 C 35 160, 20 185, 25 200 C 30 185, 55 165, 80 160 Z"/>
+            <!-- Marine water ripples -->
+            <path d="M 110 80 Q 150 70 190 80 M 130 230 Q 170 240 210 230" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/>
+        </g>
+        
+</svg>

@@ -3,8 +3,8 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ContourOverlay from '../../components/ContourOverlay.astro';
 
-// Fetch all projects from collection
-const allProjectsRaw = await getCollection('projects');
+// Fetch all code projects from collection
+const allProjectsRaw = await getCollection('code');
 
 // Extract pinned projects (Top 3)
 const pinnedProjects = allProjectsRaw
@@ -133,12 +133,14 @@ const imageMap: Record<number, string> = {
 
       {allProjectsRaw.length === 0 && (
         <div class="p-12 sm:p-20 text-center font-mono border-t border-[var(--border-color)] bg-[var(--bg-surface)]">
-          <span class="text-4xl mb-4 block">📦</span>
+          <div class="w-12 h-12 rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] flex items-center justify-center mx-auto mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          </div>
           <h2 class="text-xl sm:text-2xl font-bold uppercase tracking-tight text-[var(--text-primary)] mb-2">
             No Repositories Indexed Yet
           </h2>
           <p class="text-xs sm:text-sm text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed mb-4">
-            Add Markdown (<code>.md</code>) files to <code>src/content/projects/</code> to register packages in this catalogue.
+            Add Markdown (<code>.md</code>) files to <code>src/content/code/</code> to register packages in this catalogue.
           </p>
           <span class="text-xs font-bold text-[var(--accent)] uppercase tracking-widest">// SYSTEM STANDBY</span>
         </div>
@@ -386,7 +388,7 @@ const imageMap: Record<number, string> = {
         <div class="flex items-center gap-4">
           <a href="/code" class="hover:underline text-[var(--text-secondary)] hover:text-[var(--accent)]">TOP OF PAGE ↑</a>
           <span>•</span>
-          <a href="/contact" class="hover:underline text-[var(--text-secondary)] hover:text-[var(--accent)]">CONTACT TERMINAL →</a>
+          <a href="/get-in-touch" class="hover:underline text-[var(--text-secondary)] hover:text-[var(--accent)]">GET IN TOUCH →</a>
         </div>
       </div>
     </div>

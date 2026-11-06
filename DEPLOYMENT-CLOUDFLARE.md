@@ -75,16 +75,16 @@ Because `.pw` is an ICANN top-level domain registered through Unstoppable Domain
 1. Once the DNS record is saved in Unstoppable Domains, return to the **Custom domains** tab in Cloudflare Pages.
 2. Cloudflare will detect the DNS record and automatically issue a free **Universal SSL/TLS Certificate** for HTTPS.
 3. Your portfolio is now live at:
-   👉 **`https://mravariya.pw`**
-   👉 **`https://www.mravariya.pw`**
+   - **`https://mravariya.pw`**
+   - **`https://www.mravariya.pw`**
 
 ---
 
-## Part 5: Future Blog Publishing Workflow
+## Part 5: Future Book & Post Publishing Workflow
 
-Every time you want to publish a new blog post:
-1. Simply add a `.md` file to `src/content/blog/` (e.g. `src/content/blog/my-new-post.md`).
-2. Add any pictures to `public/images/blog/`.
+Every time you want to publish a new post or reflection:
+1. Simply add a `.md` file to `src/content/books/` (e.g. `src/content/books/my-new-post.md`).
+2. Add any pictures to `public/images/`.
 3. Commit and push:
    ```bash
    git add .

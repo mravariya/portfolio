@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" fill="#B85D43" color="#B85D43">
+    
+        <g stroke="none">
+            <!-- Long crocodilian body -->
+            <path d="M 50 160 C 80 140, 130 135, 180 140 C 210 145, 250 148, 280 150 C 285 152, 285 155, 280 156 C 250 158, 210 160, 180 165 C 130 170, 80 175, 50 160 Z" opacity="0.4"/>
+            <!-- Distinctive slender elongated snout with 'ghara' bulb at tip -->
+            <circle cx="282" cy="153" r="6"/>
+            <!-- Serrated scutes along dorsal ridge -->
+            <path d="M 70 145 L 80 135 L 90 145 L 100 135 L 110 145 L 120 135 L 130 145 L 140 135 L 150 145 L 160 135 L 170 145" stroke="currentColor" stroke-width="3" fill="none"/>
+            <!-- Eyes on top of head -->
+            <circle cx="205" cy="142" r="4"/>
+            <!-- Webbed swimming legs -->
+            <path d="M 160 165 C 165 190, 180 205, 195 200 C 195 185, 180 170, 170 165 Z"/>
+            <path d="M 100 165 C 105 190, 120 205, 135 200 C 135 185, 120 170, 110 165 Z"/>
+            <!-- Sweeping tail -->
+            <path d="M 60 160 C 40 160, 25 175, 20 195 C 30 185, 45 170, 60 165 Z"/>
+        </g>
+        
+</svg>

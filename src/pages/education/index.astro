@@ -1,83 +1,3049 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { EDUCATOR_LEXICON } from '../../data/educatorLexicon';
+import {
+  PERIODIC_TABLE_TOOLS,
+  ATL_GROUPS_META,
+  type ATLGroup,
+  type AccessModel,
+  type CurriculumLevel,
+  type SubjectArea,
+  type ToolEntry
+} from '../../data/periodicTableTools';
 
-const items = await getCollection('education');
+// Fetch any optional markdown articles from src/content/education
+const collectionItems = await getCollection('education').catch(() => []);
+
+// 1. Courses Mahesh Teaches & Leads
+const courses = [
+  {
+    id: 'computing',
+    code: 'COMP-PRI/SEC',
+    title: 'Computing',
+    level: 'Primary & Lower Secondary (Grades 5 — 8)',
+    tagline: 'Computational Thinking, Algorithmic Abstraction & Creative Making',
+    color: 'from-amber-500/20 to-orange-500/10',
+    accent: '#f59e0b',
+    symbol: 'Cp',
+    desc: 'Foundational computational literacy emphasizing pattern recognition, problem decomposition, and algorithmic logic before syntax. Bridging visual block environments into structured Python reasoning.',
+    modules: [
+      'Algorithmic Logic & Flowchart Modeling',
+      'Decomposition & Abstraction Strategies',
+      'Block-to-Text Syntax Bridges (Scratch → Python)',
+      'Digital Safety & Creative Computing'
+    ],
+    outcomes: 'Learners articulate step-by-step algorithms, debug procedural faults independently, and view computers as expressive creative mediums rather than mere consumption devices.'
+  },
+  {
+    id: 'digital-literacy',
+    code: 'DIGI-LIT',
+    title: 'Digital Literacy',
+    level: 'Middle School & Secondary (Grades 6 — 10)',
+    tagline: 'Critical Inquiry, Cyber Hygiene & Informed Global Citizenship',
+    color: 'from-cyan-500/20 to-blue-500/10',
+    accent: '#06b6d4',
+    symbol: 'Dl',
+    desc: 'Empowering students to critically interrogate digital information, understand privacy economics, practice cyber safety, and evaluate synthetic media and automated algorithms with ethical maturity.',
+    modules: [
+      'Source Triangulation & Synthetic Media Detection',
+      'Digital Footprint, Privacy & Data Economics',
+      'Cyber Hygiene, Cryptographic Basics & Phishing Defense',
+      'Equitable Online Collaboration & Communication Ethics'
+    ],
+    outcomes: 'Students navigate the contemporary information ecosystem with discernment, recognizing algorithmic bias, verifying claims, and protecting personal telemetry.'
+  },
+  {
+    id: 'design-thinking',
+    code: 'DT-LAB',
+    title: 'Design Thinking',
+    level: 'Cross-Disciplinary (Grades 6 — 12 & Educator PD)',
+    tagline: 'Human-Centered Empathy, Rapid Prototyping & Generative Problem Solving',
+    color: 'from-rose-500/20 to-pink-500/10',
+    accent: '#f43f5e',
+    symbol: 'Dt',
+    desc: 'Grounded in Stanford d.school and IDEO methodologies adapted for K-12. Learners practice ethnography, empathy mapping, problem reframing, low-fidelity paper prototyping, and iterative user testing.',
+    modules: [
+      'Empathize: User Fieldwork, Interviews & Observations',
+      'Define: Point-of-View (POV) & How-Might-We (HMW) Statements',
+      'Ideate: Lateral Brainstorming & Bodystorming Protocols',
+      'Prototype & Test: Cardboard-to-Code Iterative Sprints'
+    ],
+    outcomes: 'Learners embrace ambiguity, treat failure as iterative data, and build solutions grounded in genuine stakeholder needs rather than preconceived assumptions.'
+  },
+  {
+    id: 'computer-science',
+    code: 'CIE 0478 / 9618',
+    title: 'Computer Science',
+    level: 'Cambridge IGCSE & AS/A Level (Grades 9 — 12)',
+    tagline: 'Rigorous Software Engineering, von Neumann Architecture & Abstract Data Types',
+    color: 'from-emerald-500/20 to-teal-500/10',
+    accent: '#10b981',
+    symbol: 'Cs',
+    desc: 'Comprehensive preparation for Cambridge International examinations. Blending deep hardware comprehension (logic gates, assembly, processor pipelining) with advanced Python OOP, recursion, and ADTs.',
+    modules: [
+      'Python OOP, Recursion, Big-O Complexity & Searching/Sorting',
+      'Computer Architecture, Fetch-Decode-Execute & Register Transfers',
+      'Boolean Algebra, Karnaugh Maps & Sequential Logic',
+      'Networks, TCP/IP Protocols, Cyber Security & Cryptography'
+    ],
+    outcomes: '100% syllabus mastery with rigorous problem-solving stamina. Students build production-grade CLI tools, relational systems, and write pristine exam-ready pseudocode.'
+  },
+  {
+    id: 'design-technology',
+    code: 'DT-MAKER',
+    title: 'Design Technology',
+    level: 'Makerspace & Secondary STEM (Grades 7 — 10)',
+    tagline: 'Physical Computing, Hardware Interfacing & Material Synthesis',
+    color: 'from-violet-500/20 to-purple-500/10',
+    accent: '#8b5cf6',
+    symbol: 'Dy',
+    desc: 'The tangible intersection of code and physical matter. Students combine microcontrollers, sensor arrays, CAD modeling, and laser/3D printing to create automated real-world artifacts.',
+    modules: [
+      'BBC micro:bit & Arduino Embedded C / MicroPython',
+      'Sensors (Ultrasonic, PIR, DHT11) & Actuators (Servos, Relays)',
+      'CAD Modeling with Tinkercad & Fusion 360',
+      'Rapid Physical Prototyping & Iterative Mechanism Design'
+    ],
+    outcomes: 'Demystifying the physical world. Learners confidently wire circuits, write embedded firmware, and construct physical systems that respond dynamically to environmental sensors.'
+  },
+  {
+    id: 'ict',
+    code: 'CIE 0417',
+    title: 'Information & Communication Technology',
+    level: 'Cambridge IGCSE (Grades 9 — 10)',
+    tagline: 'Systems Administration, Automated Relational Databases & Web Authoring',
+    color: 'from-blue-500/20 to-indigo-500/10',
+    accent: '#3b82f6',
+    symbol: 'Ic',
+    desc: 'Mastery of professional productivity architectures, relational schema design in MS Access, advanced formulaic automation in Excel, and semantic web development according to Cambridge standards.',
+    modules: [
+      'Relational Database Modeling, SQL Queries & Parametric Reports',
+      'Data Analysis: Nested Lookups, Array Formulas & Validation Rules',
+      'Semantic HTML5 & CSS Layout Production under Exam Constraints',
+      'Document Production, Mail Merge & Corporate Communications'
+    ],
+    outcomes: 'High-speed professional precision. Students build robust data schemas, automate complex clerical calculations, and pass rigorous 2.5-hour hands-on practical assessments.'
+  },
+  {
+    id: 'it',
+    code: 'CIE 9626',
+    title: 'Information Technology',
+    level: 'Cambridge International AS & A Level (Grades 11 — 12)',
+    tagline: 'Enterprise Relational Normalization, System Lifecycles & Expert Systems',
+    color: 'from-red-500/20 to-amber-500/10',
+    accent: '#ef4444',
+    symbol: 'It',
+    desc: 'Advanced systems analysis. Deep theoretical investigations into Third Normal Form (3NF), relational database integrity, expert inference engines, project management methodologies (Gantt/PERT), and multimedia engineering.',
+    modules: [
+      'Relational Database Theory & 1NF/2NF/3NF Normalization',
+      'Spreadsheet Modeling with Macro Automation & Data Auditing',
+      'Expert Systems, Artificial Intelligence & Inference Engines',
+      'System Life Cycle: Analysis, Feasibility, Design, Testing & Maintenance'
+    ],
+    outcomes: 'University-level readiness for Management Information Systems (MIS) and computer applications. Students evaluate large-scale organizational architectures with analytical rigor.'
+  }
+];
+
+// 2. Charlotte Danielson Framework for Teaching (4 Domains)
+const danielsonDomains = [
+  {
+    id: 'domain-1',
+    num: '1',
+    title: 'Planning and Preparation',
+    tagline: 'Pedagogical Architecture, Diagnostic Assessment & Curriculum Design',
+    color: 'border-amber-500 text-amber-500',
+    bg: 'bg-amber-500/10',
+    components: [
+      { code: '1a', label: 'Demonstrating Knowledge of Content and Pedagogy', detail: 'Connecting Cambridge CS syllabus standards to intuitive cognitive stepping stones and computational mental models.' },
+      { code: '1b', label: 'Demonstrating Knowledge of Students', detail: 'Auditing prior coding experience, cognitive styles, linguistic diversity, and individual accessibility accommodations.' },
+      { code: '1c', label: 'Setting Instructional Outcomes', detail: 'Formulating high-rigor, Bloom-aligned learning intentions balancing procedural coding skills and conceptual abstraction.' },
+      { code: '1d', label: 'Demonstrating Knowledge of Resources', detail: 'Curating open-source compilers, interactive visualizers, Socratic prompt harnesses, and Cambridge exam archives.' },
+      { code: '1e', label: 'Designing Coherent Instruction', detail: 'Sequencing lessons via 4-stage inquiry loops: Contextual Spark → Guided Modeling → Hands-on Studio → Metacognitive Debrief.' },
+      { code: '1f', label: 'Designing Student Assessments', detail: 'Pairing real-time formative checkpoints with rubric-based performance tasks and summative past-paper benchmarking.' }
+    ]
+  },
+  {
+    id: 'domain-2',
+    num: '2',
+    title: 'The Classroom Environment',
+    tagline: 'Psychological Safety, Intellectual Vitality & Maker Culture',
+    color: 'border-emerald-500 text-emerald-500',
+    bg: 'bg-emerald-500/10',
+    components: [
+      { code: '2a', label: 'Creating an Environment of Respect and Rapport', detail: 'Fostering a studio atmosphere where bugs and compilation errors are celebrated as diagnostic milestones.' },
+      { code: '2b', label: 'Establishing a Culture for Learning', detail: 'Instilling pride in elegant algorithmic craft, clean code conventions, and relentless perseverance through hard problems.' },
+      { code: '2c', label: 'Managing Classroom Procedures', detail: 'Seamless routines for pair-programming rotations, Git repository branching, lab hardware checkouts, and clean desks.' },
+      { code: '2d', label: 'Managing Student Behavior', detail: 'Proactive engagement through authentic inquiry; clear mutual norms rooted in respect, digital citizenship, and collaboration.' },
+      { code: '2e', label: 'Organizing Physical and Digital Space', detail: 'Dual-screen lab architecture, collaborative whiteboards, organized cloud workspaces (Google Drive/GitHub/Toddle), and assistive tools.' }
+    ]
+  },
+  {
+    id: 'domain-3',
+    num: '3',
+    title: 'Instruction',
+    tagline: 'Socratic Inquiry, Higher-Order Thinking & Feedback Loops',
+    color: 'border-blue-500 text-blue-500',
+    bg: 'bg-blue-500/10',
+    components: [
+      { code: '3a', label: 'Communicating with Students', detail: 'Lucid, precise technical explanations paired with vivid physical analogies (e.g., stacks as trays, queues as BEST bus lines).' },
+      { code: '3b', label: 'Using Questioning and Discussion Techniques', detail: 'Applying Socratic dialogue: "What assumptions did you feed into this loop?", "Why does line 14 cause stack overflow?"' },
+      { code: '3c', label: 'Engaging Students in Learning', detail: 'Project-based maker challenges; learners construct real simulation engines, cryptography decoders, and data pipelines.' },
+      { code: '3d', label: 'Using Assessment in Instruction', detail: 'Immediate live code annotations, peer rubrics, and diagnostic exit tickets identifying misconceptions before they calcify.' },
+      { code: '3e', label: 'Demonstrating Flexibility and Responsiveness', detail: 'Pivoting lesson pacing based on live telemetry, scaffolding struggling pairs while launching extension challenges for advanced coders.' }
+    ]
+  },
+  {
+    id: 'domain-4',
+    num: '4',
+    title: 'Professional Responsibilities',
+    tagline: 'Reflective Synthesis, Community Leadership & Continuous Mastery',
+    color: 'border-rose-500 text-rose-500',
+    bg: 'bg-rose-500/10',
+    components: [
+      { code: '4a', label: 'Reflecting on Teaching', detail: 'Maintaining a daily pedagogical reflection log; analyzing student code submissions to refine tomorrow\'s instruction.' },
+      { code: '4b', label: 'Maintaining Accurate Records', detail: 'Transparent tracking of syllabus milestones, formative competencies, Cambridge assessment rubrics, and portfolio artifacts.' },
+      { code: '4c', label: 'Communicating with Families', detail: 'Proactive student achievement digests, demystifying computing curricula, and hosting showcase demo days for parents.' },
+      { code: '4d', label: 'Participating in a Professional Community', detail: 'Facilitating teacher workshops on AI in education, mentoring novice educators, and contributing to Devfolio/MLH hackathons.' },
+      { code: '4e', label: 'Growing and Developing Professionally', detail: 'Ongoing study in M.Sc Data Science & Analytics; continuous exploration of LLM pedagogical harnesses and cognitive science.' },
+      { code: '4f', label: 'Showing Professionalism', detail: 'Upholding strict ethical integrity, student data confidentiality, and championing equity in STEM and technology access.' }
+    ]
+  }
+];
+
+// 3. Approaches to Learning (ATL) Skills (IB MYP & DP Framework)
+const atlSkillClusters = [
+  {
+    id: 'thinking',
+    num: '01',
+    sym: 'Th',
+    title: 'Thinking Skills',
+    tagline: 'Critical Inquiry, Creative Algorithmic Synthesis & Metacognitive Regulation',
+    color: 'from-blue-600/20 to-indigo-600/10',
+    border: 'border-blue-500',
+    accent: '#3b82f6',
+    subSkills: [
+      { name: 'Critical Thinking', desc: 'Decomposing intricate computational problem spaces, identifying edge cases, evaluating algorithmic complexity, and testing assertions against empirical boundary conditions.' },
+      { name: 'Creative Thinking', desc: 'Generating novel, elegant software architectures, brainstorming lateral prototypes in maker labs, and combining disparate physical sensors into unified IoT systems.' },
+      { name: 'Transfer of Knowledge', desc: 'Applying abstract algorithmic logic mastered in block code (Scratch) into textual Python, Embedded C for microcontrollers, and relational SQL queries.' },
+      { name: 'Metacognitive Reflection', desc: 'Consciously auditing one’s own cognitive trace during debugging: asking "What incorrect mental model did I assume when drafting line 24?"' }
+    ],
+    studentIndicator: 'Students independently decompose multi-stage programming assignments, construct dry-run trace tables before executing code, and justify Big-O efficiency choices.',
+    teacherPrompt: '"Before you modify line 15, explain what variable state you expected the interpreter to hold. Where does expected reality diverge from actual execution?"',
+    curricula: ['IB MYP Criteria A & B', 'IB DP Paper 1 & 2', 'Cambridge 0478 Paper 2', 'Cambridge 9618 Paper 3 & 4']
+  },
+  {
+    id: 'communication',
+    num: '02',
+    sym: 'Co',
+    title: 'Communication Skills',
+    tagline: 'Technical Articulation, Architectural Pseudocode & Peer Walkthroughs',
+    color: 'from-rose-600/20 to-red-600/10',
+    border: 'border-rose-500',
+    accent: '#f43f5e',
+    subSkills: [
+      { name: 'Technical Writing & Pseudocode', desc: 'Authoring pristine, language-agnostic pseudocode adhering strictly to Cambridge and IB standards; documenting clear API function docstrings.' },
+      { name: 'Information Literacy & Presentation', desc: 'Communicating complex system workflows to non-technical stakeholders via system flowcharts, data flow diagrams (DFDs), and wireframes.' },
+      { name: 'Digital Collaboration Etiquette', desc: 'Writing disciplined semantic Git commit messages (feat, fix, docs), drafting descriptive pull request summaries, and providing constructive code review feedback.' },
+      { name: 'Multi-Modal Expression', desc: 'Synthesizing technical findings into asynchronous screencast walkthroughs, visual wallcharts, and interactive web dashboards.' }
+    ],
+    studentIndicator: 'Students present 3-minute lightning demos explaining their algorithmic decisions with technical vocabulary (encapsulation, recursion, parameters) without relying on vague jargon.',
+    teacherPrompt: '"Walk the room through your call stack as if you are the Python virtual machine: what values are passed into the argument tuple?"',
+    curricula: ['IB MYP Criterion C', 'IB DP Criterion D', 'Cambridge 0417 ICT', 'Cambridge 9626 IT']
+  },
+  {
+    id: 'social',
+    num: '03',
+    sym: 'So',
+    title: 'Social Skills',
+    tagline: 'Driver-Navigator Pair Programming, Conflict Resolution & Empathetic Making',
+    color: 'from-emerald-600/20 to-teal-600/10',
+    border: 'border-emerald-500',
+    accent: '#10b981',
+    subSkills: [
+      { name: 'Pair Programming Collaboration', desc: 'Practicing agile Driver-Navigator rotations where one student types while the partner scans logic, edge cases, and architectural adherence.' },
+      { name: 'Social-Emotional Resilience', desc: 'Maintaining mutual respect, patience, and positive psychological safety when team code fails compiler checks or hardware wiring shorts out.' },
+      { name: 'Human-Centered Empathy', desc: 'Conducting sensitive, active-listening interviews with authentic users to surface latent accessibility barriers during Design Thinking sprints.' },
+      { name: 'Consensus Building & Resolution', desc: 'Negotiating divergent engineering perspectives through objective empirical benchmarking rather than personal debate.' }
+    ],
+    studentIndicator: 'Teams seamlessly rotate keyboards every 10 minutes without friction, actively celebrate their partner’s debugging breakthroughs, and build inclusive solutions for neurodiverse peers.',
+    teacherPrompt: '"Navigator, what subtle edge case or boundary hazard is your Driver currently exposed to? How might we guard against it together?"',
+    curricula: ['IB MYP Collaborative Units', 'IB DP Group 4 Project', 'Makerspace Sprints', 'Hackathon Teams']
+  },
+  {
+    id: 'self-management',
+    num: '04',
+    sym: 'Sm',
+    title: 'Self-Management Skills',
+    tagline: 'Milestone Organization, Affective Stamina & Growth Mindset in Failure',
+    color: 'from-amber-600/20 to-yellow-600/10',
+    border: 'border-amber-500',
+    accent: '#f59e0b',
+    subSkills: [
+      { name: 'Project Organization & Timeboxing', desc: 'Decomposing multi-month software deliverables into sprint backlogs, maintaining Kanban boards (Trello/Notion), and meeting staged Git milestones.' },
+      { name: 'Affective Emotional Regulation', desc: 'Managing frustration and cognitive fatigue when encountering cryptic stack traces, reframing compiler rejections as neutral diagnostic telemetry.' },
+      { name: 'Mindfulness & Lab Focus', desc: 'Sustaining deep work focus in open computer labs, eliminating digital distractions, and managing time-on-task effectively.' },
+      { name: 'Resilience & Iterative Persistence', desc: 'Embracing bugs and test suite rejections as indispensable natural stepping stones toward ultimate algorithmic robustness.' }
+    ],
+    studentIndicator: 'Students encounter a runtime SyntaxError or IndexError, pause without panicking, read the line number calmly, and consult documentation before soliciting teacher intervention.',
+    teacherPrompt: '"Take a deep breath. The compiler is not criticizing your intelligence; it is simply an obedient machine asking for precision. What is line 42 telling us?"',
+    curricula: ['IB MYP Criterion B Planning', 'IB DP Criterion B Record of Tasks', 'Cambridge Exam Stamina']
+  },
+  {
+    id: 'research',
+    num: '05',
+    sym: 'Re',
+    title: 'Research Skills',
+    tagline: 'Information Literacy, Model Provenance, Data Ethics & Source Verification',
+    color: 'from-purple-600/20 to-violet-600/10',
+    border: 'border-purple-500',
+    accent: '#8b5cf6',
+    subSkills: [
+      { name: 'Technical Information Literacy', desc: 'Formulating precise developer queries, navigating official language documentation (Python docs, MDN, W3C), and filtering deprecated StackOverflow snippets.' },
+      { name: 'Critical Interrogation of AI Outputs', desc: 'Evaluating LLM-synthesized code with skepticism: auditing generated functions for security vulnerabilities, hallucinations, and licensing compliance.' },
+      { name: 'Data Ethics & Model Provenance', desc: 'Documenting the origin, sampling bias, and consent parameters of training datasets used in student machine learning models.' },
+      { name: 'Academic Honesty & Attribution', desc: 'Correctly citing open-source libraries, adhering to MIT/GPL/Apache licenses, and maintaining transparent provenance logs.' }
+    ],
+    studentIndicator: 'Students cross-reference code snippets against official language documentation, cite algorithmic provenance, and rigorously test any AI-suggested helper before integration.',
+    teacherPrompt: '"Where did this algorithm originate? What open-source license governs its reuse, and what edge cases did the language documentation warn against?"',
+    curricula: ['IB MYP Criterion A', 'IB DP Criterion A & C', 'Cambridge 9618 Ethics & AI', 'NEP 2020 Digital Literacy']
+  }
+];
+
+// 4. Periodic Table of Educational Tools (PTTT) - Master Dataset of 118 Elements across 5 ATL Groups
+const periodicTools = PERIODIC_TABLE_TOOLS;
+
+// Computed Statistics for Directory Telemetry
+const totalToolsCount = periodicTools.length;
+const openToolsCount = periodicTools.filter((t) => t.accessModel === 'OPEN').length;
+const freeToolsCount = periodicTools.filter((t) => t.accessModel === 'FREE').length;
+const eduToolsCount = periodicTools.filter((t) => t.accessModel === 'EDU').length;
+const freemiumToolsCount = periodicTools.filter((t) => t.accessModel === 'FREEMIUM').length;
+
+// 4. Free Tools & Learning Packs (Section 6)
+const freePacks = [
+  {
+    id: 'pack-1',
+    badge: 'CHEATSHEET',
+    code: 'PY.01',
+    title: 'Cambridge CS 0478/9618 Python Codex',
+    category: 'Computer Science',
+    desc: 'Complete 24-page high-density reference guide. Covers 100% of Cambridge Python syllabus requirements: linear/binary search, bubble/insertion sort, 1D/2D arrays, file I/O, recursion, and object-oriented syntax.',
+    features: ['Cambridge Exam-Compliant Conventions', 'Trace Table Walkthroughs', 'Common Error Traps & Fixes'],
+    linkText: 'Download Python Codex (PDF)',
+    href: '/articles'
+  },
+  {
+    id: 'pack-2',
+    badge: 'TEMPLATE KIT',
+    code: 'VT.02',
+    title: 'Harvard Visible Thinking Digital Canvases',
+    category: 'Pedagogy & Thinking',
+    desc: 'Ready-to-use digital templates for See-Think-Wonder, Think-Puzzle-Explore, and Claim-Support-Question formatted for Figma, Miro, and printable classroom posters.',
+    features: ['5 Digital Board Templates', 'Printable A3 Poster Layouts', 'Teacher Facilitator Guide'],
+    linkText: 'Access Canvas Templates',
+    href: '/design'
+  },
+  {
+    id: 'pack-3',
+    badge: 'PROMPT PACK',
+    code: 'AI.03',
+    title: 'Socratic AI Prompt Matrix for Teachers',
+    category: 'AI & Pedagogy',
+    desc: 'Tested system prompts that instruct LLMs (Claude, Gemini, ChatGPT) to function as patient Socratic tutors rather than answer-dispensers, nudging students toward metacognitive debugging.',
+    features: ['4 Socratic Debugging Personas', 'Plagiarism-Proof Prompt Engineering', 'Misconception Diagnostic Prompts'],
+    linkText: 'Copy Socratic Prompts',
+    href: '/articles'
+  },
+  {
+    id: 'pack-4',
+    badge: 'VISUAL SHEET',
+    code: 'DS.04',
+    title: 'Big-O Complexity & Data Structures Wallchart',
+    category: 'Algorithms',
+    desc: 'High-contrast visual comparison of O(1), O(log n), O(n), O(n log n), O(n²), and O(2ⁿ) operations across Arrays, Stacks, Queues, Linked Lists, Trees, and Hash Tables.',
+    features: ['Visual Growth Curve Diagrams', 'Worst vs Best Case Matrix', 'Memory Footprint Guide'],
+    linkText: 'View Wallchart Guide',
+    href: '/code'
+  },
+  {
+    id: 'pack-5',
+    badge: 'SPRINT PLAYBOOK',
+    code: 'DT.05',
+    title: 'K-12 Design Thinking Rapid Sprint Guide',
+    category: 'Design Thinking',
+    desc: 'A complete 5-day or 90-minute design sprint framework for classrooms. Includes student empathy interview sheets, ideation scorecards, and paper prototyping rubrics.',
+    features: ['Step-by-Step Timer Schedules', 'Student Handout Worksheets', 'Assessment Rubrics'],
+    linkText: 'Download Sprint Playbook',
+    href: '/design'
+  },
+  {
+    id: 'pack-6',
+    badge: 'WORKBOOK',
+    code: 'CY.06',
+    title: 'Digital Citizenship & Cyber Safety Dossier',
+    category: 'Digital Literacy',
+    desc: 'Interactive case studies on phishing detection, synthetic media identification, personal telemetry auditing, and ethical social network behavior for secondary cohorts.',
+    features: ['8 Real-World Scenario Studies', 'Interactive Verification Checklist', 'Parent Discussion Guide'],
+    linkText: 'Access Cyber Dossier',
+    href: '/findings'
+  }
+];
 ---
 
 <BaseLayout
-  title="Education & Pedagogy — Mahesh Ravariya"
-  description="Cambridge International Computer Science mastery, pedagogical frameworks, and educational leadership by Mahesh Ravariya."
+  title="Education & Pedagogy Sanctuary — Mahesh Ravariya"
+  description="Exhibition of pedagogical frameworks, Cambridge International Computer Science curricula, Charlotte Danielson teaching domains, Periodic Table of Teacher Tools, and free learning packs by Mahesh Ravariya."
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 min-h-[75vh]">
-    <!-- Header -->
-    <header class="mb-14 pb-8 border-b border-[var(--border-color)]">
-      <div class="flex items-center gap-2.5 mb-3">
-        <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm font-mono text-xs font-bold bg-[var(--accent)] text-white shadow-xs">
-          E
-        </span>
-        <span class="font-mono text-xs text-[var(--accent)] uppercase tracking-widest font-semibold">
-          // PEDAGOGY & LEADERSHIP
-        </span>
+  <!-- Full-Page Container with Smooth Scroll-Snap Section Architecture -->
+  <div class="relative w-full overflow-hidden">
+
+    <!-- ========================================================================= -->
+    <!-- SECTION 1: IMMERSIVE HERO VIEW (THE EDUCATOR'S SANCTUARY)                 -->
+    <!-- ========================================================================= -->
+    <section
+      id="hero-view"
+      class="relative min-h-[calc(100vh-4rem)] flex flex-col justify-between py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-b border-[var(--border-color)] bg-[var(--bg-canvas)] transition-colors duration-500"
+    >
+      <!-- Folk Art Elephant Watermark (Wisdom & Steadfast Memory) -->
+      <div class="absolute right-2 sm:right-8 top-1/2 -translate-y-1/2 pointer-events-none select-none z-0 opacity-15 dark:opacity-25 transition-all duration-700">
+        <img
+          src="/watermarks/elephant-red.png"
+          alt=""
+          aria-hidden="true"
+          class="watermark-red w-72 sm:w-96 md:w-[480px] lg:w-[560px] h-auto object-contain"
+          loading="eager"
+          width="560"
+          height="560"
+        />
+        <img
+          src="/watermarks/elephant-yellow.png"
+          alt=""
+          aria-hidden="true"
+          class="watermark-yellow w-72 sm:w-96 md:w-[480px] lg:w-[560px] h-auto object-contain"
+          loading="eager"
+          width="560"
+          height="560"
+        />
       </div>
 
-      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-[var(--text-primary)] tracking-tight leading-tight">
-        Education & Curriculum Mastery
-      </h1>
+      <!-- Top Header Badge Strip -->
+      <div class="relative z-10 max-w-7xl mx-auto w-full flex flex-wrap items-center justify-between gap-4 pt-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] shadow-xs">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-xs bg-[var(--accent)] text-white font-mono font-bold text-xs">
+            E
+          </span>
+          <span class="font-mono text-xs uppercase tracking-widest text-[var(--accent)] font-semibold">
+            // PEDAGOGICAL SANCTUARY // SECTION E
+          </span>
+        </div>
 
-      <p class="mt-4 text-base sm:text-lg text-[var(--text-secondary)] max-w-3xl leading-relaxed">
-        Empowering learners and educators through authentic computational inquiry, Cambridge International syllabus benchmarking, and modern AI pedagogical frameworks.
-      </p>
-    </header>
+        <!-- Devnagari Sanskrit Pedagogy Maxim -->
+        <div class="inline-flex items-center gap-2 text-xs font-mono text-[var(--text-muted)] bg-[var(--bg-surface)] px-3 py-1 rounded-xs border border-[var(--border-color)]/60">
+          <span class="text-[var(--accent)] font-bold">॥</span>
+          <span class="italic tracking-wide">विद्या ददाति विनयं विनयाद्याति पात्रताम्</span>
+          <span class="text-[var(--accent)] font-bold">॥</span>
+        </div>
+      </div>
 
-    {items.length === 0 && (
-      <div class="py-20 text-center border border-dashed border-[var(--border-color)] rounded-2xl bg-[var(--bg-surface)] p-8 max-w-2xl mx-auto my-12">
-        <span class="text-4xl mb-4 block">🎓</span>
-        <h2 class="text-2xl font-display font-bold text-[var(--text-primary)] mb-2">No Education Modules Published Yet</h2>
-        <p class="text-sm font-body text-[var(--text-secondary)] leading-relaxed mb-4">
-          Add your Markdown (<code>.md</code>) or MDX (<code>.mdx</code>) documents to <code>src/content/education/</code> to populate this section.
+      <!-- Center Hero Statement -->
+      <div class="relative z-10 max-w-5xl mx-auto w-full my-auto py-8 sm:py-12">
+        <div class="inline-flex items-center gap-2 mb-4 px-2.5 py-1 rounded-xs bg-[var(--accent)]/10 text-[var(--accent)] font-mono text-xs font-bold uppercase tracking-wider">
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)]"></span>
+          <span>CAMBRIDGE CS • DESIGN THINKING • INQUIRY-BASED LEARNING</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-extrabold text-[var(--text-primary)] tracking-tight leading-[1.08] mb-6">
+          Architecting Minds Through <span class="text-[var(--accent)] underline decoration-[var(--border-color)] underline-offset-8">Computational</span> Inquiry.
+        </h1>
+
+        <p class="text-lg sm:text-2xl text-[var(--text-secondary)] font-body leading-relaxed max-w-3xl mb-8">
+          A classroom is neither an auditorium for passive lectures nor a factory for rote code memorization. It is an intellectual laboratory where curiosity is decomposed into algorithms, errors become fuel for metacognition, and young minds engineer solutions for real human needs.
         </p>
-        <span class="text-xs font-mono text-[var(--accent)] font-semibold uppercase tracking-wider">// Ready for curriculum modules</span>
+
+        <!-- Credentials Pills -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 font-mono text-xs text-[var(--text-secondary)]">
+          <span class="px-3 py-1.5 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] shadow-2xs">
+            Cambridge IGCSE & A Level (0478 • 9618 • 0417 • 9626)
+          </span>
+          <span class="px-3 py-1.5 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] shadow-2xs">
+            Charlotte Danielson Framework Practitioner
+          </span>
+          <span class="px-3 py-1.5 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] shadow-2xs">
+            Stanford d.school Design Thinking
+          </span>
+          <span class="px-3 py-1.5 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] shadow-2xs">
+            Harvard Project Zero Visible Thinking Routines
+          </span>
+        </div>
       </div>
-    )}
 
-    <!-- Collection Items Grid -->
-    {items.length > 0 && (
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-      {items.map((item) => (
-        <article class="flex flex-col justify-between border border-[var(--border-color)] rounded-xs bg-[var(--bg-card)] hover:border-[var(--accent)] transition-all duration-300 p-6 sm:p-8 shadow-xs hover:shadow-md group">
+      <!-- Bottom Transition Cue: Smooth Jump to Section 2 -->
+      <div class="relative z-10 max-w-7xl mx-auto w-full flex items-center justify-between pt-6 border-t border-[var(--border-color)]/60">
+        <span class="text-xs font-mono text-[var(--text-muted)] tracking-wider">
+          SCROLL OR CLICK TO PROCEED THROUGH 8 PEDAGOGICAL TIERS ↓
+        </span>
+        <a
+          href="#courses-section"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xs bg-[var(--accent)] text-white font-mono text-xs font-bold shadow-xs hover:opacity-90 transition-all group"
+        >
+          <span>VIEW COURSES I TEACH</span>
+          <span class="group-hover:translate-y-0.5 transition-transform">↓</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Traditional Indian Folk Art Border Strip -->
+    <div
+      class="w-full h-3 sm:h-4 select-none overflow-hidden border-y border-[var(--border-color)]/30"
+      style="background-image: url('/footer-border.png'); background-repeat: repeat-x; background-position: center; background-size: auto 100%;"
+      role="presentation"
+      aria-hidden="true"
+    ></div>
+
+    <!-- ========================================================================= -->
+    <!-- SECTION 2: COURSES I TEACH / WORK (DISTINCT CONTRASTING PALETTE)           -->
+    <!-- ========================================================================= -->
+    <section
+      id="courses-section"
+      class="relative py-20 px-4 sm:px-6 lg:px-8 bg-[var(--bg-surface)] border-b border-[var(--border-color)] transition-colors duration-500"
+    >
+      <div class="max-w-7xl mx-auto">
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-6 border-b border-[var(--border-color)]">
           <div>
-            <div class="flex items-center justify-between gap-3 text-xs font-mono text-[var(--text-muted)] mb-4">
-              <span class="px-2.5 py-1 rounded-xs bg-[var(--accent)]/10 text-[var(--accent)] font-semibold uppercase tracking-wider text-[11px]">
-                {item.data.curriculum || 'Cambridge International'}
-              </span>
-              <span>{item.data.focusArea || 'Computer Science'}</span>
+            <div class="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[var(--accent)] mb-2">
+              <span>● 02 // CURRICULUM PORTFOLIO</span>
             </div>
-
-            <h2 class="text-2xl font-display font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors mb-4 leading-snug">
-              <a href={`/education/${item.id}`} class="block">
-                {item.data.title}
-              </a>
+            <h2 class="text-3xl sm:text-5xl font-display font-bold text-[var(--text-primary)] tracking-tight">
+              Courses I Teach & Direct
             </h2>
+            <p class="mt-2 text-sm sm:text-base text-[var(--text-secondary)] font-body max-w-2xl">
+              From foundational primary computational inquiry to senior Cambridge AS & A Level theoretical architectures.
+            </p>
+          </div>
+          <div class="font-mono text-xs text-[var(--text-muted)]">
+            <span class="text-[var(--accent)] font-bold">7</span> SPECIALIZED CURRICULA INDEXED
+          </div>
+        </div>
 
-            <p class="text-sm text-[var(--text-secondary)] leading-relaxed font-body">
-              {item.data.description}
+        <!-- 7 Courses Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {courses.map((course, idx) => (
+            <div
+              class="group relative flex flex-col justify-between p-7 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] hover:border-[var(--accent)] transition-all duration-300 shadow-sm hover:shadow-lg"
+            >
+              <div>
+                <!-- Top Row: Chemical Symbol + Course Code -->
+                <div class="flex items-center justify-between mb-5">
+                  <span
+                    class="w-10 h-10 rounded-xs flex items-center justify-center font-mono font-extrabold text-base border shadow-2xs group-hover:scale-110 transition-transform"
+                    style={`background-color: ${course.accent}15; color: ${course.accent}; border-color: ${course.accent}40;`}
+                  >
+                    {course.symbol}
+                  </span>
+                  <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-muted)]">
+                    {course.code}
+                  </span>
+                </div>
+
+                <h3 class="text-2xl font-display font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors mb-1.5">
+                  {course.title}
+                </h3>
+                <span class="block text-xs font-mono font-semibold text-[var(--accent)] mb-3">
+                  {course.level}
+                </span>
+
+                <p class="text-xs sm:text-sm text-[var(--text-secondary)] font-body leading-relaxed mb-5">
+                  {course.desc}
+                </p>
+
+                <!-- Core Modules Bullet List -->
+                <div class="space-y-1.5 pt-4 border-t border-[var(--border-color)]/60">
+                  <span class="font-mono text-[10px] uppercase font-bold tracking-wider text-[var(--text-muted)] block mb-2">
+                    // KEY CURRICULUM MODULES
+                  </span>
+                  {course.modules.map((mod) => (
+                    <div class="flex items-start gap-2 text-xs font-body text-[var(--text-primary)]">
+                      <span class="text-[var(--accent)] font-bold">›</span>
+                      <span>{mod}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <!-- Bottom Outcome Banner -->
+              <div class="mt-6 pt-4 border-t border-[var(--border-color)]/60 text-[11px] font-mono text-[var(--text-muted)]">
+                <span class="font-bold text-[var(--text-primary)]">OUTCOME:</span> {course.outcomes}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Traditional Indian Folk Art Border Strip -->
+    <div
+      class="w-full h-3 sm:h-4 select-none overflow-hidden border-y border-[var(--border-color)]/30"
+      style="background-image: url('/footer-border.png'); background-repeat: repeat-x; background-position: center; background-size: auto 100%;"
+      role="presentation"
+      aria-hidden="true"
+    ></div>
+
+    <!-- ========================================================================= -->
+    <!-- SECTION 3: CHARLOTTE DANIELSON 4 DOMAIN TEACHING FRAMEWORK & CHECKLIST     -->
+    <!-- ========================================================================= -->
+    <section
+      id="framework-section"
+      class="relative py-20 px-4 sm:px-6 lg:px-8 bg-[var(--bg-canvas)] border-b border-[var(--border-color)] transition-colors duration-500"
+    >
+      <div class="max-w-7xl mx-auto">
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-6 border-b border-[var(--border-color)]">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[var(--accent)] mb-2">
+              <span>● 03 // PROFESSIONAL BENCHMARK</span>
+            </div>
+            <h2 class="text-3xl sm:text-5xl font-display font-bold text-[var(--text-primary)] tracking-tight">
+              Charlotte Danielson Framework for Teaching
+            </h2>
+            <p class="mt-2 text-sm sm:text-base text-[var(--text-secondary)] font-body max-w-2xl">
+              An evidence-based rubric of 22 essential components across 4 domains. Click items below to test interactive pedagogical fidelity.
             </p>
           </div>
 
-          <div class="pt-6 mt-6 border-t border-[var(--border-color)]/60 flex items-center justify-between text-xs font-mono">
-            <a
-              href={`/education/${item.id}`}
-              class="text-[var(--accent)] font-bold inline-flex items-center gap-1.5 hover:underline"
-            >
-              <span>Read Full Portfolio Case</span>
-              <span>→</span>
-            </a>
-            <span class="text-[var(--text-muted)]">Verified Impact ✓</span>
+          <!-- Dynamic Fidelity Counter -->
+          <div class="p-4 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] shadow-xs flex items-center gap-4 shrink-0">
+            <div>
+              <span class="text-[10px] font-mono uppercase font-bold text-[var(--text-muted)] block">
+                FIDELITY CHECKLIST
+              </span>
+              <span class="text-2xl font-mono font-black text-[var(--accent)]" id="fidelity-score">
+                22 / 22
+              </span>
+            </div>
+            <div class="h-8 w-px bg-[var(--border-color)]"></div>
+            <span class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold uppercase">
+              DISTINGUISHED [100%]
+            </span>
           </div>
-        </article>
-      ))}
-    </div>
-    )}
+        </div>
+
+        <!-- 4 Domains Tabs / Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {danielsonDomains.map((dom) => (
+            <div class="flex flex-col rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] overflow-hidden shadow-xs hover:border-[var(--accent)] transition-colors">
+              <!-- Domain Header -->
+              <div class="p-6 border-b border-[var(--border-color)] bg-[var(--bg-surface)]">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="w-7 h-7 rounded-xs bg-[var(--accent)] text-white font-mono font-bold text-xs flex items-center justify-center">
+                    D{dom.num}
+                  </span>
+                  <span class="font-mono text-[10px] uppercase font-bold text-[var(--text-muted)]">
+                    {dom.components.length} COMPONENTS
+                  </span>
+                </div>
+                <h3 class="text-xl font-display font-bold text-[var(--text-primary)] mb-1">
+                  Domain {dom.num}: {dom.title}
+                </h3>
+                <p class="text-xs font-mono text-[var(--text-secondary)]">
+                  {dom.tagline}
+                </p>
+              </div>
+
+              <!-- Interactive Component Checklist -->
+              <div class="p-5 divide-y divide-[var(--border-color)]/60 flex-1">
+                {dom.components.map((comp) => (
+                  <label class="group/item flex items-start gap-3 py-3.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked
+                      class="danielson-checkbox mt-1 w-4 h-4 rounded-xs border-[var(--border-color)] text-[var(--accent)] focus:ring-[var(--accent)] cursor-pointer accent-[var(--accent)] shrink-0"
+                      data-code={comp.code}
+                    />
+                    <div class="flex-1">
+                      <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="font-mono text-xs font-bold text-[var(--text-primary)] group-hover/item:text-[var(--accent)] transition-colors">
+                          {comp.code}. {comp.label}
+                        </span>
+                      </div>
+                      <p class="text-xs text-[var(--text-secondary)] font-body leading-relaxed">
+                        {comp.detail}
+                      </p>
+                    </div>
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Traditional Indian Folk Art Border Strip -->
+    <div
+      class="w-full h-3 sm:h-4 select-none overflow-hidden border-y border-[var(--border-color)]/30"
+      style="background-image: url('/footer-border.png'); background-repeat: repeat-x; background-position: center; background-size: auto 100%;"
+      role="presentation"
+      aria-hidden="true"
+    ></div>
+
+    <!-- ========================================================================= -->
+    <!-- SECTION 4: APPROACHES TO LEARNING (ATL) SKILLS MASTERY (IB & CAMBRIDGE)   -->
+    <!-- ========================================================================= -->
+    <section
+      id="atl-section"
+      class="relative py-20 px-4 sm:px-6 lg:px-8 bg-[var(--bg-surface)] border-b border-[var(--border-color)] transition-colors duration-500"
+    >
+      <div class="max-w-7xl mx-auto">
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-6 border-b border-[var(--border-color)]">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[var(--accent)] mb-2">
+              <span>● 04 // METACOGNITIVE PILLARS & LEARNER REGULATION</span>
+            </div>
+            <h2 class="text-3xl sm:text-5xl font-display font-bold text-[var(--text-primary)] tracking-tight">
+              Approaches to Learning (ATL) Skills Mastery
+            </h2>
+            <p class="mt-2 text-sm sm:text-base text-[var(--text-secondary)] font-body max-w-3xl leading-relaxed">
+              The International Baccalaureate (IB MYP & DP) and Cambridge metacognitive framework empowering learners to regulate their own cognitive growth. Spanning 5 core skill clusters practiced continuously in computational, design, and robotics studios.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-xs flex items-center gap-3 shrink-0">
+            <span class="w-9 h-9 rounded-lg bg-[var(--accent)] text-white font-mono font-black text-xs flex items-center justify-center shadow-xs">ATL</span>
+            <div>
+              <span class="font-mono text-xs font-bold text-[var(--text-primary)] block">5 CORE SKILL CLUSTERS</span>
+              <span class="font-mono text-[11px] text-[var(--text-muted)]">IB MYP • IB DP • Cambridge CS</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 ATL Skill Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          {atlSkillClusters.map((cluster) => (
+            <div class="flex flex-col justify-between rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6 shadow-xs hover:border-[var(--accent)] hover:shadow-md transition-all duration-300 relative overflow-hidden group">
+              <!-- Top Header -->
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg flex items-center justify-center font-mono font-black text-xs text-white shadow-xs" style={`background-color: ${cluster.accent};`}>
+                      {cluster.sym}
+                    </span>
+                    <span class="font-mono text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                      CLUSTER {cluster.num}
+                    </span>
+                  </div>
+                  <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--bg-surface)] text-[var(--accent)] border border-[var(--border-color)]">
+                    4 SUB-SKILLS
+                  </span>
+                </div>
+
+                <h3 class="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors mb-2">
+                  {cluster.title}
+                </h3>
+                <p class="text-xs font-mono text-[var(--text-muted)] mb-5">
+                  // {cluster.tagline}
+                </p>
+
+                <!-- Sub-skills Accordion / List -->
+                <div class="space-y-3 mb-6">
+                  {cluster.subSkills.map((sub) => (
+                    <div class="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)]/60">
+                      <span class="font-mono text-xs font-bold text-[var(--text-primary)] block mb-1">
+                        // {sub.name}
+                      </span>
+                      <p class="text-xs text-[var(--text-secondary)] font-body leading-relaxed">
+                        {sub.desc}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <!-- Bottom Practical Highlights -->
+              <div class="pt-4 border-t border-[var(--border-color)]/60 space-y-3">
+                <div class="p-2.5 rounded-lg bg-[var(--accent)]/5 border border-[var(--accent)]/15">
+                  <span class="font-mono text-[10px] uppercase font-bold text-[var(--accent)] block mb-0.5">
+                    STUDENT OBSERVABLE BEHAVIOR
+                  </span>
+                  <p class="text-xs text-[var(--text-secondary)] font-body">
+                    {cluster.studentIndicator}
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap gap-1 font-mono text-[10px] text-[var(--text-muted)]">
+                  {cluster.curricula.map((c) => (
+                    <span class="px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-color)]">
+                      {c}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Traditional Indian Folk Art Border Strip -->
+    <div
+      class="w-full h-3 sm:h-4 select-none overflow-hidden border-y border-[var(--border-color)]/30"
+      style="background-image: url('/footer-border.png'); background-repeat: repeat-x; background-position: center; background-size: auto 100%;"
+      role="presentation"
+      aria-hidden="true"
+    ></div>
+
+    <!-- ========================================================================= -->
+    <!-- SECTION 5: THE INTERNATIONAL EFFECTIVE EDUCATOR'S LEXICON & TOOLBOX (A–Z) -->
+    <!-- ========================================================================= -->
+    <section
+      id="lexicon-section"
+      class="relative py-20 px-4 sm:px-6 lg:px-8 bg-[var(--bg-canvas)] border-b border-[var(--border-color)] transition-colors duration-500"
+    >
+      <div class="max-w-7xl mx-auto">
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-6 border-b border-[var(--border-color)]">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[var(--accent)] mb-2">
+              <span>● 05 // MASTER PRACTITIONER'S CONCEPTUAL LEXICON</span>
+            </div>
+            <h2 class="text-3xl sm:text-5xl font-display font-bold text-[var(--text-primary)] tracking-tight">
+              The International Effective Educator's Lexicon & Toolbox
+            </h2>
+            <p class="mt-2 text-sm sm:text-base text-[var(--text-secondary)] font-body max-w-2xl leading-relaxed">
+              Curated A-to-Z taxonomy of pedagogical principles, cognitive frameworks, and international curriculum heuristics. Hover over any tile to magnify; click to explore matching pedagogical treatises.
+            </p>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--bg-card)] border border-[var(--border-color)] shadow-2xs font-mono text-[11px] text-[var(--text-muted)]">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>26 COMMEMORATIVE POSTAGE STAMPS • ENDANGERED WILDLIFE WATERMARKS • DOCK MAGNIFICATION</span>
+          </div>
+        </div>
+
+        <!-- 26 Authentic Commemorative Postage Stamps (Aa to Zz) with Scalloped Perforations & macOS Dock Magnification -->
+        <div
+          id="lexicon-dock-grid"
+          class="relative z-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7 sm:gap-8 pt-6 pb-16 overflow-visible"
+        >
+          {EDUCATOR_LEXICON.map((item) => (
+            <a
+              href={`/education/lexicon/${item.letter.toLowerCase()}`}
+              class="lexicon-dock-tile postcard-stamp group relative flex flex-col justify-between h-[470px] w-full overflow-visible cursor-pointer select-none no-underline text-inherit block"
+              style={`--tile-accent: ${item.accent}; --tile-bg-light: ${item.bgLight}; --tile-bg-dark: ${item.bgDark}; --tile-border-light: ${item.borderColor}; --tile-border-dark: ${item.borderColor}40;`}
+              title={`Click to open Letter ${item.charPair} Lexicon & Toolbox — ${item.endangeredSpecies}`}
+              aria-label={`Letter ${item.charPair}, ${item.endangeredSpecies}`}
+            >
+              <!-- UPPER SECTION: The Framed Artwork Window (Postage Stamp Subject) -->
+              <div
+                class="stamp-picture-window relative h-[290px] w-full flex-none rounded-xs border border-[var(--border-color)]/70 overflow-hidden flex flex-col justify-between p-3.5"
+                style={`background-color: ${item.bgLight};`}
+              >
+                <!-- Background Watermark: Endangered Indian Wildlife / Bird Art Painting/Drawing -->
+                <div class="absolute inset-0 pointer-events-none overflow-hidden flex items-center justify-center p-2.5">
+                  <img
+                    src={item.watermark}
+                    alt={item.endangeredSpecies}
+                    aria-hidden="true"
+                    width="220"
+                    height="260"
+                    loading="lazy"
+                    decoding="async"
+                    class="watermark-art w-full h-full object-contain select-none transition-all duration-500 opacity-40 dark:opacity-30 group-hover:opacity-85 dark:group-hover:opacity-75 group-hover:scale-105"
+                  />
+                  <!-- Subtle vignette to ensure character pair legibility -->
+                  <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[var(--tile-bg-light)]/75 dark:to-[var(--tile-bg-dark)]/85 pointer-events-none"></div>
+                </div>
+
+                <!-- Top Postal Stamp Header & Country of Issue -->
+                <div class="relative z-10 flex items-center justify-between font-mono text-[10px] tracking-wider font-bold border-b border-[var(--border-color)]/40 pb-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full inline-block shadow-2xs" style={`background-color: ${item.accent};`}></span>
+                    <span class="text-[var(--text-primary)] uppercase font-extrabold tracking-wider">BHARAT • डाक</span>
+                  </div>
+                  <!-- Conservation Tag Badge -->
+                  <span
+                    class="px-2 py-0.5 rounded-xs font-mono text-[8.5px] font-bold uppercase tracking-wider border shadow-2xs"
+                    style={`background-color: ${item.accent}15; color: ${item.accent}; border-color: ${item.accent}30;`}
+                  >
+                    {item.endangeredStatus}
+                  </span>
+                </div>
+
+                <!-- Center Area: The Vintage Postmark Stamp + Grand Character Pair -->
+                <div class="relative z-10 my-auto py-1 flex flex-col items-center justify-center">
+                  <!-- Circular Postal Cancellation Postmark (Slanted) -->
+                  <div
+                    class="absolute -top-2 right-1 pointer-events-none select-none opacity-45 dark:opacity-35 group-hover:opacity-85 transition-opacity duration-300"
+                    style="transform: rotate(-12deg);"
+                    aria-hidden="true"
+                  >
+                    <div
+                      class="w-20 h-20 rounded-full border border-dashed flex flex-col items-center justify-center p-1 text-center"
+                      style={`border-color: ${item.accent}; color: ${item.accent};`}
+                    >
+                      <span class="text-[7px] font-mono font-black uppercase tracking-tight leading-none">
+                        POSTAGE PAID
+                      </span>
+                      <span class="text-[9px] font-mono font-bold leading-tight my-0.5">
+                        • {item.postmarkYear} •
+                      </span>
+                      <span class="text-[6.5px] font-mono uppercase tracking-tighter leading-none truncate max-w-[68px]">
+                        {item.postmarkLocation}
+                      </span>
+                    </div>
+                    <!-- 3 Wavy Cancellation Lines -->
+                    <svg class="w-16 h-4 -mt-1 ml-1 overflow-visible" viewBox="0 0 60 16" fill="none" stroke="currentColor" stroke-width="1.2" style={`color: ${item.accent};`}>
+                      <path d="M0 4 Q7 0 15 4 T30 4 T45 4 T60 4" />
+                      <path d="M0 9 Q7 5 15 9 T30 9 T45 9 T60 9" />
+                      <path d="M0 14 Q7 10 15 14 T30 14 T45 14 T60 14" />
+                    </svg>
+                  </div>
+
+                  <!-- The Grand Typographic Character Pair -->
+                  <span
+                    class="lexicon-char relative z-20 text-6xl sm:text-7xl font-bold select-none transition-transform duration-300 tracking-tight text-center leading-none drop-shadow-sm"
+                    style={`font-family: ${item.fontFamily}; font-weight: ${item.fontWeight || '700'}; font-style: ${item.fontStyle || 'normal'}; color: ${item.accent};`}
+                  >
+                    {item.charPair}
+                  </span>
+                </div>
+
+                <!-- Inner Stamp Filigree Corners -->
+                <div class="pointer-events-none absolute top-1.5 left-2 w-1.5 h-1.5 border-t border-l opacity-40 select-none" style={`border-color: ${item.accent};`}></div>
+                <div class="pointer-events-none absolute top-1.5 right-2 w-1.5 h-1.5 border-t border-r opacity-40 select-none" style={`border-color: ${item.accent};`}></div>
+              </div>
+
+              <!-- LOWER SECTION: The Typography & Denomination Area (Styled like Image 2) -->
+              <div class="stamp-info-label relative h-[130px] w-full flex-none flex flex-col justify-between pt-2.5 pb-0.5">
+                <!-- Row 1: Species Common Name + Grand Denomination Number (like the 50 in Image 2) -->
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0 flex-1 h-10 flex items-center">
+                    <span class="font-display font-bold text-sm sm:text-[15px] tracking-wide text-[var(--text-primary)] leading-snug line-clamp-2 group-hover:text-[var(--accent)] transition-colors">
+                      {item.endangeredSpecies}
+                    </span>
+                  </div>
+                  <!-- Grand Postal Denomination Number (like the "50" in Image 2) -->
+                  <div
+                    class="text-2xl sm:text-3xl font-black font-mono tracking-tight leading-none text-right shrink-0 pl-2 pt-0.5"
+                    style={`color: ${item.accent};`}
+                  >
+                    {item.denomination}
+                  </div>
+                </div>
+
+                <!-- Row 2: Scientific Name in Italic + Serial Sheet Code -->
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-serif italic text-xs text-[var(--text-muted)] truncate max-w-[200px] block leading-none">
+                    {item.scientificName}
+                  </span>
+                  <span class="font-mono text-[10px] text-[var(--text-muted)] tracking-wider shrink-0 leading-none">
+                    TKT #{item.ticketNo}
+                  </span>
+                </div>
+
+                <!-- Row 3: Stamp Sheet Barcode & Explore Link -->
+                <div class="flex items-center justify-between pt-2 border-t border-[var(--border-color)]/30 font-mono text-[10px] text-[var(--text-muted)]">
+                  <span class="tracking-widest font-black select-none opacity-60">||| | |||| || |</span>
+                  <span class="font-bold tracking-wider text-[var(--accent)] group-hover:underline flex items-center gap-1 text-[11px]">
+                    <span>EXPLORE TERMS</span>
+                    <span>→</span>
+                  </span>
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Traditional Indian Folk Art Border Strip -->
+    <div
+      class="w-full h-3 sm:h-4 select-none overflow-hidden border-y border-[var(--border-color)]/30"
+      style="background-image: url('/footer-border.png'); background-repeat: repeat-x; background-position: center; background-size: auto 100%;"
+      role="presentation"
+      aria-hidden="true"
+    ></div>
+
+    <!-- ========================================================================= -->
+    <!-- SECTION 6: PERIODIC TABLE OF EDUCATIONAL TOOLS (PTTT — 118 ELEMENTS)       -->
+    <!-- A Free, Interdisciplinary Tool Directory for IB & Cambridge Educators      -->
+    <!-- Strictly Organized by the 5 IB Approaches to Learning (ATL) Categories     -->
+    <!-- ========================================================================= -->
+    <section
+      id="tools-section"
+      class="relative py-20 px-4 sm:px-6 lg:px-8 bg-[var(--bg-surface)] border-b border-[var(--border-color)] transition-colors duration-500"
+    >
+      <!-- Embedded Master JSON Dataset for Zero-Latency Client Inspection -->
+      <script type="application/json" id="pttt-tools-data" set:html={JSON.stringify(PERIODIC_TABLE_TOOLS)} />
+
+      <div class="max-w-7xl mx-auto">
+        <!-- Section Header -->
+        <div class="mb-10 pb-8 border-b border-[var(--border-color)]">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6">
+            <div>
+              <div class="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[var(--accent)] mb-2">
+                <span>● 06 // ELEMENTAL PEDAGOGICAL APPARATUS</span>
+              </div>
+              <h2 class="text-3xl sm:text-5xl font-display font-bold text-[var(--text-primary)] tracking-tight">
+                Periodic Table of Educational Tools
+              </h2>
+              <p class="mt-2 text-base sm:text-lg text-[var(--text-secondary)] font-body max-w-3xl leading-relaxed">
+                A free, interdisciplinary knowledge system for IB and Cambridge educators. 118 verified digital tools organized strictly across the <strong>5 Approaches to Learning (ATL)</strong> skill categories and mapped to Cambridge (0478, 9618, 0417, 9626) and IB (MYP Criteria, DP Computer Science & Design Technology).
+              </p>
+            </div>
+
+            <!-- Quick Telemetry Badges -->
+            <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] shrink-0">
+              <span class="px-2.5 py-1 rounded-sm bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-bold">
+                {openToolsCount} OPEN SOURCE
+              </span>
+              <span class="px-2.5 py-1 rounded-sm bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-400 font-bold">
+                {freeToolsCount} 100% FREE
+              </span>
+              <span class="px-2.5 py-1 rounded-sm bg-purple-500/10 border border-purple-500/30 text-purple-600 dark:text-purple-400 font-bold">
+                {eduToolsCount} EDU PLAN
+              </span>
+              <span class="px-2.5 py-1 rounded-sm bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-bold">
+                {freemiumToolsCount} FREEMIUM
+              </span>
+            </div>
+          </div>
+
+          <!-- 6 Core Pedagogical Questions Scaffolding Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs font-mono">
+            <div class="p-2.5 rounded-sm bg-[var(--bg-card)] border border-[var(--border-color)] flex flex-col justify-between">
+              <span class="text-[10px] text-[var(--text-muted)] font-bold uppercase">1. TARGET SKILL</span>
+              <span class="font-bold text-[var(--text-primary)] mt-1">5 IB ATL Categories</span>
+            </div>
+            <div class="p-2.5 rounded-sm bg-[var(--bg-card)] border border-[var(--border-color)] flex flex-col justify-between">
+              <span class="text-[10px] text-[var(--text-muted)] font-bold uppercase">2. VERIFIED ACCESS</span>
+              <span class="font-bold text-emerald-600 dark:text-emerald-400 mt-1">Free & Open First</span>
+            </div>
+            <div class="p-2.5 rounded-sm bg-[var(--bg-card)] border border-[var(--border-color)] flex flex-col justify-between">
+              <span class="text-[10px] text-[var(--text-muted)] font-bold uppercase">3. CURRICULUM</span>
+              <span class="font-bold text-[var(--accent)] mt-1">Cambridge & IB Mapped</span>
+            </div>
+            <div class="p-2.5 rounded-sm bg-[var(--bg-card)] border border-[var(--border-color)] flex flex-col justify-between">
+              <span class="text-[10px] text-[var(--text-muted)] font-bold uppercase">4. AGE RANGE</span>
+              <span class="font-bold text-[var(--text-primary)] mt-1">Ages 10 — 19 (K-12)</span>
+            </div>
+            <div class="p-2.5 rounded-sm bg-[var(--bg-card)] border border-[var(--border-color)] flex flex-col justify-between">
+              <span class="text-[10px] text-[var(--text-muted)] font-bold uppercase">5. ACTIVITIES</span>
+              <span class="font-bold text-[var(--text-primary)] mt-1">3-Tiered Task Banks</span>
+            </div>
+            <div class="p-2.5 rounded-sm bg-[var(--bg-card)] border border-[var(--border-color)] flex flex-col justify-between">
+              <span class="text-[10px] text-[var(--text-muted)] font-bold uppercase">6. SAFEGUARDING</span>
+              <span class="font-bold text-purple-600 dark:text-purple-400 mt-1">COPPA/FERPA Verified</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- INTERACTIVE SEARCH & MULTI-FACET FILTER CONTROLS                          -->
+        <!-- ========================================================================= -->
+        <div class="p-4 sm:p-6 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] shadow-xs mb-8 space-y-4">
+          <!-- Top Row: Search Input + Status -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+            <div class="relative flex-1 max-w-xl">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-[var(--text-muted)]">
+                <svg class="w-3.5 h-3.5 text-[var(--text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" stroke-width="2"></circle><line x1="21" y1="21" x2="16.65" y2="16.65" stroke-width="2"></line></svg>
+              </span>
+              <input
+                type="text"
+                id="pttt-search-input"
+                placeholder="Search tools by name, symbol (Py, Cv, Gh), skill, subject, or syllabus code (0478, 9618, 0417, 9626)..."
+                class="w-full pl-9 pr-9 py-2 rounded-sm bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-primary)] placeholder-[var(--text-muted)] font-mono text-xs sm:text-sm focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-all"
+              />
+              <button
+                type="button"
+                id="pttt-search-clear"
+                class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-[var(--text-muted)] hover:text-[var(--text-primary)] font-mono text-sm leading-none cursor-pointer"
+                title="Clear search"
+              >
+                &times;
+              </button>
+            </div>
+
+            <!-- Active Counters & Reset -->
+            <div class="flex items-center justify-between sm:justify-end gap-3 font-mono text-xs">
+              <span class="text-[var(--text-secondary)]">
+                Showing <strong id="pttt-active-count" class="text-[var(--accent)]">{totalToolsCount}</strong> of {totalToolsCount} elements
+              </span>
+              <button
+                type="button"
+                id="pttt-reset-btn"
+                class="px-2.5 py-1 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-all text-[11px]"
+              >
+                ↺ Reset Filters
+              </button>
+            </div>
+          </div>
+
+          <!-- Middle Row: Primary IB ATL Group Filters (Strictly the 5 ATL Families) -->
+          <div class="pt-3 border-t border-[var(--border-color)]/60">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-[10px] uppercase font-bold text-[var(--text-muted)] tracking-wider">
+                PRIMARY APPROACH TO LEARNING (ATL) FAMILY:
+              </span>
+              <span class="text-[10px] font-mono text-[var(--text-muted)] hidden sm:inline">
+                Click to isolate pedagogical cluster
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 font-mono text-xs">
+              <button
+                type="button"
+                data-atl="all"
+                class="pttt-atl-btn px-3 py-1.5 rounded-sm bg-[var(--accent)] text-white font-bold cursor-pointer transition-all shadow-xs"
+              >
+                ALL GROUPS ({totalToolsCount})
+              </button>
+              <button
+                type="button"
+                data-atl="Communication"
+                class="pttt-atl-btn px-3 py-1.5 rounded-sm bg-[var(--bg-surface)] border border-[#f43f5e]/40 text-[#f43f5e] hover:bg-[#f43f5e]/10 cursor-pointer transition-all flex items-center gap-1.5"
+              >
+                <span class="w-2 h-2 rounded-full bg-[#f43f5e]"></span>
+                Communication (12)
+              </button>
+              <button
+                type="button"
+                data-atl="Social"
+                class="pttt-atl-btn px-3 py-1.5 rounded-sm bg-[var(--bg-surface)] border border-[#10b981]/40 text-[#10b981] hover:bg-[#10b981]/10 cursor-pointer transition-all flex items-center gap-1.5"
+              >
+                <span class="w-2 h-2 rounded-full bg-[#10b981]"></span>
+                Social (12)
+              </button>
+              <button
+                type="button"
+                data-atl="Self-Management"
+                class="pttt-atl-btn px-3 py-1.5 rounded-sm bg-[var(--bg-surface)] border border-[#f59e0b]/40 text-[#f59e0b] hover:bg-[#f59e0b]/10 cursor-pointer transition-all flex items-center gap-1.5"
+              >
+                <span class="w-2 h-2 rounded-full bg-[#f59e0b]"></span>
+                Self-Management (12)
+              </button>
+              <button
+                type="button"
+                data-atl="Research"
+                class="pttt-atl-btn px-3 py-1.5 rounded-sm bg-[var(--bg-surface)] border border-[#8b5cf6]/40 text-[#8b5cf6] hover:bg-[#8b5cf6]/10 cursor-pointer transition-all flex items-center gap-1.5"
+              >
+                <span class="w-2 h-2 rounded-full bg-[#8b5cf6]"></span>
+                Research (12)
+              </button>
+              <button
+                type="button"
+                data-atl="Thinking"
+                class="pttt-atl-btn px-3 py-1.5 rounded-sm bg-[var(--bg-surface)] border border-[#3b82f6]/40 text-[#3b82f6] hover:bg-[#3b82f6]/10 cursor-pointer transition-all flex items-center gap-1.5"
+              >
+                <span class="w-2 h-2 rounded-full bg-[#3b82f6]"></span>
+                Thinking (12)
+              </button>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Sub-Facet Filter Pills (Curriculum Level, Subject, Access Model, Environment) -->
+          <div class="pt-3 border-t border-[var(--border-color)]/60 grid grid-cols-1 md:grid-cols-4 gap-3 font-mono text-[11px]">
+            <!-- Facet 1: Curriculum Level -->
+            <div>
+              <span class="text-[10px] uppercase font-bold text-[var(--text-muted)] block mb-1">CURRICULUM LEVEL:</span>
+              <div class="flex flex-wrap gap-1">
+                <button type="button" data-level="all" class="pttt-facet-level px-2 py-0.5 rounded-xs bg-[var(--accent)] text-white font-bold cursor-pointer">ALL</button>
+                <button type="button" data-level="Lower Sec" class="pttt-facet-level px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--accent)] cursor-pointer">Lower Sec</button>
+                <button type="button" data-level="MYP" class="pttt-facet-level px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--accent)] cursor-pointer">MYP</button>
+                <button type="button" data-level="IGCSE" class="pttt-facet-level px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--accent)] cursor-pointer">IGCSE</button>
+                <button type="button" data-level="DP" class="pttt-facet-level px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--accent)] cursor-pointer">DP</button>
+                <button type="button" data-level="A Level" class="pttt-facet-level px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--accent)] cursor-pointer">A Level</button>
+              </div>
+            </div>
+
+            <!-- Facet 2: Subject Area -->
+            <div>
+              <span class="text-[10px] uppercase font-bold text-[var(--text-muted)] block mb-1">SUBJECT AREA:</span>
+              <div class="flex flex-wrap gap-1">
+                <button type="button" data-subject="all" class="pttt-facet-subject px-2 py-0.5 rounded-xs bg-[var(--accent)] text-white font-bold cursor-pointer">ALL</button>
+                <button type="button" data-subject="Computer Science" class="pttt-facet-subject px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--accent)] cursor-pointer">Comp Sci</button>
+                <button type="button" data-subject="ICT" class="pttt-facet-subject px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--accent)] cursor-pointer">ICT</button>
+                <button type="button" data-subject="IT" class="pttt-facet-subject px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--accent)] cursor-pointer">IT</button>
+                <button type="button" data-subject="Design Technology" class="pttt-facet-subject px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--accent)] cursor-pointer">Design Tech</button>
+              </div>
+            </div>
+
+            <!-- Facet 3: Access Model -->
+            <div>
+              <span class="text-[10px] uppercase font-bold text-[var(--text-muted)] block mb-1">ACCESS MODEL:</span>
+              <div class="flex flex-wrap gap-1">
+                <button type="button" data-access="all" class="pttt-facet-access px-2 py-0.5 rounded-xs bg-[var(--accent)] text-white font-bold cursor-pointer">ALL</button>
+                <button type="button" data-access="OPEN" class="pttt-facet-access px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-emerald-600 dark:text-emerald-400 hover:border-emerald-500 cursor-pointer">OPEN</button>
+                <button type="button" data-access="FREE" class="pttt-facet-access px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-blue-600 dark:text-blue-400 hover:border-blue-500 cursor-pointer">FREE</button>
+                <button type="button" data-access="EDU" class="pttt-facet-access px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-purple-600 dark:text-purple-400 hover:border-purple-500 cursor-pointer">EDU</button>
+                <button type="button" data-access="FREEMIUM" class="pttt-facet-access px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-amber-600 dark:text-amber-400 hover:border-amber-500 cursor-pointer">FREEMIUM</button>
+              </div>
+            </div>
+
+            <!-- Facet 4: Environment / Offline -->
+            <div>
+              <span class="text-[10px] uppercase font-bold text-[var(--text-muted)] block mb-1">ENVIRONMENT:</span>
+              <div class="flex flex-wrap gap-1">
+                <button type="button" data-env="all" class="pttt-facet-env px-2 py-0.5 rounded-xs bg-[var(--accent)] text-white font-bold cursor-pointer">ALL</button>
+                <button type="button" data-env="browser" class="pttt-facet-env px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--accent)] cursor-pointer">Browser</button>
+                <button type="button" data-env="offline" class="pttt-facet-env px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:border-[var(--accent)] cursor-pointer">Offline</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- THE AUTHENTIC 18-COLUMN PERIODIC TABLE OF TEACHER TOOLS                   -->
+        <!-- ========================================================================= -->
+        <div class="space-y-8 mb-12">
+          <!-- Fluid Screen-Fitted Canvas Wrapper (Zero Horizontal Scrolling) -->
+          <div class="relative w-full overflow-hidden p-2 sm:p-4 lg:p-6 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-canvas)] shadow-inner">
+            <!-- The 18-Column Periodic Grid (Periods 1 to 7) -->
+            <div
+              class="relative grid grid-cols-[repeat(18,minmax(0,1fr))] grid-rows-[repeat(7,auto)] gap-[2px] sm:gap-1 lg:gap-1.5 w-full"
+              id="periodic-table-grid"
+            >
+              <!-- CENTRAL VOID KEY (Occupies Groups 3 to 12 in Rows 1 to 3) -->
+              <div
+                class="col-start-3 col-span-10 row-start-1 row-span-3 p-3 sm:p-5 rounded-xl border-2 border-dashed border-[var(--border-color)] bg-[var(--bg-card)]/90 backdrop-blur-xs flex flex-col justify-between my-0.5 z-10 shadow-xs"
+              >
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <div class="inline-flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--accent)] mb-1">
+                      <span>● ELEMENT ANATOMY & 5 ATL SKILL FAMILIES</span>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-display font-bold text-[var(--text-primary)]">
+                      Periodic Table of Educational Tools (PTTT)
+                    </h3>
+                    <p class="text-xs text-[var(--text-secondary)] font-body max-w-xl mt-0.5 leading-relaxed">
+                      118 elemental pedagogical instruments arranged strictly in 5 ATL skill families across IUPAC-standard columns and periods. Click or hover any element to analyze via the Spectrometer below.
+                    </p>
+                  </div>
+
+                  <!-- Model Tile Anatomy Guide -->
+                  <div class="p-2 sm:p-2.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] text-center font-mono shrink-0 shadow-2xs w-28 sm:w-36 hidden sm:block">
+                    <div class="flex items-center justify-between text-[7px] sm:text-[8px] text-[var(--text-muted)] font-bold">
+                      <span>01 (ATOMIC #)</span>
+                      <span class="text-purple-600 font-bold">EDU</span>
+                    </div>
+                    <div class="text-xl sm:text-2xl font-black text-[#f43f5e] my-0.5 leading-none">
+                      Cv
+                    </div>
+                    <div class="text-[8px] sm:text-[9px] font-bold text-[var(--text-primary)] truncate">
+                      Canva for Edu
+                    </div>
+                    <div class="text-[6.5px] sm:text-[7.5px] text-[var(--text-muted)] truncate">
+                      COMMUNICATION (Co)
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 5 ATL Groups Color Key Strip -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2 pt-2 sm:pt-3 border-t border-[var(--border-color)]/70 text-xs font-mono">
+                  <button
+                    type="button"
+                    data-filter-atl="Communication"
+                    class="pttt-legend-chip p-1.5 sm:p-2 rounded-md border border-[#f43f5e]/40 bg-rose-50/70 dark:bg-rose-950/20 text-[#f43f5e] text-left hover:scale-102 transition-all cursor-pointer"
+                  >
+                    <div class="flex items-center justify-between text-[9px] sm:text-[10px] font-bold">
+                      <span>Co • Group 1</span>
+                      <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#f43f5e]"></span>
+                    </div>
+                    <div class="font-bold text-[11px] sm:text-xs mt-0.5 truncate">Communication</div>
+                    <div class="text-[8px] sm:text-[9px] text-[var(--text-muted)]">13 Elements (Cols 1-2)</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-filter-atl="Social"
+                    class="pttt-legend-chip p-1.5 sm:p-2 rounded-md border border-[#10b981]/40 bg-emerald-50/70 dark:bg-emerald-950/20 text-[#10b981] text-left hover:scale-102 transition-all cursor-pointer"
+                  >
+                    <div class="flex items-center justify-between text-[9px] sm:text-[10px] font-bold">
+                      <span>So • Group 2</span>
+                      <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#10b981]"></span>
+                    </div>
+                    <div class="font-bold text-[11px] sm:text-xs mt-0.5 truncate">Social Skills</div>
+                    <div class="text-[8px] sm:text-[9px] text-[var(--text-muted)]">19 Elements (Cols 11-15)</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-filter-atl="Self-Management"
+                    class="pttt-legend-chip p-1.5 sm:p-2 rounded-md border border-[#f59e0b]/40 bg-amber-50/70 dark:bg-amber-950/20 text-[#f59e0b] text-left hover:scale-102 transition-all cursor-pointer"
+                  >
+                    <div class="flex items-center justify-between text-[9px] sm:text-[10px] font-bold">
+                      <span>Sm • Group 3</span>
+                      <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#f59e0b]"></span>
+                    </div>
+                    <div class="font-bold text-[11px] sm:text-xs mt-0.5 truncate">Self-Management</div>
+                    <div class="text-[8px] sm:text-[9px] text-[var(--text-muted)]">16 Elements (Cols 3-10)</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-filter-atl="Research"
+                    class="pttt-legend-chip p-1.5 sm:p-2 rounded-md border border-[#8b5cf6]/40 bg-purple-50/70 dark:bg-purple-950/20 text-[#8b5cf6] text-left hover:scale-102 transition-all cursor-pointer"
+                  >
+                    <div class="flex items-center justify-between text-[9px] sm:text-[10px] font-bold">
+                      <span>Re • Group 4</span>
+                      <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#8b5cf6]"></span>
+                    </div>
+                    <div class="font-bold text-[11px] sm:text-xs mt-0.5 truncate">Research Skills</div>
+                    <div class="text-[8px] sm:text-[9px] text-[var(--text-muted)]">31 Elements (Cols 4-12, 16)</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-filter-atl="Thinking"
+                    class="pttt-legend-chip p-1.5 sm:p-2 rounded-md border border-[#3b82f6]/40 bg-blue-50/70 dark:bg-blue-950/20 text-[#3b82f6] text-left hover:scale-102 transition-all cursor-pointer"
+                  >
+                    <div class="flex items-center justify-between text-[9px] sm:text-[10px] font-bold">
+                      <span>Th • Group 5</span>
+                      <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#3b82f6]"></span>
+                    </div>
+                    <div class="font-bold text-[11px] sm:text-xs mt-0.5 truncate">Thinking Skills</div>
+                    <div class="text-[8px] sm:text-[9px] text-[var(--text-muted)]">39 Elements (Cols 4-18)</div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Period 6 Anchor Card (57–71 Lanthanoid Series: Research & Inquiry) -->
+              <div
+                class="col-start-3 row-start-6 p-0.5 sm:p-1 rounded-sm sm:rounded-md border-2 border-dashed border-purple-400/60 bg-purple-500/10 flex flex-col items-center justify-center text-center select-none shadow-2xs min-h-[38px] sm:min-h-[58px] lg:min-h-[72px]"
+              >
+                <span class="text-[7px] sm:text-[8.5px] lg:text-[10px] font-mono font-black text-purple-600 dark:text-purple-400">57–71</span>
+                <span class="text-[5.5px] sm:text-[7px] font-mono text-[var(--text-muted)] font-semibold truncate hidden sm:block">Lanthanoids</span>
+                <span class="text-[5px] sm:text-[6.5px] font-mono text-purple-500 hidden md:block">Research</span>
+              </div>
+
+              <!-- Period 7 Anchor Card (89–103 Actinoid Series: Advanced Systems) -->
+              <div
+                class="col-start-3 row-start-7 p-0.5 sm:p-1 rounded-sm sm:rounded-md border-2 border-dashed border-blue-400/60 bg-blue-500/10 flex flex-col items-center justify-center text-center select-none shadow-2xs min-h-[38px] sm:min-h-[58px] lg:min-h-[72px]"
+              >
+                <span class="text-[7px] sm:text-[8.5px] lg:text-[10px] font-mono font-black text-blue-600 dark:text-blue-400">89–103</span>
+                <span class="text-[5.5px] sm:text-[7px] font-mono text-[var(--text-muted)] font-semibold truncate hidden sm:block">Actinoids</span>
+                <span class="text-[5px] sm:text-[6.5px] font-mono text-blue-500 hidden md:block">Thinking</span>
+              </div>
+
+              <!-- The Main Period Element Tiles (Periods 1 to 7) positioned by (period, group) -->
+              {periodicTools.filter((e) => e.period <= 7).map((elem) => {
+                const meta = ATL_GROUPS_META[elem.primaryATL];
+                const accessColors = {
+                  OPEN: 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10',
+                  FREE: 'border-blue-500/40 text-blue-600 dark:text-blue-400 bg-blue-500/10',
+                  EDU: 'border-purple-500/40 text-purple-600 dark:text-purple-400 bg-purple-500/10',
+                  FREEMIUM: 'border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10'
+                }[elem.accessModel];
+
+                const groupThemeClasses = {
+                  Communication: 'bg-rose-50/80 dark:bg-rose-950/25 border-rose-200/80 dark:border-rose-800/40 hover:border-rose-500',
+                  Social: 'bg-emerald-50/80 dark:bg-emerald-950/25 border-emerald-200/80 dark:border-emerald-800/40 hover:border-emerald-500',
+                  'Self-Management': 'bg-amber-50/80 dark:bg-amber-950/25 border-amber-200/80 dark:border-amber-800/40 hover:border-amber-500',
+                  Research: 'bg-purple-50/80 dark:bg-purple-950/25 border-purple-200/80 dark:border-purple-800/40 hover:border-purple-500',
+                  Thinking: 'bg-blue-50/80 dark:bg-blue-950/25 border-blue-200/80 dark:border-blue-800/40 hover:border-blue-500',
+                }[elem.primaryATL];
+
+                return (
+                  <button
+                    type="button"
+                    data-id={elem.id}
+                    data-atomic={elem.atomicNumber}
+                    data-sym={elem.symbol}
+                    data-name={elem.name}
+                    data-atl={elem.primaryATL}
+                    data-access={elem.accessModel}
+                    data-subjects={elem.subjects.join(' ')}
+                    data-levels={elem.cambridgeLevels.concat(elem.ibProgrammes).join(' ')}
+                    data-browser={elem.browserBased ? 'true' : 'false'}
+                    data-offline={elem.offlineSuitable ? 'true' : 'false'}
+                    data-keywords={`${elem.name} ${elem.symbol} ${elem.skillClusters.join(' ')} ${elem.subjects.join(' ')} ${elem.syllabusConnections.map(s => s.code).join(' ')}`.toLowerCase()}
+                    class={`pttt-card group relative p-0.5 sm:p-1 lg:p-1.5 rounded-sm sm:rounded-md lg:rounded-lg border text-left cursor-pointer flex flex-col justify-between transition-all duration-200 select-none shadow-2xs hover:shadow-lg focus:outline-none focus:ring-1 sm:focus:ring-2 focus:ring-[var(--accent)] hover:scale-115 hover:z-30 min-h-[38px] sm:min-h-[58px] lg:min-h-[72px] overflow-hidden ${groupThemeClasses}`}
+                    style={`grid-column-start: ${elem.group}; grid-row-start: ${elem.period}; border-top: 2.5px solid ${meta.accentHex};`}
+                    title={`${elem.name} (${elem.symbol} • ${elem.primaryATL}) — Click to inspect`}
+                  >
+                    <!-- Top Row: Atomic # + Access Badge -->
+                    <div class="flex items-center justify-between text-[6.5px] sm:text-[7.5px] lg:text-[8.5px] font-mono leading-none">
+                      <span class="font-extrabold" style={`color: ${meta.accentHex};`}>
+                        {elem.atomicNumber}
+                      </span>
+                      <span class={`hidden sm:inline-block px-0.5 sm:px-1 py-0.2 sm:py-0.5 rounded-[2px] font-bold text-[6px] sm:text-[7px] border ${accessColors}`}>
+                        {elem.accessModel}
+                      </span>
+                    </div>
+
+                    <!-- Center: Chemical Symbol -->
+                    <div class="my-auto text-center py-0.2 sm:py-0.5">
+                      <span
+                        class="font-mono font-black text-[9px] sm:text-xs md:text-sm lg:text-base transition-transform duration-200 group-hover:scale-110 block leading-none tracking-tight"
+                        style={`color: ${meta.accentHex};`}
+                      >
+                        {elem.symbol}
+                      </span>
+                    </div>
+
+                    <!-- Bottom: Tool Name & Curricula -->
+                    <div class="overflow-hidden leading-tight hidden sm:block">
+                      <div class="text-[7px] sm:text-[8px] lg:text-[9.5px] font-mono font-bold text-[var(--text-primary)] truncate text-center">
+                        {elem.name}
+                      </div>
+                      <div class="text-[6.5px] lg:text-[7.5px] font-mono text-[var(--text-muted)] truncate text-center mt-0.5 opacity-80 hidden md:block">
+                        {elem.subjects[0]} • {elem.cambridgeLevels[0] || elem.ibProgrammes[0]}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <!-- DETACHED SERIES BLOCK (Rows 8 & 9: Lanthanoids & Actinoids) -->
+            <div class="mt-3 sm:mt-5 pt-3 sm:pt-4 border-t border-dashed border-[var(--border-color)]/70">
+              <div class="grid grid-cols-[repeat(18,minmax(0,1fr))] grid-rows-2 gap-[2px] sm:gap-1 lg:gap-1.5 w-full">
+                <!-- Lanthanoid Row 8: Columns 1-2 Series Label Badge -->
+                <div class="col-start-1 col-span-2 row-start-1 flex items-center justify-end pr-1 sm:pr-2 font-mono text-[7px] sm:text-[8.5px] md:text-xs text-purple-600 dark:text-purple-400 font-bold select-none text-right">
+                  <span class="truncate">57–71 Lanthanoids</span>
+                </div>
+
+                <!-- Lanthanoid Series Elements (#57 to #71 in Columns 3 to 17) -->
+                {periodicTools.filter((e) => e.period === 8).map((elem) => {
+                  const meta = ATL_GROUPS_META[elem.primaryATL];
+                  const accessColors = {
+                    OPEN: 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10',
+                    FREE: 'border-blue-500/40 text-blue-600 dark:text-blue-400 bg-blue-500/10',
+                    EDU: 'border-purple-500/40 text-purple-600 dark:text-purple-400 bg-purple-500/10',
+                    FREEMIUM: 'border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10'
+                  }[elem.accessModel];
+
+                  const groupThemeClasses = {
+                    Communication: 'bg-rose-50/80 dark:bg-rose-950/25 border-rose-200/80 dark:border-rose-800/40 hover:border-rose-500',
+                    Social: 'bg-emerald-50/80 dark:bg-emerald-950/25 border-emerald-200/80 dark:border-emerald-800/40 hover:border-emerald-500',
+                    'Self-Management': 'bg-amber-50/80 dark:bg-amber-950/25 border-amber-200/80 dark:border-amber-800/40 hover:border-amber-500',
+                    Research: 'bg-purple-50/80 dark:bg-purple-950/25 border-purple-200/80 dark:border-purple-800/40 hover:border-purple-500',
+                    Thinking: 'bg-blue-50/80 dark:bg-blue-950/25 border-blue-200/80 dark:border-blue-800/40 hover:border-blue-500',
+                  }[elem.primaryATL];
+
+                  return (
+                    <button
+                      type="button"
+                      data-id={elem.id}
+                      data-atomic={elem.atomicNumber}
+                      data-sym={elem.symbol}
+                      data-name={elem.name}
+                      data-atl={elem.primaryATL}
+                      data-access={elem.accessModel}
+                      data-subjects={elem.subjects.join(' ')}
+                      data-levels={elem.cambridgeLevels.concat(elem.ibProgrammes).join(' ')}
+                      data-browser={elem.browserBased ? 'true' : 'false'}
+                      data-offline={elem.offlineSuitable ? 'true' : 'false'}
+                      data-keywords={`${elem.name} ${elem.symbol} ${elem.skillClusters.join(' ')} ${elem.subjects.join(' ')} ${elem.syllabusConnections.map(s => s.code).join(' ')}`.toLowerCase()}
+                      class={`pttt-card group relative p-0.5 sm:p-1 lg:p-1.5 rounded-sm sm:rounded-md lg:rounded-lg border text-left cursor-pointer flex flex-col justify-between transition-all duration-200 select-none shadow-2xs hover:shadow-lg focus:outline-none focus:ring-1 sm:focus:ring-2 focus:ring-[var(--accent)] hover:scale-115 hover:z-30 min-h-[38px] sm:min-h-[58px] lg:min-h-[72px] overflow-hidden ${groupThemeClasses}`}
+                      style={`grid-column-start: ${elem.group}; grid-row-start: 1; border-top: 2.5px solid ${meta.accentHex};`}
+                      title={`${elem.name} (${elem.symbol} • ${elem.primaryATL}) — Click to inspect`}
+                    >
+                      <!-- Top Row: Atomic # + Access Badge -->
+                      <div class="flex items-center justify-between text-[6.5px] sm:text-[7.5px] lg:text-[8.5px] font-mono leading-none">
+                        <span class="font-extrabold" style={`color: ${meta.accentHex};`}>
+                          {elem.atomicNumber}
+                        </span>
+                        <span class={`hidden sm:inline-block px-0.5 sm:px-1 py-0.2 sm:py-0.5 rounded-[2px] font-bold text-[6px] sm:text-[7px] border ${accessColors}`}>
+                          {elem.accessModel}
+                        </span>
+                      </div>
+
+                      <!-- Center: Chemical Symbol -->
+                      <div class="my-auto text-center py-0.2 sm:py-0.5">
+                        <span
+                          class="font-mono font-black text-[9px] sm:text-xs md:text-sm lg:text-base transition-transform duration-200 group-hover:scale-110 block leading-none tracking-tight"
+                          style={`color: ${meta.accentHex};`}
+                        >
+                          {elem.symbol}
+                        </span>
+                      </div>
+
+                      <!-- Bottom: Tool Name & Curricula -->
+                      <div class="overflow-hidden leading-tight hidden sm:block">
+                        <div class="text-[7px] sm:text-[8px] lg:text-[9.5px] font-mono font-bold text-[var(--text-primary)] truncate text-center">
+                          {elem.name}
+                        </div>
+                        <div class="text-[6.5px] lg:text-[7.5px] font-mono text-[var(--text-muted)] truncate text-center mt-0.5 opacity-80 hidden md:block">
+                          {elem.subjects[0]} • {elem.cambridgeLevels[0] || elem.ibProgrammes[0]}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+
+                <!-- Actinoid Row 9: Columns 1-2 Series Label Badge -->
+                <div class="col-start-1 col-span-2 row-start-2 flex items-center justify-end pr-1 sm:pr-2 font-mono text-[7px] sm:text-[8.5px] md:text-xs text-blue-600 dark:text-blue-400 font-bold select-none text-right">
+                  <span class="truncate">89–103 Actinoids</span>
+                </div>
+
+                <!-- Actinoid Series Elements (#89 to #103 in Columns 3 to 17) -->
+                {periodicTools.filter((e) => e.period === 9).map((elem) => {
+                  const meta = ATL_GROUPS_META[elem.primaryATL];
+                  const accessColors = {
+                    OPEN: 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10',
+                    FREE: 'border-blue-500/40 text-blue-600 dark:text-blue-400 bg-blue-500/10',
+                    EDU: 'border-purple-500/40 text-purple-600 dark:text-purple-400 bg-purple-500/10',
+                    FREEMIUM: 'border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10'
+                  }[elem.accessModel];
+
+                  const groupThemeClasses = {
+                    Communication: 'bg-rose-50/80 dark:bg-rose-950/25 border-rose-200/80 dark:border-rose-800/40 hover:border-rose-500',
+                    Social: 'bg-emerald-50/80 dark:bg-emerald-950/25 border-emerald-200/80 dark:border-emerald-800/40 hover:border-emerald-500',
+                    'Self-Management': 'bg-amber-50/80 dark:bg-amber-950/25 border-amber-200/80 dark:border-amber-800/40 hover:border-amber-500',
+                    Research: 'bg-purple-50/80 dark:bg-purple-950/25 border-purple-200/80 dark:border-purple-800/40 hover:border-purple-500',
+                    Thinking: 'bg-blue-50/80 dark:bg-blue-950/25 border-blue-200/80 dark:border-blue-800/40 hover:border-blue-500',
+                  }[elem.primaryATL];
+
+                  return (
+                    <button
+                      type="button"
+                      data-id={elem.id}
+                      data-atomic={elem.atomicNumber}
+                      data-sym={elem.symbol}
+                      data-name={elem.name}
+                      data-atl={elem.primaryATL}
+                      data-access={elem.accessModel}
+                      data-subjects={elem.subjects.join(' ')}
+                      data-levels={elem.cambridgeLevels.concat(elem.ibProgrammes).join(' ')}
+                      data-browser={elem.browserBased ? 'true' : 'false'}
+                      data-offline={elem.offlineSuitable ? 'true' : 'false'}
+                      data-keywords={`${elem.name} ${elem.symbol} ${elem.skillClusters.join(' ')} ${elem.subjects.join(' ')} ${elem.syllabusConnections.map(s => s.code).join(' ')}`.toLowerCase()}
+                      class={`pttt-card group relative p-0.5 sm:p-1 lg:p-1.5 rounded-sm sm:rounded-md lg:rounded-lg border text-left cursor-pointer flex flex-col justify-between transition-all duration-200 select-none shadow-2xs hover:shadow-lg focus:outline-none focus:ring-1 sm:focus:ring-2 focus:ring-[var(--accent)] hover:scale-115 hover:z-30 min-h-[38px] sm:min-h-[58px] lg:min-h-[72px] overflow-hidden ${groupThemeClasses}`}
+                      style={`grid-column-start: ${elem.group}; grid-row-start: 2; border-top: 2.5px solid ${meta.accentHex};`}
+                      title={`${elem.name} (${elem.symbol} • ${elem.primaryATL}) — Click to inspect`}
+                    >
+                      <!-- Top Row: Atomic # + Access Badge -->
+                      <div class="flex items-center justify-between text-[6.5px] sm:text-[7.5px] lg:text-[8.5px] font-mono leading-none">
+                        <span class="font-extrabold" style={`color: ${meta.accentHex};`}>
+                          {elem.atomicNumber}
+                        </span>
+                        <span class={`hidden sm:inline-block px-0.5 sm:px-1 py-0.2 sm:py-0.5 rounded-[2px] font-bold text-[6px] sm:text-[7px] border ${accessColors}`}>
+                          {elem.accessModel}
+                        </span>
+                      </div>
+
+                      <!-- Center: Chemical Symbol -->
+                      <div class="my-auto text-center py-0.2 sm:py-0.5">
+                        <span
+                          class="font-mono font-black text-[9px] sm:text-xs md:text-sm lg:text-base transition-transform duration-200 group-hover:scale-110 block leading-none tracking-tight"
+                          style={`color: ${meta.accentHex};`}
+                        >
+                          {elem.symbol}
+                        </span>
+                      </div>
+
+                      <!-- Bottom: Tool Name & Curricula -->
+                      <div class="overflow-hidden leading-tight hidden sm:block">
+                        <div class="text-[7px] sm:text-[8px] lg:text-[9.5px] font-mono font-bold text-[var(--text-primary)] truncate text-center">
+                          {elem.name}
+                        </div>
+                        <div class="text-[6.5px] lg:text-[7.5px] font-mono text-[var(--text-muted)] truncate text-center mt-0.5 opacity-80 hidden md:block">
+                          {elem.subjects[0]} • {elem.cambridgeLevels[0] || elem.ibProgrammes[0]}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <!-- Zero State Notice -->
+            <div id="pttt-no-results" class="hidden py-12 text-center rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] mt-4">
+              <svg class="w-8 h-8 mx-auto mb-2 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+              <h3 class="text-lg font-display font-bold text-[var(--text-primary)]">No pedagogical elements matched your criteria</h3>
+              <p class="text-xs text-[var(--text-secondary)] font-mono mt-1 max-w-sm mx-auto">
+                Try widening your search terms or resetting the ATL, curriculum, or access model filters.
+              </p>
+              <button
+                type="button"
+                id="pttt-no-results-reset"
+                class="mt-4 px-3 py-1.5 rounded-sm bg-[var(--accent)] text-white font-mono text-xs font-bold cursor-pointer"
+              >
+                Reset All Filters
+              </button>
+            </div>
+          </div>
+
+          <!-- ========================================================================= -->
+          <!-- SPECTROMETER WORKBENCH & ACTIVE ELEMENT DOSSIER                           -->
+          <!-- ========================================================================= -->
+          <div class="p-6 sm:p-8 rounded-2xl border-2 border-[var(--border-color)] bg-[var(--bg-card)] shadow-md space-y-6" id="tool-inspector">
+            <!-- Spectrometer Header Strip -->
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--border-color)]">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[var(--accent)] animate-pulse"></span>
+                <span class="font-mono text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
+                  // ELEMENT SPECTROMETER & TELEMETRY WORKBENCH
+                </span>
+              </div>
+              <div class="flex items-center gap-2 font-mono text-xs">
+                <span class="text-[var(--text-muted)]">ACTIVE ELEMENT:</span>
+                <span class="px-2.5 py-0.5 rounded-xs border border-[var(--border-color)] bg-[var(--bg-surface)] font-bold text-[var(--accent)]" id="inspector-id">
+                  CO-01
+                </span>
+              </div>
+            </div>
+
+            <!-- 3-Column Spectrometer Body -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+              <!-- Column 1: Identity Card -->
+              <div class="p-5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] space-y-4">
+                <div class="flex items-center gap-3.5">
+                  <div class="w-16 h-16 rounded-xl bg-[#f43f5e]/15 border-2 border-[#f43f5e]/40 flex flex-col items-center justify-center font-mono shrink-0 shadow-xs" id="inspector-tile-badge">
+                    <span class="text-[10px] text-[#f43f5e] font-bold" id="inspector-num">01</span>
+                    <span class="text-2xl font-black text-[#f43f5e]" id="inspector-sym">Cv</span>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <h4 class="text-xl font-display font-bold text-[var(--text-primary)] truncate" id="inspector-name">
+                      Canva for Education
+                    </h4>
+                    <div class="flex items-center gap-2 mt-1">
+                      <span class="text-xs font-mono font-semibold text-[#f43f5e]" id="inspector-group">
+                        Communication Skills (Co)
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-2 border-t border-[var(--border-color)]/60 flex items-center justify-between text-xs font-mono">
+                  <span class="text-[var(--text-muted)]">ACCESS MODEL:</span>
+                  <span class="px-2 py-0.5 rounded-xs border border-purple-500/40 text-purple-600 dark:text-purple-400 bg-purple-500/10 font-bold text-[10px]" id="inspector-access">
+                    EDU PLAN
+                  </span>
+                </div>
+
+                <div class="text-xs font-mono space-y-1 text-[var(--text-muted)]">
+                  <div>SUBJECTS: <strong class="text-[var(--text-primary)]" id="inspector-subject">Computing • ICT • Design Technology</strong></div>
+                  <div>CURRICULA: <strong class="text-[var(--accent)]" id="inspector-levels">MYP • DP • IGCSE</strong></div>
+                  <div>AGE RANGE: <strong class="text-[var(--text-primary)]" id="inspector-age">10–18</strong> • DIFFICULTY: <strong class="text-[var(--text-primary)]" id="inspector-diff">Introductory</strong></div>
+                </div>
+
+                <div class="pt-2">
+                  <button
+                    type="button"
+                    id="pttt-open-modal-btn"
+                    class="w-full py-2.5 px-4 rounded-sm bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-mono text-xs font-bold cursor-pointer transition-all flex items-center justify-center gap-2 shadow-xs"
+                  >
+                    <span>OPEN DEEP PEDAGOGICAL INSPECTOR</span>
+                    <span>→</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Column 2: One-Line Purpose & Pedagogical Task Bank -->
+              <div class="p-5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] space-y-4">
+                <div>
+                  <span class="font-mono text-[10px] uppercase font-bold text-[var(--text-muted)] block mb-1">
+                    // ONE-LINE PEDAGOGICAL PURPOSE
+                  </span>
+                  <p class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed font-body" id="inspector-desc">
+                    Rapid synthesis of technical research into publication-grade posters, system diagrams, and student portfolio slide decks.
+                  </p>
+                </div>
+
+                <div class="pt-3 border-t border-[var(--border-color)]/60">
+                  <span class="font-mono text-[10px] uppercase font-bold text-[var(--text-muted)] block mb-1">
+                    // CLASSROOM ACTIVITY BLUEPRINT (SAMPLE TASK)
+                  </span>
+                  <p class="text-xs sm:text-sm text-[var(--text-primary)] font-medium leading-relaxed font-body" id="inspector-use">
+                    Students design a two-page infographic illustrating phishing vectors, password hygiene, and 2FA protocols for their school community.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Column 3: Safeguarding, Specs & External Link -->
+              <div class="p-5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] space-y-4 flex flex-col justify-between">
+                <div>
+                  <span class="font-mono text-[10px] uppercase font-bold text-[var(--text-muted)] block mb-1">
+                    // SAFEGUARDING & DEPLOYMENT SPECS
+                  </span>
+                  <p class="text-xs text-[var(--text-secondary)] leading-relaxed font-body">
+                    Zero corporate lock-in; vetted for classroom pupil protection, FERPA/COPPA compliance, and offline lab viability.
+                  </p>
+
+                  <div class="mt-3 space-y-1.5 text-xs font-mono text-[var(--text-muted)]">
+                    <div class="flex items-center gap-2">
+                      <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                      <span>Cambridge 0478/9618/0417/9626 Compatible</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                      <span>IB MYP Criteria A–D & DP Project Ready</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                      <span>3-Tiered Scaffolding (Beginner → Advanced)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-[var(--border-color)]/60 flex items-center justify-between font-mono text-xs">
+                  <span class="text-[var(--text-muted)]">OFFICIAL APPARATUS:</span>
+                  <a
+                    id="inspector-link"
+                    href="https://www.canva.com/education/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-[var(--accent)] hover:underline flex items-center gap-1 font-bold"
+                  >
+                    <span>LAUNCH TOOL SITE</span>
+                    <span>↗</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- DEEP INSPECTION MODAL DRAWER (SLIDE-OVER / FULL PEDAGOGY DOSSIER)         -->
+        <!-- ========================================================================= -->
+        <div
+          id="pttt-modal-container"
+          class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-tool-name"
+        >
+          <div class="relative w-full max-w-4xl bg-[var(--bg-card)] border-2 border-[var(--border-color)] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-[var(--border-color)] bg-[var(--bg-surface)] flex items-start justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="w-16 h-16 rounded-xl bg-[var(--accent)]/15 border-2 border-[var(--accent)]/40 flex flex-col items-center justify-center font-mono shrink-0 shadow-xs" id="modal-tile-badge">
+                  <span class="text-[10px] text-[var(--accent)] font-bold" id="modal-atomic">01</span>
+                  <span class="text-3xl font-black text-[var(--accent)]" id="modal-symbol">Cv</span>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2 text-xs font-mono">
+                    <span class="font-bold text-[var(--accent)]" id="modal-id">CO-01</span>
+                    <span class="text-[var(--text-muted)]">•</span>
+                    <span class="px-2 py-0.5 rounded-xs border text-[10px] font-bold" id="modal-access">EDU PLAN</span>
+                  </div>
+                  <h3 class="text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)]" id="modal-tool-name">
+                    Canva for Education
+                  </h3>
+                  <p class="text-xs font-mono text-[var(--text-secondary)] mt-0.5" id="modal-primary-atl">
+                    Primary: Communication Skills (Co)
+                  </p>
+                </div>
+              </div>
+
+              <!-- Close Button -->
+              <button
+                type="button"
+                id="pttt-modal-close"
+                class="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] border border-transparent hover:border-[var(--border-color)] cursor-pointer transition-all"
+                title="Close Inspector (Esc)"
+              >
+                <span class="text-xl leading-none">&times;</span>
+              </button>
+            </div>
+
+            <!-- Modal Tab Navigation -->
+            <div class="px-6 border-b border-[var(--border-color)] bg-[var(--bg-card)] flex items-center gap-4 font-mono text-xs overflow-x-auto">
+              <button type="button" data-tab="overview" class="pttt-modal-tab py-3 border-b-2 border-[var(--accent)] text-[var(--accent)] font-bold cursor-pointer whitespace-nowrap">
+                1. Overview & ATL Justification
+              </button>
+              <button type="button" data-tab="activities" class="pttt-modal-tab py-3 border-b-2 border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer whitespace-nowrap">
+                2. 3-Tiered Classroom Activities
+              </button>
+              <button type="button" data-tab="syllabus" class="pttt-modal-tab py-3 border-b-2 border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer whitespace-nowrap">
+                3. Cambridge & IB Syllabus Mapping
+              </button>
+              <button type="button" data-tab="access" class="pttt-modal-tab py-3 border-b-2 border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer whitespace-nowrap">
+                4. Access, Safeguarding & Alternatives
+              </button>
+            </div>
+
+            <!-- Modal Content Body (Scrollable) -->
+            <div class="p-6 overflow-y-auto space-y-6 flex-1 text-sm font-body">
+              <!-- TAB 1: OVERVIEW & ATL JUSTIFICATION -->
+              <div id="tab-content-overview" class="space-y-5">
+                <div>
+                  <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                    ONE-LINE SUMMARY
+                  </h4>
+                  <p class="text-base text-[var(--text-primary)] font-medium leading-relaxed" id="modal-one-line">
+                    Rapid synthesis of technical research into publication-grade posters, system diagrams, and student portfolio slide decks.
+                  </p>
+                </div>
+
+                <div>
+                  <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                    DETAILED PEDAGOGICAL DESCRIPTION
+                  </h4>
+                  <p class="text-[var(--text-secondary)] leading-relaxed" id="modal-description">
+                    A versatile visual layout suite offering responsive design canvases, rich icon libraries, and collaborative slide authoring for students across primary and secondary years.
+                  </p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)]">
+                  <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-[var(--accent)] mb-2">
+                    APPROACH TO LEARNING (ATL) PEDAGOGICAL JUSTIFICATION
+                  </h4>
+                  <p class="text-[var(--text-secondary)] leading-relaxed" id="modal-justification">
+                    Develops student capacity to translate complex computational and socio-technical findings into clear, audience-tailored visual narratives without cognitive overload.
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="p-3.5 rounded-lg border border-[var(--border-color)]">
+                    <span class="font-mono text-[10px] uppercase font-bold text-[var(--text-muted)] block mb-1">SKILL CLUSTERS PRACTICED</span>
+                    <div class="flex flex-wrap gap-1.5" id="modal-skills">
+                      <!-- Populated via script -->
+                    </div>
+                  </div>
+                  <div class="p-3.5 rounded-lg border border-[var(--border-color)]">
+                    <span class="font-mono text-[10px] uppercase font-bold text-[var(--text-muted)] block mb-1">TOOL CLASSIFICATIONS</span>
+                    <div class="flex flex-wrap gap-1.5" id="modal-types">
+                      <!-- Populated via script -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 2: 3-TIERED CLASSROOM ACTIVITIES -->
+              <div id="tab-content-activities" class="hidden space-y-5">
+                <div class="p-4 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)]">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-xs bg-emerald-600 text-white">
+                      TIER 1: BEGINNER (SCAFFOLDED)
+                    </span>
+                    <span class="font-mono text-xs text-[var(--text-muted)]" id="modal-act-beg-level">Lower Sec / MYP 1–2</span>
+                  </div>
+                  <h5 class="text-base font-display font-bold text-[var(--text-primary)] mb-1" id="modal-act-beg-title">
+                    Activity Title
+                  </h5>
+                  <p class="text-[var(--text-secondary)] leading-relaxed text-sm" id="modal-act-beg-desc">
+                    Activity description.
+                  </p>
+                </div>
+
+                <div class="p-4 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)]">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-xs bg-blue-600 text-white">
+                      TIER 2: INTERMEDIATE (APPLIED)
+                    </span>
+                    <span class="font-mono text-xs text-[var(--text-muted)]" id="modal-act-int-level">IGCSE / MYP 3–4</span>
+                  </div>
+                  <h5 class="text-base font-display font-bold text-[var(--text-primary)] mb-1" id="modal-act-int-title">
+                    Activity Title
+                  </h5>
+                  <p class="text-[var(--text-secondary)] leading-relaxed text-sm" id="modal-act-int-desc">
+                    Activity description.
+                  </p>
+                </div>
+
+                <div class="p-4 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)]">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-xs bg-purple-600 text-white">
+                      TIER 3: ADVANCED (CAPSTONE / HIGH RIGOR)
+                    </span>
+                    <span class="font-mono text-xs text-[var(--text-muted)]" id="modal-act-adv-level">IB DP / Cambridge A Level</span>
+                  </div>
+                  <h5 class="text-base font-display font-bold text-[var(--text-primary)] mb-1" id="modal-act-adv-title">
+                    Activity Title
+                  </h5>
+                  <p class="text-[var(--text-secondary)] leading-relaxed text-sm" id="modal-act-adv-desc">
+                    Activity description.
+                  </p>
+                </div>
+
+                <div class="p-4 rounded-xl border-2 border-[var(--accent)]/30 bg-[var(--accent)]/5">
+                  <span class="font-mono text-xs font-bold uppercase tracking-wider text-[var(--accent)] block mb-1">
+                    [CAPSTONE] AUTHENTIC COURSEWORK / CAPSTONE PROJECT IDEA
+                  </span>
+                  <p class="text-[var(--text-primary)] font-medium leading-relaxed" id="modal-project-idea">
+                    Produce a comprehensive public education campaign for Cambridge 0417 ICT Unit 8 on the societal impacts of biometric surveillance.
+                  </p>
+                </div>
+              </div>
+
+              <!-- TAB 3: CAMBRIDGE & IB SYLLABUS MAPPING -->
+              <div id="tab-content-syllabus" class="hidden space-y-5">
+                <div>
+                  <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-3">
+                    FORMAL SYLLABUS ALIGNMENT (CAMBRIDGE & IB)
+                  </h4>
+                  <div class="space-y-3" id="modal-syllabus-list">
+                    <!-- Populated via script -->
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[var(--border-color)]">
+                  <div class="p-3.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] font-mono text-xs">
+                    <span class="text-[var(--text-muted)] uppercase text-[10px] block mb-1">IB PROGRAMMES:</span>
+                    <span class="font-bold text-[var(--text-primary)]" id="modal-ib-progs">MYP • DP • CP</span>
+                  </div>
+                  <div class="p-3.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] font-mono text-xs">
+                    <span class="text-[var(--text-muted)] uppercase text-[10px] block mb-1">CAMBRIDGE LEVELS:</span>
+                    <span class="font-bold text-[var(--accent)]" id="modal-cambridge-levels">Lower Sec • IGCSE</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 4: ACCESS, SAFEGUARDING & ALTERNATIVES -->
+              <div id="tab-content-access" class="hidden space-y-5">
+                <div class="p-4 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)]">
+                  <span class="font-mono text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] block mb-1">
+                    ACCESS MODEL & PRICING RESTRICTIONS
+                  </span>
+                  <p class="text-[var(--text-primary)] leading-relaxed" id="modal-access-limits">
+                    Free 100% Pro-equivalent access for verified K-12 teachers and their enrolled students via teacher invitation link.
+                  </p>
+                </div>
+
+                <div class="p-4 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)]">
+                  <span class="font-mono text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 block mb-1">
+                    STUDENT PRIVACY, DATA SOVEREIGNTY & SAFEGUARDING
+                  </span>
+                  <p class="text-[var(--text-secondary)] leading-relaxed" id="modal-privacy">
+                    COPPA & FERPA certified. Education accounts restrict external sharing and require teacher-managed classroom domains.
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
+                  <div class="p-3 rounded-lg border border-[var(--border-color)]">
+                    <span class="text-[var(--text-muted)] text-[10px] uppercase block mb-1">COLLABORATION FEATURES</span>
+                    <span class="text-[var(--text-secondary)]" id="modal-collab">Real-time multi-student canvas editing.</span>
+                  </div>
+                  <div class="p-3 rounded-lg border border-[var(--border-color)]">
+                    <span class="text-[var(--text-muted)] text-[10px] uppercase block mb-1">FREE & OPEN ALTERNATIVES</span>
+                    <div class="flex flex-wrap gap-1.5 mt-1" id="modal-alternatives">
+                      <!-- Populated via script -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 px-6 border-t border-[var(--border-color)] bg-[var(--bg-surface)] flex items-center justify-between font-mono text-xs">
+              <span class="text-[var(--text-muted)]">PRESS ESC TO CLOSE</span>
+              <a
+                id="modal-external-link"
+                href="https://www.canva.com/education/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-4 py-2 rounded-sm bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-bold transition-all flex items-center gap-1.5 shadow-xs"
+              >
+                <span>VISIT OFFICIAL TOOL SITE</span>
+                <span>↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- CURRICULUM DIFFERENTIATION MATRIX & IMPLEMENTATION GUIDE                  -->
+        <!-- ========================================================================= -->
+        <div class="mt-16 pt-12 border-t border-[var(--border-color)] space-y-8">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[var(--accent)] mb-2">
+              <span>// PEDAGOGICAL GROUNDING & TAXONOMY</span>
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)]">
+              Curriculum Differentiation: ICT vs IT vs Computer Science vs Design Tech
+            </h3>
+            <p class="text-sm sm:text-base text-[var(--text-secondary)] mt-2 max-w-3xl leading-relaxed">
+              International educational technology requires clear conceptual boundaries. The Periodic Table maintains strict distinction across these four disciplines:
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-body">
+            <!-- ICT -->
+            <div class="p-5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)]">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-xs bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                  CAMBRIDGE 0417
+                </span>
+                <span class="font-mono text-[10px] text-[var(--text-muted)]">Applied Skills</span>
+              </div>
+              <h4 class="font-display font-bold text-base text-[var(--text-primary)] mb-1">
+                ICT (Information & Comm. Tech)
+              </h4>
+              <p class="text-[var(--text-secondary)] leading-relaxed mb-3">
+                Focuses on the practical manipulation of digital applications: document production, web authoring, spreadsheet modeling, and communication.
+              </p>
+              <span class="font-mono text-[10px] text-[var(--accent)] font-semibold block">
+                ELEMENTS: Canva, LibreOffice, DevTools, Google Sites
+              </span>
+            </div>
+
+            <!-- IT -->
+            <div class="p-5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)]">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-xs bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30">
+                  CAMBRIDGE 9626
+                </span>
+                <span class="font-mono text-[10px] text-[var(--text-muted)]">Systems Thinking</span>
+              </div>
+              <h4 class="font-display font-bold text-base text-[var(--text-primary)] mb-1">
+                IT (Information Technology)
+              </h4>
+              <p class="text-[var(--text-secondary)] leading-relaxed mb-3">
+                Focuses on information systems in organizations: relational databases (normalisation, SQL), Systems Life Cycle (SLC), data integrity, and network models.
+              </p>
+              <span class="font-mono text-[10px] text-[var(--accent)] font-semibold block">
+                ELEMENTS: Draw.io, OpenRefine, Packet Tracer, Jira
+              </span>
+            </div>
+
+            <!-- Computer Science -->
+            <div class="p-5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)]">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-xs bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                  0478 • 9618 • DP CS
+                </span>
+                <span class="font-mono text-[10px] text-[var(--text-muted)]">Computational Logic</span>
+              </div>
+              <h4 class="font-display font-bold text-base text-[var(--text-primary)] mb-1">
+                Computer Science (CS)
+              </h4>
+              <p class="text-[var(--text-secondary)] leading-relaxed mb-3">
+                Focuses on computational abstraction, algorithmic complexity, data structures (linked lists, trees), binary logic, OOP, and hardware architecture.
+              </p>
+              <span class="font-mono text-[10px] text-[var(--accent)] font-semibold block">
+                ELEMENTS: Python IDLE, Thonny, CircuitVerse, Godot, Weka
+              </span>
+            </div>
+
+            <!-- Design Technology -->
+            <div class="p-5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)]">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-xs bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30">
+                  MYP & DP DESIGN
+                </span>
+                <span class="font-mono text-[10px] text-[var(--text-muted)]">Design Cycle</span>
+              </div>
+              <h4 class="font-display font-bold text-base text-[var(--text-primary)] mb-1">
+                Design Technology / Thinking
+              </h4>
+              <p class="text-[var(--text-secondary)] leading-relaxed mb-3">
+                Follows the 4-stage Design Cycle: Inquiring & Analysing (Crit A), Developing Ideas (Crit B), Creating the Solution (Crit C), and Evaluating (Crit D).
+              </p>
+              <span class="font-mono text-[10px] text-[var(--accent)] font-semibold block">
+                ELEMENTS: FigJam, Tinkercad, FreeCAD, Blender, Penpot
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Traditional Indian Folk Art Border Strip -->
+    <div
+      class="w-full h-3 sm:h-4 select-none overflow-hidden border-y border-[var(--border-color)]/30"
+      style="background-image: url('/footer-border.png'); background-repeat: repeat-x; background-position: center; background-size: auto 100%;"
+      role="presentation"
+      aria-hidden="true"
+    ></div>
+
+    <!-- ========================================================================= -->
+    <!-- SECTION 7: PEDAGOGY, LESSON PLAN, REFLECTION & METACOGNITION              -->
+    <!-- ========================================================================= -->
+    <section
+      id="pedagogy-section"
+      class="relative py-20 px-4 sm:px-6 lg:px-8 bg-[var(--bg-canvas)] border-b border-[var(--border-color)] transition-colors duration-500"
+    >
+      <div class="max-w-7xl mx-auto">
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-6 border-b border-[var(--border-color)]">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[var(--accent)] mb-2">
+              <span>● 07 // COGNITIVE ARCHITECTURE</span>
+            </div>
+            <h2 class="text-3xl sm:text-5xl font-display font-bold text-[var(--text-primary)] tracking-tight">
+              Pedagogy, Metacognition & Lesson Architecture
+            </h2>
+            <p class="mt-2 text-sm sm:text-base text-[var(--text-secondary)] font-body max-w-2xl">
+              Equipping learners with mental models to self-regulate, debug their own thinking, and move from confusion to conceptual insight.
+            </p>
+          </div>
+          <span class="font-mono text-xs text-[var(--accent)] font-bold">
+            HARVARD VTR & SOCRATIC PROTOCOLS
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <!-- Pillar 1: Visible Thinking Routines (Harvard Project Zero) -->
+          <div class="p-7 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-xs bg-[var(--accent)] text-white">
+                  ROUTINE 01
+                </span>
+                <span class="text-xs font-mono text-[var(--text-muted)]">Harvard Project Zero</span>
+              </div>
+              <h3 class="text-2xl font-display font-bold text-[var(--text-primary)] mb-3">
+                Visible Thinking Routines (VTR)
+              </h3>
+              <p class="text-sm text-[var(--text-secondary)] leading-relaxed mb-6">
+                Making cognition tangible. These routines scaffold student conversations into disciplined investigative patterns:
+              </p>
+
+              <div class="space-y-4">
+                <div class="p-3.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)]/60">
+                  <h4 class="font-mono text-xs font-bold text-[var(--accent)] mb-1">1. See • Think • Wonder</h4>
+                  <p class="text-xs text-[var(--text-secondary)]">Observing a cryptic terminal traceback or strange memory graph before diagnosing.</p>
+                </div>
+                <div class="p-3.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)]/60">
+                  <h4 class="font-mono text-xs font-bold text-[var(--accent)] mb-1">2. Think • Puzzle • Explore</h4>
+                  <p class="text-xs text-[var(--text-secondary)]">Mapping what the cohort already understands about recursion vs what puzzles them.</p>
+                </div>
+                <div class="p-3.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)]/60">
+                  <h4 class="font-mono text-xs font-bold text-[var(--accent)] mb-1">3. Claim • Support • Question</h4>
+                  <p class="text-xs text-[var(--text-secondary)]">Formulating an algorithmic thesis, providing runtime benchmark evidence, and raising edge cases.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-[var(--border-color)]/60 text-xs font-mono text-[var(--text-muted)]">
+              OUTCOME: Students articulate their inner hypotheses aloud.
+            </div>
+          </div>
+
+          <!-- Pillar 2: 4-Stage Computational Inquiry Lesson Cycle -->
+          <div class="p-7 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-xs bg-emerald-600 text-white">
+                  CYCLE 02
+                </span>
+                <span class="text-xs font-mono text-[var(--text-muted)]">Inquiry Pacing</span>
+              </div>
+              <h3 class="text-2xl font-display font-bold text-[var(--text-primary)] mb-3">
+                4-Stage Computational Cycle
+              </h3>
+              <p class="text-sm text-[var(--text-secondary)] leading-relaxed mb-6">
+                The structured choreography of every Cambridge CS and Computing lesson in my laboratory:
+              </p>
+
+              <div class="space-y-3 font-mono text-xs">
+                <div class="flex items-start gap-3 p-3 rounded-xs border border-[var(--border-color)] bg-[var(--bg-surface)]">
+                  <span class="w-6 h-6 rounded-full bg-[var(--accent)] text-white flex items-center justify-center font-bold shrink-0">1</span>
+                  <div>
+                    <strong class="text-[var(--text-primary)] block">Contextual Spark (10m)</strong>
+                    <span class="text-[var(--text-secondary)] font-body text-xs">A real-world technical failure, ethical dilemma, or paradox.</span>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-3 p-3 rounded-xs border border-[var(--border-color)] bg-[var(--bg-surface)]">
+                  <span class="w-6 h-6 rounded-full bg-[var(--accent)] text-white flex items-center justify-center font-bold shrink-0">2</span>
+                  <div>
+                    <strong class="text-[var(--text-primary)] block">Algorithmic Modeling (15m)</strong>
+                    <span class="text-[var(--text-secondary)] font-body text-xs">Decomposing on paper & whiteboard before touching IDEs.</span>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-3 p-3 rounded-xs border border-[var(--border-color)] bg-[var(--bg-surface)]">
+                  <span class="w-6 h-6 rounded-full bg-[var(--accent)] text-white flex items-center justify-center font-bold shrink-0">3</span>
+                  <div>
+                    <strong class="text-[var(--text-primary)] block">Studio Tinkering (25m)</strong>
+                    <span class="text-[var(--text-secondary)] font-body text-xs">Pair-programming sprints with differentiated challenge tiers.</span>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-3 p-3 rounded-xs border border-[var(--border-color)] bg-[var(--bg-surface)]">
+                  <span class="w-6 h-6 rounded-full bg-[var(--accent)] text-white flex items-center justify-center font-bold shrink-0">4</span>
+                  <div>
+                    <strong class="text-[var(--text-primary)] block">Socratic Synthesis (10m)</strong>
+                    <span class="text-[var(--text-secondary)] font-body text-xs">Peer code critiquing and self-evaluation against criteria.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-[var(--border-color)]/60 text-xs font-mono text-[var(--text-muted)]">
+              CADENCE: 60-Minute High-Rigor Studio Session
+            </div>
+          </div>
+
+          <!-- Pillar 3: Metacognitive Debugging Protocol -->
+          <div class="p-7 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-xs bg-purple-600 text-white">
+                  META 03
+                </span>
+                <span class="text-xs font-mono text-[var(--text-muted)]">Self-Regulated Learning</span>
+              </div>
+              <h3 class="text-2xl font-display font-bold text-[var(--text-primary)] mb-3">
+                The 4-Question Debugging Pause
+              </h3>
+              <p class="text-sm text-[var(--text-secondary)] leading-relaxed mb-6">
+                Before calling the teacher, students must complete this metacognitive pause protocol in their lab journal:
+              </p>
+
+              <div class="space-y-3.5">
+                <div class="p-3 rounded-xs bg-[var(--bg-surface)] border-l-2 border-[var(--accent)]">
+                  <span class="font-mono text-[11px] font-bold text-[var(--accent)] block">PAUSE 1: INTENTION</span>
+                  <p class="text-xs text-[var(--text-secondary)]">"What specifically did I intend this block of code to accomplish?"</p>
+                </div>
+                <div class="p-3 rounded-xs bg-[var(--bg-surface)] border-l-2 border-emerald-500">
+                  <span class="font-mono text-[11px] font-bold text-emerald-600 dark:text-emerald-400 block">PAUSE 2: EVIDENCE</span>
+                  <p class="text-xs text-[var(--text-secondary)]">"What exact data or error message tells me it failed?"</p>
+                </div>
+                <div class="p-3 rounded-xs bg-[var(--bg-surface)] border-l-2 border-blue-500">
+                  <span class="font-mono text-[11px] font-bold text-blue-600 dark:text-blue-400 block">PAUSE 3: ISOLATION</span>
+                  <p class="text-xs text-[var(--text-secondary)]">"Which single line is the divergence point between theory and reality?"</p>
+                </div>
+                <div class="p-3 rounded-xs bg-[var(--bg-surface)] border-l-2 border-purple-500">
+                  <span class="font-mono text-[11px] font-bold text-purple-600 dark:text-purple-400 block">PAUSE 4: EXPERIMENT</span>
+                  <p class="text-xs text-[var(--text-secondary)]">"What small hypothesis test can I run to confirm that suspicion?"</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-[var(--border-color)]/60 text-xs font-mono text-[var(--text-muted)]">
+              RESULT: Eliminates teacher dependency; cultivates true agency.
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Expandable Flagship Lesson Plan Blueprint -->
+        <div class="mt-12 p-8 rounded-xs border-2 border-[var(--border-color)] bg-[var(--bg-card)] shadow-md">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-6 border-b border-[var(--border-color)]">
+            <div>
+              <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-xs bg-[var(--accent)]/10 text-[var(--accent)] font-mono text-xs font-bold mb-1.5">
+                FLAGSHIP LESSON PLAN BLUEPRINT
+              </div>
+              <h3 class="text-2xl font-display font-bold text-[var(--text-primary)]">
+                Cambridge AS & A Level 9618: Divide-and-Conquer Recursion vs Iterative Loops
+              </h3>
+            </div>
+            <button
+              id="toggle-lesson-plan"
+              type="button"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-xs border border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--accent)] font-mono text-xs font-bold text-[var(--text-primary)] cursor-pointer transition-colors shadow-2xs"
+            >
+              <span id="lesson-toggle-label">EXPAND LESSON BLUEPRINT</span>
+              <span id="lesson-toggle-icon">↓</span>
+            </button>
+          </div>
+
+          <!-- Hidden Drawer Content -->
+          <div id="lesson-plan-drawer" class="hidden space-y-6 text-sm font-body text-[var(--text-secondary)] pt-2">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 font-mono text-xs p-4 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)]/60">
+              <div>
+                <span class="text-[var(--text-muted)] block">TARGET COHORT:</span>
+                <strong class="text-[var(--text-primary)]">Grade 11 (A-Level Year 1)</strong>
+              </div>
+              <div>
+                <span class="text-[var(--text-muted)] block">DURATION:</span>
+                <strong class="text-[var(--text-primary)]">60 Minutes Studio Session</strong>
+              </div>
+              <div>
+                <span class="text-[var(--text-muted)] block">PREREQUISITE:</span>
+                <strong class="text-[var(--text-primary)]">Call-Stack Frames & While Loops</strong>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-display font-bold text-base text-[var(--text-primary)] mb-2">1. Learning Intentions & Success Criteria</h4>
+              <p class="leading-relaxed mb-2">
+                • <strong>LI:</strong> Understand how recursive functions establish base cases and recursive steps using call-stack memory allocations.<br />
+                • <strong>SC 1:</strong> Trace the call stack for factorial and binary search using box-notation on paper without execution.<br />
+                • <strong>SC 2:</strong> Implement a recursive binary search in Python that terminates reliably without StackOverflowError.<br />
+                • <strong>SC 3:</strong> Contrast time and space complexity differences between iterative (O(1) auxiliary memory) and recursive (O(log n) stack memory).
+              </p>
+            </div>
+
+            <div>
+              <h4 class="font-display font-bold text-base text-[var(--text-primary)] mb-2">2. Common Misconceptions to Address</h4>
+              <div class="p-3.5 rounded-xs bg-amber-500/10 border-l-2 border-amber-500 text-xs font-body text-[var(--text-primary)]">
+                <strong>Critical Pitfall:</strong> Students frequently write the recursive step before verifying the base condition, triggering infinite recursion. We demonstrate stack frames physically using a deck of playing cards to make memory consumption visceral.
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-display font-bold text-base text-[var(--text-primary)] mb-2">3. Differentiation & Universal Design for Learning (UDL)</h4>
+              <p class="leading-relaxed">
+                • <strong>Tier 1 (Scaffold):</strong> Fill-in-the-gap Python templates with explicit assertion tests for the base case.<br />
+                • <strong>Tier 2 (Standard):</strong> Implement recursive binary search from written pseudocode specification.<br />
+                • <strong>Tier 3 (Extension):</strong> Adapt the recursive algorithm to solve the Tower of Hanoi puzzle with n disks, proving 2ⁿ - 1 moves.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Traditional Indian Folk Art Border Strip -->
+    <div
+      class="w-full h-3 sm:h-4 select-none overflow-hidden border-y border-[var(--border-color)]/30"
+      style="background-image: url('/footer-border.png'); background-repeat: repeat-x; background-position: center; background-size: auto 100%;"
+      role="presentation"
+      aria-hidden="true"
+    ></div>
+
+    <!-- ========================================================================= -->
+    <!-- SECTION 8: REVEALING FREE TOOLS & LEARNING PACKS                          -->
+    <!-- ========================================================================= -->
+    <section
+      id="free-tools-section"
+      class="relative py-20 px-4 sm:px-6 lg:px-8 bg-[var(--bg-surface)] transition-colors duration-500"
+    >
+      <div class="max-w-7xl mx-auto">
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-6 border-b border-[var(--border-color)]">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[var(--accent)] mb-2">
+              <span>● 08 // OPEN PEDAGOGICAL GIFT</span>
+            </div>
+            <h2 class="text-3xl sm:text-5xl font-display font-bold text-[var(--text-primary)] tracking-tight">
+              Revealing Free Tools & Learning Packs
+            </h2>
+            <p class="mt-2 text-sm sm:text-base text-[var(--text-secondary)] font-body max-w-2xl">
+              Curated free resources for students, teachers, and makers. Click any card below to reveal the full materials.
+            </p>
+          </div>
+          <div class="font-mono text-xs text-[var(--text-muted)]">
+            CLICK TO UNLOCK // 6 CURATED PACKS
+          </div>
+        </div>
+
+        <!-- Free Tools Reveal Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {freePacks.map((pack) => (
+            <div
+              class="reveal-pack-card group relative p-7 rounded-xs border border-[var(--border-color)] bg-[var(--bg-card)] shadow-sm hover:border-[var(--accent)] transition-all duration-300 flex flex-col justify-between"
+            >
+              <div>
+                <!-- Top Row: Code Badge + Type Badge -->
+                <div class="flex items-center justify-between mb-4">
+                  <span class="font-mono text-xs font-bold px-2 py-1 rounded-xs bg-[var(--bg-surface)] text-[var(--accent)] border border-[var(--border-color)]">
+                    [{pack.code}]
+                  </span>
+                  <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-xs bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/30">
+                    {pack.badge}
+                  </span>
+                </div>
+
+                <span class="font-mono text-xs font-semibold text-[var(--accent)] block mb-1">
+                  {pack.category}
+                </span>
+
+                <h3 class="text-xl font-display font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors mb-3">
+                  {pack.title}
+                </h3>
+
+                <p class="text-xs sm:text-sm text-[var(--text-secondary)] font-body leading-relaxed mb-6">
+                  {pack.desc}
+                </p>
+
+                <!-- Features list -->
+                <div class="space-y-1.5 pt-4 border-t border-[var(--border-color)]/60 mb-6">
+                  {pack.features.map((feat) => (
+                    <div class="flex items-center gap-2 text-xs font-mono text-[var(--text-muted)]">
+                      <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                      <span>{feat}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <!-- Interactive Reveal / Direct Access Button -->
+              <div class="pt-4 border-t border-[var(--border-color)]/60">
+                <a
+                  href={pack.href}
+                  class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xs bg-[var(--bg-surface)] hover:bg-[var(--accent)] text-[var(--text-primary)] hover:text-white font-mono text-xs font-bold border border-[var(--border-color)] hover:border-[var(--accent)] transition-all shadow-2xs group-hover:scale-[1.02]"
+                >
+                  <span>{pack.linkText}</span>
+                  <span>→</span>
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
   </div>
 </BaseLayout>
+
+<!-- Client-side Interactive Scripts -->
+<script>
+  // 1. Charlotte Danielson Fidelity Counter Logic
+  const checkboxes = document.querySelectorAll('.danielson-checkbox') as NodeListOf<HTMLInputElement>;
+  const fidelityScore = document.getElementById('fidelity-score');
+
+  function updateFidelity() {
+    let checkedCount = 0;
+    checkboxes.forEach((cb) => {
+      if (cb.checked) checkedCount++;
+    });
+    if (fidelityScore) {
+      fidelityScore.textContent = `${checkedCount} / ${checkboxes.length}`;
+    }
+  }
+
+  checkboxes.forEach((cb) => {
+    cb.addEventListener('change', updateFidelity);
+  });
+
+  // 2. Periodic Table of Educational Tools (PTTT) Interactive Logic
+  interface ClassroomActivities {
+    beginner: { level: string; title: string; activity: string };
+    intermediate: { level: string; title: string; activity: string };
+    advanced: { level: string; title: string; activity: string };
+  }
+
+  interface SyllabusConnection {
+    curriculum: string;
+    code: string;
+    topic: string;
+  }
+
+  interface ToolEntry {
+    id: string;
+    atomicNumber: number;
+    symbol: string;
+    name: string;
+    officialUrl: string;
+    primaryATL: string;
+    secondaryATL: string[];
+    skillClusters: string[];
+    toolTypes: string[];
+    subjects: string[];
+    ibProgrammes: string[];
+    cambridgeLevels: string[];
+    recommendedAgeRange: string;
+    difficulty: string;
+    accessModel: string;
+    freeTierLimitations: string;
+    browserBased: boolean;
+    installationRequired: boolean;
+    offlineSuitable: boolean;
+    collaborationFeatures: string;
+    privacySafeguarding: string;
+    oneLinePurpose: string;
+    description: string;
+    atlJustification: string;
+    classroomActivities: ClassroomActivities;
+    courseworkProjectIdea: string;
+    syllabusConnections: SyllabusConnection[];
+    alternatives: string[];
+  }
+
+  const rawToolsData = document.getElementById('pttt-tools-data')?.textContent;
+  const toolsList: ToolEntry[] = rawToolsData ? JSON.parse(rawToolsData) : [];
+  const toolsById = new Map<string, ToolEntry>();
+  toolsList.forEach((t) => toolsById.set(t.id, t));
+
+  // Filter State
+  let activeAtl = 'all';
+  let activeLevel = 'all';
+  let activeSubject = 'all';
+  let activeAccess = 'all';
+  let activeEnv = 'all';
+  let searchQuery = '';
+  let selectedToolId = toolsList[0]?.id || 'CO-01';
+
+  // UI Elements
+  const ptttCards = document.querySelectorAll('.pttt-card') as NodeListOf<HTMLButtonElement>;
+  const activeCountEl = document.getElementById('pttt-active-count');
+  const noResultsEl = document.getElementById('pttt-no-results');
+  const searchInput = document.getElementById('pttt-search-input') as HTMLInputElement | null;
+  const searchClear = document.getElementById('pttt-search-clear');
+  const resetBtn = document.getElementById('pttt-reset-btn');
+  const noResultsResetBtn = document.getElementById('pttt-no-results-reset');
+
+  // Spectrometer Elements
+  const specId = document.getElementById('inspector-id');
+  const specNum = document.getElementById('inspector-num');
+  const specSym = document.getElementById('inspector-sym');
+  const specName = document.getElementById('inspector-name');
+  const specGroup = document.getElementById('inspector-group');
+  const specAccess = document.getElementById('inspector-access');
+  const specSubject = document.getElementById('inspector-subject');
+  const specLevels = document.getElementById('inspector-levels');
+  const specAge = document.getElementById('inspector-age');
+  const specDiff = document.getElementById('inspector-diff');
+  const specDesc = document.getElementById('inspector-desc');
+  const specUse = document.getElementById('inspector-use');
+  const specLink = document.getElementById('inspector-link') as HTMLAnchorElement | null;
+  const specTileBadge = document.getElementById('inspector-tile-badge');
+  const openModalBtn = document.getElementById('pttt-open-modal-btn');
+
+  // Modal Elements
+  const modalContainer = document.getElementById('pttt-modal-container');
+  const modalClose = document.getElementById('pttt-modal-close');
+  const modalAtomic = document.getElementById('modal-atomic');
+  const modalSymbol = document.getElementById('modal-symbol');
+  const modalId = document.getElementById('modal-id');
+  const modalAccess = document.getElementById('modal-access');
+  const modalToolName = document.getElementById('modal-tool-name');
+  const modalPrimaryAtl = document.getElementById('modal-primary-atl');
+  const modalOneLine = document.getElementById('modal-one-line');
+  const modalDescription = document.getElementById('modal-description');
+  const modalJustification = document.getElementById('modal-justification');
+  const modalSkills = document.getElementById('modal-skills');
+  const modalTypes = document.getElementById('modal-types');
+  const modalActBegLevel = document.getElementById('modal-act-beg-level');
+  const modalActBegTitle = document.getElementById('modal-act-beg-title');
+  const modalActBegDesc = document.getElementById('modal-act-beg-desc');
+  const modalActIntLevel = document.getElementById('modal-act-int-level');
+  const modalActIntTitle = document.getElementById('modal-act-int-title');
+  const modalActIntDesc = document.getElementById('modal-act-int-desc');
+  const modalActAdvLevel = document.getElementById('modal-act-adv-level');
+  const modalActAdvTitle = document.getElementById('modal-act-adv-title');
+  const modalActAdvDesc = document.getElementById('modal-act-adv-desc');
+  const modalProjectIdea = document.getElementById('modal-project-idea');
+  const modalSyllabusList = document.getElementById('modal-syllabus-list');
+  const modalIbProgs = document.getElementById('modal-ib-progs');
+  const modalCambridgeLevels = document.getElementById('modal-cambridge-levels');
+  const modalAccessLimits = document.getElementById('modal-access-limits');
+  const modalPrivacy = document.getElementById('modal-privacy');
+  const modalCollab = document.getElementById('modal-collab');
+  const modalAlternatives = document.getElementById('modal-alternatives');
+  const modalExternalLink = document.getElementById('modal-external-link') as HTMLAnchorElement | null;
+  const modalTileBadge = document.getElementById('modal-tile-badge');
+  const modalTabs = document.querySelectorAll('.pttt-modal-tab') as NodeListOf<HTMLButtonElement>;
+
+  const atlColors: Record<string, string> = {
+    Communication: '#f43f5e',
+    Social: '#10b981',
+    'Self-Management': '#f59e0b',
+    Research: '#8b5cf6',
+    Thinking: '#3b82f6'
+  };
+
+  function applyFilters() {
+    let visibleCount = 0;
+    const query = searchQuery.trim().toLowerCase();
+
+    ptttCards.forEach((card) => {
+      const cardAtl = card.getAttribute('data-atl') || '';
+      const cardLevels = card.getAttribute('data-levels') || '';
+      const cardSubjects = card.getAttribute('data-subjects') || '';
+      const cardAccess = card.getAttribute('data-access') || '';
+      const isBrowser = card.getAttribute('data-browser') === 'true';
+      const isOffline = card.getAttribute('data-offline') === 'true';
+      const cardKeywords = card.getAttribute('data-keywords') || '';
+
+      const matchAtl = activeAtl === 'all' || cardAtl === activeAtl;
+      const matchLevel = activeLevel === 'all' || cardLevels.includes(activeLevel);
+      const matchSubject = activeSubject === 'all' || cardSubjects.includes(activeSubject);
+      const matchAccess = activeAccess === 'all' || cardAccess === activeAccess;
+
+      let matchEnv = true;
+      if (activeEnv === 'browser') matchEnv = isBrowser;
+      if (activeEnv === 'offline') matchEnv = isOffline;
+
+      const matchSearch = !query || cardKeywords.includes(query);
+
+      if (matchAtl && matchLevel && matchSubject && matchAccess && matchEnv && matchSearch) {
+        card.classList.remove('opacity-20', 'grayscale', 'pointer-events-none');
+        card.classList.add('opacity-100');
+        visibleCount++;
+      } else {
+        card.classList.add('opacity-20', 'grayscale', 'pointer-events-none');
+        card.classList.remove('opacity-100');
+      }
+    });
+
+    if (activeCountEl) activeCountEl.textContent = String(visibleCount);
+    if (noResultsEl) {
+      if (visibleCount === 0) {
+        noResultsEl.classList.remove('hidden');
+      } else {
+        noResultsEl.classList.add('hidden');
+      }
+    }
+  }
+
+  // Update Spectrometer View
+  function updateSpectrometer(toolId: string) {
+    const tool = toolsById.get(toolId);
+    if (!tool) return;
+    selectedToolId = toolId;
+
+    const accent = atlColors[tool.primaryATL] || '#f43f5e';
+
+    if (specId) specId.textContent = tool.id;
+    if (specNum) specNum.textContent = String(tool.atomicNumber).padStart(2, '0');
+    if (specSym) {
+      specSym.textContent = tool.symbol;
+      specSym.style.color = accent;
+    }
+    if (specName) specName.textContent = tool.name;
+    if (specGroup) {
+      specGroup.textContent = `${tool.primaryATL} Skills (${tool.id.slice(0, 2)})`;
+      specGroup.style.color = accent;
+    }
+    if (specAccess) {
+      specAccess.textContent = tool.accessModel;
+      const accessBadgeMap: Record<string, string> = {
+        OPEN: 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10',
+        FREE: 'border-blue-500/40 text-blue-600 dark:text-blue-400 bg-blue-500/10',
+        EDU: 'border-purple-500/40 text-purple-600 dark:text-purple-400 bg-purple-500/10',
+        FREEMIUM: 'border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10'
+      };
+      specAccess.className = `text-[9px] font-mono px-1.5 py-0.5 rounded-xs border font-bold ${accessBadgeMap[tool.accessModel] || ''}`;
+    }
+    if (specSubject) specSubject.textContent = tool.subjects.join(' • ');
+    if (specLevels) specLevels.textContent = tool.cambridgeLevels.concat(tool.ibProgrammes).join(' • ');
+    if (specAge) specAge.textContent = tool.recommendedAgeRange;
+    if (specDiff) specDiff.textContent = tool.difficulty;
+    if (specDesc) specDesc.textContent = tool.oneLinePurpose;
+    if (specUse) specUse.textContent = tool.classroomActivities.beginner.activity;
+    if (specLink) {
+      specLink.href = tool.officialUrl;
+      specLink.title = `Visit official website for ${tool.name}`;
+    }
+    if (specTileBadge) {
+      specTileBadge.style.backgroundColor = `${accent}15`;
+      specTileBadge.style.borderColor = `${accent}60`;
+    }
+
+    // Highlight active card
+    ptttCards.forEach((c) => {
+      if (c.getAttribute('data-id') === toolId) {
+        c.classList.add('ring-2', 'ring-[var(--accent)]');
+      } else {
+        c.classList.remove('ring-2', 'ring-[var(--accent)]');
+      }
+    });
+  }
+
+  // Open Full Deep Inspector Modal
+  function openModal(toolId: string) {
+    const tool = toolsById.get(toolId);
+    if (!tool || !modalContainer) return;
+
+    const accent = atlColors[tool.primaryATL] || '#f43f5e';
+
+    if (modalAtomic) {
+      modalAtomic.textContent = String(tool.atomicNumber).padStart(2, '0');
+      modalAtomic.style.color = accent;
+    }
+    if (modalSymbol) {
+      modalSymbol.textContent = tool.symbol;
+      modalSymbol.style.color = accent;
+    }
+    if (modalTileBadge) {
+      modalTileBadge.style.backgroundColor = `${accent}15`;
+      modalTileBadge.style.borderColor = `${accent}60`;
+    }
+    if (modalId) {
+      modalId.textContent = tool.id;
+      modalId.style.color = accent;
+    }
+    if (modalAccess) {
+      modalAccess.textContent = tool.accessModel;
+    }
+    if (modalToolName) modalToolName.textContent = tool.name;
+    if (modalPrimaryAtl) {
+      const secondaries = tool.secondaryATL.length ? ` • Secondary: ${tool.secondaryATL.join(', ')}` : '';
+      modalPrimaryAtl.textContent = `Primary: ${tool.primaryATL} Skills${secondaries}`;
+    }
+
+    // Tab 1: Overview
+    if (modalOneLine) modalOneLine.textContent = tool.oneLinePurpose;
+    if (modalDescription) modalDescription.textContent = tool.description;
+    if (modalJustification) modalJustification.textContent = tool.atlJustification;
+
+    if (modalSkills) {
+      modalSkills.innerHTML = tool.skillClusters
+        .map((s) => `<span class="px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-primary)] text-[10px] font-mono">${s}</span>`)
+        .join('');
+    }
+
+    if (modalTypes) {
+      modalTypes.innerHTML = tool.toolTypes
+        .map((t) => `<span class="px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-secondary)] text-[10px] font-mono">${t}</span>`)
+        .join('');
+    }
+
+    // Tab 2: Activities
+    if (modalActBegLevel) modalActBegLevel.textContent = tool.classroomActivities.beginner.level;
+    if (modalActBegTitle) modalActBegTitle.textContent = tool.classroomActivities.beginner.title;
+    if (modalActBegDesc) modalActBegDesc.textContent = tool.classroomActivities.beginner.activity;
+
+    if (modalActIntLevel) modalActIntLevel.textContent = tool.classroomActivities.intermediate.level;
+    if (modalActIntTitle) modalActIntTitle.textContent = tool.classroomActivities.intermediate.title;
+    if (modalActIntDesc) modalActIntDesc.textContent = tool.classroomActivities.intermediate.activity;
+
+    if (modalActAdvLevel) modalActAdvLevel.textContent = tool.classroomActivities.advanced.level;
+    if (modalActAdvTitle) modalActAdvTitle.textContent = tool.classroomActivities.advanced.title;
+    if (modalActAdvDesc) modalActAdvDesc.textContent = tool.classroomActivities.advanced.activity;
+
+    if (modalProjectIdea) modalProjectIdea.textContent = tool.courseworkProjectIdea;
+
+    // Tab 3: Syllabus
+    if (modalSyllabusList) {
+      modalSyllabusList.innerHTML = tool.syllabusConnections
+        .map((s) => `
+          <div class="p-3 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)]">
+            <div class="flex items-center justify-between text-xs font-mono mb-1">
+              <span class="font-bold text-[var(--accent)]">${s.curriculum} (${s.code})</span>
+            </div>
+            <p class="text-xs text-[var(--text-secondary)] font-body">${s.topic}</p>
+          </div>
+        `)
+        .join('');
+    }
+    if (modalIbProgs) modalIbProgs.textContent = tool.ibProgrammes.join(' • ');
+    if (modalCambridgeLevels) modalCambridgeLevels.textContent = tool.cambridgeLevels.join(' • ');
+
+    // Tab 4: Access & Privacy
+    if (modalAccessLimits) modalAccessLimits.textContent = tool.freeTierLimitations;
+    if (modalPrivacy) modalPrivacy.textContent = tool.privacySafeguarding;
+    if (modalCollab) modalCollab.textContent = tool.collaborationFeatures;
+    if (modalAlternatives) {
+      modalAlternatives.innerHTML = tool.alternatives
+        .map((a) => `<span class="px-2 py-0.5 rounded-xs bg-[var(--bg-surface)] border border-[var(--border-color)] text-[var(--text-secondary)]">${a}</span>`)
+        .join('');
+    }
+
+    if (modalExternalLink) {
+      modalExternalLink.href = tool.officialUrl;
+    }
+
+    // Reset to Tab 1
+    switchModalTab('overview');
+
+    // Show Modal
+    modalContainer.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    if (!modalContainer) return;
+    modalContainer.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  function switchModalTab(tabId: string) {
+    const tabContents = {
+      overview: document.getElementById('tab-content-overview'),
+      activities: document.getElementById('tab-content-activities'),
+      syllabus: document.getElementById('tab-content-syllabus'),
+      access: document.getElementById('tab-content-access')
+    };
+
+    Object.entries(tabContents).forEach(([id, el]) => {
+      if (el) {
+        if (id === tabId) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      }
+    });
+
+    modalTabs.forEach((tab) => {
+      const target = tab.getAttribute('data-tab');
+      if (target === tabId) {
+        tab.classList.add('border-[var(--accent)]', 'text-[var(--accent)]', 'font-bold');
+        tab.classList.remove('border-transparent', 'text-[var(--text-secondary)]');
+      } else {
+        tab.classList.remove('border-[var(--accent)]', 'text-[var(--accent)]', 'font-bold');
+        tab.classList.add('border-transparent', 'text-[var(--text-secondary)]');
+      }
+    });
+  }
+
+  // Attach Event Listeners
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      if (searchClear) {
+        if (searchQuery.length > 0) {
+          searchClear.classList.remove('hidden');
+        } else {
+          searchClear.classList.add('hidden');
+        }
+      }
+      applyFilters();
+    });
+  }
+
+  if (searchClear && searchInput) {
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      searchClear.classList.add('hidden');
+      applyFilters();
+      searchInput.focus();
+    });
+  }
+
+  // Primary ATL Filter Buttons
+  const atlBtns = document.querySelectorAll('.pttt-atl-btn') as NodeListOf<HTMLButtonElement>;
+  atlBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeAtl = btn.getAttribute('data-atl') || 'all';
+
+      atlBtns.forEach((b) => {
+        b.classList.remove('bg-[var(--accent)]', 'text-white', 'font-bold');
+        b.classList.add('bg-[var(--bg-surface)]');
+      });
+      btn.classList.add('bg-[var(--accent)]', 'text-white', 'font-bold');
+      btn.classList.remove('bg-[var(--bg-surface)]');
+
+      applyFilters();
+    });
+  });
+
+  // Central Key Legend Chips Listener (Click to isolate ATL Family)
+  const legendChips = document.querySelectorAll('.pttt-legend-chip') as NodeListOf<HTMLButtonElement>;
+  legendChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const targetAtl = chip.getAttribute('data-filter-atl') || 'all';
+      activeAtl = (activeAtl === targetAtl) ? 'all' : targetAtl;
+
+      atlBtns.forEach((b) => {
+        if (b.getAttribute('data-atl') === activeAtl) {
+          b.classList.add('bg-[var(--accent)]', 'text-white', 'font-bold');
+          b.classList.remove('bg-[var(--bg-surface)]');
+        } else {
+          b.classList.remove('bg-[var(--accent)]', 'text-white', 'font-bold');
+          b.classList.add('bg-[var(--bg-surface)]');
+        }
+      });
+
+      applyFilters();
+    });
+  });
+
+  // Secondary Facet Buttons (Level, Subject, Access, Env)
+  function setupFacetGroup(selector: string, onSelect: (val: string) => void) {
+    const btns = document.querySelectorAll(selector) as NodeListOf<HTMLButtonElement>;
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btns.forEach((b) => {
+          b.classList.remove('bg-[var(--accent)]', 'text-white', 'font-bold');
+          b.classList.add('bg-[var(--bg-surface)]', 'text-[var(--text-secondary)]');
+        });
+        btn.classList.add('bg-[var(--accent)]', 'text-white', 'font-bold');
+        btn.classList.remove('bg-[var(--bg-surface)]', 'text-[var(--text-secondary)]');
+
+        const val = btn.dataset.level || btn.dataset.subject || btn.dataset.access || btn.dataset.env || 'all';
+        onSelect(val);
+        applyFilters();
+      });
+    });
+  }
+
+  setupFacetGroup('.pttt-facet-level', (val) => { activeLevel = val; });
+  setupFacetGroup('.pttt-facet-subject', (val) => { activeSubject = val; });
+  setupFacetGroup('.pttt-facet-access', (val) => { activeAccess = val; });
+  setupFacetGroup('.pttt-facet-env', (val) => { activeEnv = val; });
+
+  // Reset Filters
+  function resetAllFilters() {
+    activeAtl = 'all';
+    activeLevel = 'all';
+    activeSubject = 'all';
+    activeAccess = 'all';
+    activeEnv = 'all';
+    searchQuery = '';
+    if (searchInput) searchInput.value = '';
+    if (searchClear) searchClear.classList.add('hidden');
+
+    // Reset button states
+    atlBtns.forEach((b) => {
+      if (b.getAttribute('data-atl') === 'all') {
+        b.classList.add('bg-[var(--accent)]', 'text-white', 'font-bold');
+      } else {
+        b.classList.remove('bg-[var(--accent)]', 'text-white', 'font-bold');
+      }
+    });
+
+    ['.pttt-facet-level', '.pttt-facet-subject', '.pttt-facet-access', '.pttt-facet-env'].forEach((sel) => {
+      const btns = document.querySelectorAll(sel) as NodeListOf<HTMLButtonElement>;
+      btns.forEach((b) => {
+        const val = b.dataset.level || b.dataset.subject || b.dataset.access || b.dataset.env || '';
+        if (val === 'all') {
+          b.classList.add('bg-[var(--accent)]', 'text-white', 'font-bold');
+          b.classList.remove('bg-[var(--bg-surface)]', 'text-[var(--text-secondary)]');
+        } else {
+          b.classList.remove('bg-[var(--accent)]', 'text-white', 'font-bold');
+          b.classList.add('bg-[var(--bg-surface)]', 'text-[var(--text-secondary)]');
+        }
+      });
+    });
+
+    ptttCards.forEach((c) => {
+      c.classList.remove('opacity-20', 'grayscale', 'pointer-events-none');
+      c.classList.add('opacity-100');
+    });
+
+    applyFilters();
+  }
+
+  if (resetBtn) resetBtn.addEventListener('click', resetAllFilters);
+  if (noResultsResetBtn) noResultsResetBtn.addEventListener('click', resetAllFilters);
+
+  // Card Clicks -> Spectrometer Update
+  ptttCards.forEach((card) => {
+    card.addEventListener('click', () => {
+      const id = card.getAttribute('data-id') || '';
+      updateSpectrometer(id);
+    });
+
+    // Double click -> opens modal directly
+    card.addEventListener('dblclick', () => {
+      const id = card.getAttribute('data-id') || '';
+      openModal(id);
+    });
+  });
+
+  // Modal Triggers
+  if (openModalBtn) {
+    openModalBtn.addEventListener('click', () => {
+      openModal(selectedToolId);
+    });
+  }
+
+  if (modalClose) {
+    modalClose.addEventListener('click', closeModal);
+  }
+
+  modalTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.getAttribute('data-tab') || 'overview';
+      switchModalTab(target);
+    });
+  });
+
+  // Close modal on outside click
+  if (modalContainer) {
+    modalContainer.addEventListener('click', (e) => {
+      if (e.target === modalContainer) {
+        closeModal();
+      }
+    });
+  }
+
+  // Close modal on Escape key
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modalContainer && !modalContainer.classList.contains('hidden')) {
+      closeModal();
+    }
+  });
+
+  // Initialize Spectrometer with default element
+  if (toolsList.length > 0) {
+    updateSpectrometer(toolsList[0].id);
+  }
+
+  // 3. Flagship Lesson Plan Toggle Drawer
+  const toggleBtn = document.getElementById('toggle-lesson-plan');
+  const drawer = document.getElementById('lesson-plan-drawer');
+  const toggleLabel = document.getElementById('lesson-toggle-label');
+  const toggleIcon = document.getElementById('lesson-toggle-icon');
+
+  if (toggleBtn && drawer && toggleLabel && toggleIcon) {
+    toggleBtn.addEventListener('click', () => {
+      const isHidden = drawer.classList.contains('hidden');
+      if (isHidden) {
+        drawer.classList.remove('hidden');
+        toggleLabel.textContent = 'COLLAPSE LESSON BLUEPRINT';
+        toggleIcon.textContent = '↑';
+      } else {
+        drawer.classList.add('hidden');
+        toggleLabel.textContent = 'EXPAND LESSON BLUEPRINT';
+        toggleIcon.textContent = '↓';
+      }
+    });
+  }
+
+  // 4. macOS Dock Magnification Physics for Lexicon Boxes
+  const dockGrid = document.getElementById('lexicon-dock-grid');
+  const dockTiles = document.querySelectorAll('.lexicon-dock-tile') as NodeListOf<HTMLElement>;
+
+  if (dockGrid && dockTiles.length) {
+    const maxRadius = 190; // Proximity radius in px
+    const maxScale = 1.38; // Peak magnification for hovered card
+
+    dockGrid.addEventListener('mousemove', (e: MouseEvent) => {
+      const mouseX = e.clientX;
+      const mouseY = e.clientY;
+
+      dockTiles.forEach((tile) => {
+        const rect = tile.getBoundingClientRect();
+        const tileCenterX = rect.left + rect.width / 2;
+        const tileCenterY = rect.top + rect.height / 2;
+        const distance = Math.hypot(mouseX - tileCenterX, mouseY - tileCenterY);
+
+        if (distance < maxRadius) {
+          // Smooth cosine curve for authentic macOS dock magnification physics
+          const factor = (1 + Math.cos((distance / maxRadius) * Math.PI)) / 2;
+          const scale = 1 + (maxScale - 1) * factor;
+          const translateY = -18 * factor;
+
+          tile.style.transform = `scale(${scale.toFixed(3)}) translateY(${translateY.toFixed(1)}px)`;
+          tile.style.zIndex = `${Math.round(20 + factor * 40)}`;
+          tile.classList.add('dock-active');
+        } else {
+          tile.style.transform = '';
+          tile.style.zIndex = '';
+          tile.classList.remove('dock-active');
+        }
+      });
+    });
+
+    dockGrid.addEventListener('mouseleave', () => {
+      dockTiles.forEach((tile) => {
+        tile.style.transform = '';
+        tile.style.zIndex = '';
+        tile.classList.remove('dock-active');
+      });
+    });
+  }
+</script>
+
+<style>
+  /* ========================================================================= */
+  /* Section 5: Authentic 4-Sided Postage Stamp Styles (Image 2 Perforations)   */
+  /* ========================================================================= */
+  .postcard-stamp {
+    --r: 8px; /* Radius of perforated circular teeth cutouts */
+    --stamp-paper-bg: #ffffff;
+    padding: 16px;
+    background-color: var(--stamp-paper-bg);
+    transform-origin: center bottom;
+    will-change: transform, filter;
+    transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.2s ease;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.08)) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.05));
+    -webkit-mask:
+      radial-gradient(50% 50%, #0000 66%, #000 67%) round
+       var(--r) var(--r) / calc(2 * var(--r)) calc(2 * var(--r)),
+      conic-gradient(#000 0 0) content-box;
+    mask:
+      radial-gradient(50% 50%, #0000 66%, #000 67%) round
+       var(--r) var(--r) / calc(2 * var(--r)) calc(2 * var(--r)),
+      conic-gradient(#000 0 0) content-box;
+  }
+
+  :global([data-theme="dark"]) .postcard-stamp,
+  :global(.dark) .postcard-stamp {
+    --stamp-paper-bg: #1c1d22;
+    filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.5)) drop-shadow(0 1px 4px rgba(0, 0, 0, 0.35));
+  }
+
+  :global([data-theme="dark"]) .stamp-picture-window,
+  :global(.dark) .stamp-picture-window {
+    background-color: var(--tile-bg-dark) !important;
+  }
+
+  :global([data-theme="dark"]) .lexicon-char,
+  :global(.dark) .lexicon-char {
+    filter: brightness(1.22) saturate(1.1);
+  }
+
+  .postcard-stamp.dock-active {
+    filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.28)) drop-shadow(0 0 8px var(--tile-accent));
+  }
+
+  /* CSS Fallback when hovering on touch/pointer */
+  @media (hover: hover) {
+    .postcard-stamp:hover {
+      filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.28)) drop-shadow(0 0 8px var(--tile-accent));
+    }
+  }
+</style>

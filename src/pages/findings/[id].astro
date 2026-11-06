@@ -50,9 +50,43 @@ const readingTime = Math.max(1, Math.ceil(words / 200));
         <span>•</span>
         <span>{readingTime} min read</span>
         {item.data.pinned && (
-          <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-amber-500/20 text-amber-500 border border-amber-500/30">
-            📌 Pinned
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-amber-500/20 text-amber-500 border border-amber-500/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            <span>Pinned</span>
           </span>
+        )}
+        {item.data.colabUrl && (
+          <a
+            href={item.data.colabUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-2.5 py-1 rounded-md bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent)] text-[var(--accent)] font-semibold text-[11px] font-mono transition-colors shadow-xs ml-auto inline-flex items-center gap-1"
+          >
+            <span>Run in Google Colab</span>
+            <span>↗</span>
+          </a>
+        )}
+        {item.data.notebookUrl && (
+          <a
+            href={item.data.notebookUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-2.5 py-1 rounded-md bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent)] text-[var(--accent)] font-semibold text-[11px] font-mono transition-colors shadow-xs ml-auto inline-flex items-center gap-1"
+          >
+            <span>View Jupyter Notebook</span>
+            <span>↗</span>
+          </a>
+        )}
+        {item.data.dashboardUrl && (
+          <a
+            href={item.data.dashboardUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-2.5 py-1 rounded-md bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent)] text-[var(--accent)] font-semibold text-[11px] font-mono transition-colors shadow-xs ml-auto inline-flex items-center gap-1"
+          >
+            <span>Launch Live Dashboard</span>
+            <span>↗</span>
+          </a>
         )}
       </div>
 

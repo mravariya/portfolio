@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" fill="#B07B37" color="#B07B37">
+    
+        <g stroke="none">
+            <!-- Colossal crescent horns spreading wide -->
+            <path d="M 135 95 C 100 60, 50 70, 30 110 C 20 135, 30 155, 45 150 C 55 145, 55 125, 65 110 C 85 85, 115 85, 135 100 Z"/>
+            <path d="M 165 95 C 200 60, 250 70, 270 110 C 280 135, 270 155, 255 150 C 245 145, 245 125, 235 110 C 215 85, 185 85, 165 100 Z"/>
+            <!-- Powerful head & snout -->
+            <path d="M 150 95 C 130 95, 120 115, 120 145 C 120 175, 135 200, 150 205 C 165 200, 180 175, 180 145 C 180 115, 170 95, 150 95 Z" opacity="0.6"/>
+            <!-- Broad nostrils -->
+            <circle cx="140" cy="180" r="4.5"/>
+            <circle cx="160" cy="180" r="4.5"/>
+            <!-- Heavy front shoulder hump -->
+            <path d="M 115 190 C 85 215, 75 250, 70 270 L 230 270 C 225 250, 215 215, 185 190 Z" opacity="0.35"/>
+        </g>
+        
+</svg>
